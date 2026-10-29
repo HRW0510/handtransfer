@@ -1,0 +1,29 @@
+root = true
+
+# 统一编码与换行：避免"只改了格式"的假 diff
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# 前端 / 配置 / 文档
+[*.{js,jsx,ts,tsx,json,css,scss,html,md,yml,yaml}]
+indent_size = 2
+
+# PowerShell（Windows 习惯用 CRLF）
+[*.{ps1,psm1,psd1}]
+end_of_line = crlf
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# Python
+[*.py]
+indent_size = 4
+
+# Markdown 里的代码块不做重排
+[*.md]
+trim_trailing_whitespace = false
