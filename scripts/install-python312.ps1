@@ -11,7 +11,8 @@
 param(
     [string]$Version = '3.12.8',
     [string]$TargetDir = (Join-Path (Split-Path -Parent $PSScriptRoot) '.tools\python312'),
-    [switch]$UseWinget
+    [switch]$UseWinget,
+    [string]$Proxy = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,8 +22,20 @@ Write-Host "仓库: $root" -ForegroundColor Cyan
 Write-Host "目标: $TargetDir" -ForegroundColor Cyan
 
 # ---- 0. 已经装过？----
-$existing = & py -3.12 -c "import sys; print(sys.executable)" 2>$null
-if ($LASTEXITCODE -eq 0 -and $existing) {
+# 注意：找不到 py 时原生命令会往 stderr 写一行，$ErrorActionPreference='Stop' 下会抛
+# NativeCommandError。所以这里必须临时放宽，并先判断 py 是否存在。
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'SilentlyContinue'
+try {
+    $existing = $null
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        $existing = & py -3.12 -c "import sys; print(sys.executable)" 2>$null
+        if ($LASTEXITCODE -ne 0) { $existing = $null }
+    }
+} finally {
+    $ErrorActionPreference = $prevEap
+}
+if ($existing) {
     Write-Host "本机已有 Python 3.12：$existing" -ForegroundColor Green
     Write-Host "直接跑：powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1"
     exit 0
@@ -50,11 +63,21 @@ function Try-Winget {
         Write-Host "winget 失败（退出码 $code）" -ForegroundColor Yellow
         return $false
     }
-    # 刷新 PATH 后再找一次
+    # 刷新 PATH 后再找一次（同样要放宽错误处理，py 找不到会往 stderr 写）
     $env:Path = [System.Environment]::GetEnvironmentVariable('Path', 'User') + ';' +
                 [System.Environment]::GetEnvironmentVariable('Path', 'Machine')
-    $out = & py -3.12 -c "import sys; print(sys.executable)" 2>$null
-    if ($LASTEXITCODE -eq 0 -and $out) {
+    $prevEap2 = $ErrorActionPreference
+    $ErrorActionPreference = 'SilentlyContinue'
+    try {
+        $out = $null
+        if (Get-Command py -ErrorAction SilentlyContinue) {
+            $out = & py -3.12 -c "import sys; print(sys.executable)" 2>$null
+            if ($LASTEXITCODE -ne 0) { $out = $null }
+        }
+    } finally {
+        $ErrorActionPreference = $prevEap2
+    }
+    if ($out) {
         Write-Host "winget 装好了：$out" -ForegroundColor Green
         return $true
     }
@@ -79,12 +102,28 @@ $sources = @(
 )
 
 if (-not (Test-Path $exe)) {
+    # 自动沿用系统代理（git 能通通常就是它在起作用），也可 -Proxy 手动指定
+    $effectiveProxy = $Proxy
+    if (-not $effectiveProxy) {
+        try {
+            $reg = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction Stop
+            if ($reg.ProxyEnable -eq 1 -and $reg.ProxyServer) {
+                $effectiveProxy = $reg.ProxyServer
+                if ($effectiveProxy -notmatch '^https?://') { $effectiveProxy = "http://$effectiveProxy" }
+            }
+        } catch { }
+    }
+    if ($effectiveProxy) { Write-Host "使用代理：$effectiveProxy" -ForegroundColor DarkGray }
+
     $ok = $false
     foreach ($url in $sources) {
         try {
             Write-Host "下载 $url ..." -ForegroundColor Cyan
-            Invoke-WebRequest -Uri $url -OutFile $exe -TimeoutSec 300 -UseBasicParsing
+            $iwr = @{ Uri = $url; OutFile = $exe; TimeoutSec = 300; UseBasicParsing = $true }
+            if ($effectiveProxy) { $iwr['Proxy'] = $effectiveProxy }
+            Invoke-WebRequest @iwr
             if ((Get-Item $exe).Length -gt 20MB) { $ok = $true; break }
+            Write-Host "  文件太小（$([math]::Round((Get-Item $exe).Length/1MB,1)) MB），可能被劫持" -ForegroundColor Yellow
         } catch {
             Write-Host "  失败：$($_.Exception.Message)" -ForegroundColor Yellow
         }
@@ -99,7 +138,7 @@ if (-not (Test-Path $exe)) {
 Write-Host ("安装包: {0} ({1:N1} MB)" -f $exe, ((Get-Item $exe).Length / 1MB)) -ForegroundColor Cyan
 
 Write-Host "静默安装到 $TargetDir ..." -ForegroundColor Cyan
-$args = @(
+$installArgs = @(
     '/quiet',
     'InstallAllUsers=0',
     "TargetDir=$TargetDir",
@@ -110,7 +149,7 @@ $args = @(
     'Shortcuts=0',
     'PrependPath=0'
 )
-$p = Start-Process -FilePath $exe -ArgumentList $args -Wait -PassThru
+$p = Start-Process -FilePath $exe -ArgumentList $installArgs -Wait -PassThru
 if ($p.ExitCode -ne 0) {
     Write-Host "安装器返回 $($p.ExitCode)。换 winget 再试：-UseWinget" -ForegroundColor Red
     exit 1
