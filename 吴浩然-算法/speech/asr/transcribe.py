@@ -36,6 +36,7 @@ SAMPLE_RATE = 16_000
 HERE = Path(__file__).resolve().parent          # .../speech/asr
 SPEECH_DIR = HERE.parent                        # .../speech
 OUTPUT_DIR = SPEECH_DIR / "outputs"
+MODELS_DIR = SPEECH_DIR / "models"              # 本地模型（scripts/fetch-model.ps1 放的）
 
 # 急诊场景的提示词：让模型偏向"过敏/用药/既往史"这类词，减少口语化改写
 PROMPT = "以下是急诊分诊对话，可能涉及过敏史、用药、既往病史、疼痛部位、转运。"
@@ -44,6 +45,14 @@ PROMPT = "以下是急诊分诊对话，可能涉及过敏史、用药、既往�
 def say(msg: str) -> None:
     """统一输出（Windows 终端中文不乱码）。"""
     print(msg, flush=True)
+
+
+def resolve_model(name: str) -> str:
+    """本地有同名模型目录就用本地的，省掉联网和 HF 缓存那一堆麻烦。"""
+    local = MODELS_DIR / name
+    if (local / "model.bin").exists():
+        return str(local)
+    return name
 
 
 def check_env() -> int:
@@ -133,7 +142,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="中文语音转文字（离线，faster-whisper）")
     parser.add_argument("--file", type=Path, help="要转写的 wav 文件")
     parser.add_argument("--mic", type=float, metavar="秒", help="录一段麦克风再转写，例如 --mic 5")
-    parser.add_argument("--model", default="small", help="tiny/base/small/medium/large-v3（默认 small）")
+    parser.add_argument("--model", default="small", help="tiny/base/small/medium/large-v3（默认 small）；本地 models/ 下有同名目录就优先用本地的")
     parser.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     parser.add_argument("--compute-type", default="default", help="default/int8/float16/float32")
     parser.add_argument("--check", action="store_true", help="只检查环境")
@@ -165,7 +174,10 @@ def main() -> int:
         say(f"找不到文件：{wav_path}")
         return 2
 
-    text = transcribe(wav_path, args.model, args.device, args.compute_type)
+    model_ref = resolve_model(args.model)
+    if model_ref != args.model:
+        say(f"使用本地模型：{model_ref}")
+    text = transcribe(wav_path, model_ref, args.device, args.compute_type)
 
     out = args.out
     if out is None:
