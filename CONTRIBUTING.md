@@ -46,7 +46,7 @@ fix/<模块>-<一句话>      例：fix/api-ws-reconnect
 docs/<一句话>            例：docs-contract-v1
 ```
 
-- 模块名就用你的目录名：`capture` / `recognition` / `api` / `web` / `data`
+- 模块名就用你的目录名：`hardware` / `capture` / `recognition` / `api` / `web` / `card` / `data`
 - 全小写、连字符，别用中文和空格
 - 一个分支只做一件事；**活超过 3 天就拆**
 
