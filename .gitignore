@@ -45,6 +45,8 @@ outputs/
 
 # ---------- 本地工具链（portable python 等，删目录即卸载） ----------
 .tools/
+.tmp2/
+.tmpvenv/
 
 # ---------- 环境变量与密钥 ----------
 .env
