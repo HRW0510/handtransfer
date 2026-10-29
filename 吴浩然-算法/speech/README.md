@@ -75,7 +75,7 @@ powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup
 
 ## 不负责
 
-手语识别（在 `recognition/`）、界面渲染（在 `terminal/`）。
+手语识别（在 `../recognition/`）、界面渲染（在 `../../进杰-课程系统/terminal/`）。
 
 ## 验收标准（自己先定，别等答辩）
 

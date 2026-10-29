@@ -12,7 +12,7 @@
 ## 输入 / 输出
 
 - 调用 `../recognition` 的识别函数
-- 对 `../terminal` 暴露 WebSocket 消息（定义见 `contracts/api.md`）
+- 对 `../../进杰-课程系统/terminal` 暴露 WebSocket 消息（定义见 `contracts/api.md`）
 
 ## 不负责
 
