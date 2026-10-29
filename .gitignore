@@ -36,6 +36,8 @@ data/processed/
 data/videos/
 runs/
 outputs/
+吴浩然-算法/speech/outputs/
+*.wav
 *.mp4
 *.avi
 *.mov

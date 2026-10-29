@@ -27,6 +27,35 @@ speech/
 └── eval/         # 20 句急诊常用语的测试集与 CER 结果
 ```
 
+## 本地环境（Windows，第一次跑之前做）
+
+**前提：Python 3.12**（3.13/3.14 装不上 `ctranslate2`）。没有就装：
+
+```powershell
+winget install -e --id Python.Python.3.12
+```
+
+装完**关掉终端重开**，在仓库根目录跑一次（装依赖 + 自检）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1
+```
+
+跑通后，在 `吴浩然-算法/speech` 下用 `.venv` 里的 python：
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python asr/transcribe.py --mic 5
+```
+
+首次会下载模型（`small` 约 460MB，走本地缓存），之后离线可跑。
+结果落在 `speech/outputs/`（已 gitignore，不进仓库）。
+
+### 现在能干什么 / 还没干什么
+
+- 能：中文短句 → 文字，带时间戳和 RTF
+- 没做：术语纠错（`terms/` 还空着）、20 句测试集与 CER（`eval/` 还空着）、分段说话人
+
 ## 不负责
 
 手语识别（在 `recognition/`）、界面渲染（在 `terminal/`）。

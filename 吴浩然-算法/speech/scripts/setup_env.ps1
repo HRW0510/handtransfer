@@ -1,0 +1,83 @@
+﻿# 在 吴浩然-算法/speech 下创建 .venv 并装依赖（Windows PowerShell）
+#
+# 用法（在仓库根目录）：
+#   powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1
+# 国内网络慢：
+#   powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1 -Mirror
+
+param(
+    [switch]$Mirror
+)
+
+$ErrorActionPreference = 'Stop'
+$speech = Split-Path -Parent $PSScriptRoot
+Set-Location $speech
+Write-Host "工作目录: $speech" -ForegroundColor Cyan
+
+# ---- 1. 找 Python 3.12 / 3.11（3.13+ 装不上 ctranslate2）----
+$pyExe = $null
+if (Get-Command py -ErrorAction SilentlyContinue) {
+    # PS 5.1 下 "py -3.12" 找不到版本时会往 stderr 写一行；配合 $ErrorActionPreference=Stop 会中断脚本，
+    # 所以这里临时降级错误处理，靠 $LASTEXITCODE 判断。
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'SilentlyContinue'
+    try {
+        foreach ($v in @('3.12', '3.11')) {
+            $out = & py "-$v" -c "import sys; print(sys.executable)" 2>$null
+            if ($LASTEXITCODE -eq 0 -and $out) {
+                $pyExe = ($out | Select-Object -First 1).Trim()
+                Write-Host "找到 Python $v : $pyExe" -ForegroundColor Green
+                break
+            }
+        }
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+}
+
+if (-not $pyExe) {
+    Write-Host ""
+    Write-Host "没找到 Python 3.12 / 3.11。" -ForegroundColor Red
+    Write-Host "先装一个（二选一）："
+    Write-Host "  winget install -e --id Python.Python.3.12"
+    Write-Host "  或 https://www.python.org/downloads/release/python-3128/ 下载安装包（勾 Add python.exe to PATH）"
+    Write-Host ""
+    Write-Host "装完关掉终端重开，再跑本脚本。"
+    exit 1
+}
+
+# ---- 2. 建虚拟环境 ----
+$venv = Join-Path $speech '.venv'
+if (-not (Test-Path $venv)) {
+    Write-Host "创建虚拟环境 .venv ..." -ForegroundColor Cyan
+    & $pyExe -m venv $venv
+} else {
+    Write-Host ".venv 已存在，复用" -ForegroundColor DarkGray
+}
+
+$py = Join-Path $venv 'Scripts\python.exe'
+
+# ---- 3. 装依赖 ----
+$pipArgs = @('-m', 'pip', 'install', '--upgrade', 'pip')
+if ($Mirror) { $pipArgs += @('-i', 'https://pypi.tuna.tsinghua.edu.cn/simple') }
+& $py @pipArgs | Select-Object -Last 2
+
+$installArgs = @('-m', 'pip', 'install', '-r', 'requirements.txt')
+if ($Mirror) { $installArgs += @('-i', 'https://pypi.tuna.tsinghua.edu.cn/simple') }
+Write-Host "安装 requirements.txt（首次约 100–300MB，慢慢等）..." -ForegroundColor Cyan
+& $py @installArgs | Select-Object -Last 5
+
+# ---- 4. 自检 ----
+Write-Host ""
+Write-Host "自检：" -ForegroundColor Cyan
+& $py 'asr/transcribe.py' --check
+$code = $LASTEXITCODE
+
+Write-Host ""
+if ($code -eq 0) {
+    Write-Host "搞定。下一步（VS Code 里打开终端，确认前面有 (.venv)）：" -ForegroundColor Green
+    Write-Host "  python asr/transcribe.py --mic 5"
+} else {
+    Write-Host "自检没过，把上面的红字发群里。" -ForegroundColor Red
+}
+exit $code
