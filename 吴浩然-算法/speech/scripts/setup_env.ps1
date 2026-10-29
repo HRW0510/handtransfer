@@ -92,25 +92,26 @@ try {
         if ($proxy -notmatch '^https?://') { $proxy = "http://$proxy" }
     }
 } catch { }
-if ($proxy) {
+if ($proxy -and -not $Mirror) {
     $env:HTTP_PROXY = $proxy
     $env:HTTPS_PROXY = $proxy
     Write-Host "使用系统代理：$proxy" -ForegroundColor DarkGray
 }
 
-# ---- 3. 装依赖 ----
+# ---- 3. 装依赖（-Mirror 时走清华源且不经代理，国内直连更快更稳）----
 $pipArgs = @('-m', 'pip', 'install', '--upgrade', 'pip')
 if ($Mirror) { $pipArgs += @('-i', 'https://pypi.tuna.tsinghua.edu.cn/simple') }
-if ($proxy) { $pipArgs += @('--proxy', $proxy) }
+if ($proxy -and -not $Mirror) { $pipArgs += @('--proxy', $proxy) }
 & $py @pipArgs | Select-Object -Last 2
 if ($LASTEXITCODE -ne 0) { Write-Host "升级 pip 失败（网络？试试 -Mirror）" -ForegroundColor Red; exit 1 }
 
 $installArgs = @('-m', 'pip', 'install', '-r', 'requirements.txt')
 if ($Mirror) { $installArgs += @('-i', 'https://pypi.tuna.tsinghua.edu.cn/simple') }
-if ($proxy) { $installArgs += @('--proxy', $proxy) }
+if ($proxy -and -not $Mirror) { $installArgs += @('--proxy', $proxy) }
 Write-Host "安装 requirements.txt（首次约 100–300MB，慢慢等）..." -ForegroundColor Cyan
 & $py @installArgs | Select-Object -Last 5
 if ($LASTEXITCODE -ne 0) { Write-Host "依赖安装失败（网络？试试 -Mirror）" -ForegroundColor Red; exit 1 }
+if ($Mirror) { Write-Host "（已用清华镜像；模型仍走 hf-mirror，下载前建议确认代理不会干扰）" -ForegroundColor DarkGray }
 
 # ---- 4. 自检 ----
 Write-Host ""
