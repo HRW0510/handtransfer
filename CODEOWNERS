@@ -1,0 +1,23 @@
+# CODEOWNERS —— 自动指派 reviewer
+# 用法：把下面占位符换成真实的 GitHub 用户名（不带 @）
+# 例：/services/recognition/  @chenjinjie
+#
+# 注意：如果用户名不存在，GitHub 会静默忽略这条规则，PR 不会自动指派。
+
+# 默认：任何 PR 都要仓库管理员看一眼
+*                               @REPLACE-OWNER-1
+
+# 每个模块归各自负责人
+/apps/web/                      @REPLACE-OWNER-WEB
+/services/api/                  @REPLACE-OWNER-API
+/services/recognition/          @REPLACE-OWNER-RECOGNITION
+/tools/capture/                 @REPLACE-OWNER-CAPTURE
+/data/                          @REPLACE-OWNER-DATA
+/scripts/                       @REPLACE-OWNER-DATA
+
+# 接口契约：改一次要两个模块负责人一起看
+/contracts/                     @REPLACE-OWNER-API @REPLACE-OWNER-RECOGNITION
+
+# 协作规范本身
+/CONTRIBUTING.md                @REPLACE-OWNER-1
+/CODEOWNERS                     @REPLACE-OWNER-1

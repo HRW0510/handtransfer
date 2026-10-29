@@ -1,0 +1,59 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---------- Node / 前端 ----------
+node_modules/
+dist/
+build/
+.vite/
+*.local
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# ---------- 模型权重（不进仓库，走网盘 / GitHub Release） ----------
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.engine
+models/
+weights/
+
+# ---------- 原始数据与运行产物（各人本地） ----------
+data/raw/
+data/processed/
+data/videos/
+runs/
+outputs/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# ---------- 环境变量与密钥 ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- 编辑器与系统 ----------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
