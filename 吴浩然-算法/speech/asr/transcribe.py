@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 import wave
@@ -23,6 +24,10 @@ from datetime import datetime
 from pathlib import Path
 
 import numpy as np
+
+# 首次运行要从 Hugging Face 下模型。国内直连经常卡死在 0%，
+# 默认走 hf-mirror 镜像；想用官方源就自己设 HF_ENDPOINT。
+os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
 
 SAMPLE_RATE = 16_000
 HERE = Path(__file__).resolve().parent          # .../speech/asr
