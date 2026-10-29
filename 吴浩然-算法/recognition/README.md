@@ -1,6 +1,6 @@
-# services/recognition —— 手语识别
+# recognition —— 手语识别
 
-**负责人：（待填）**
+**负责人：吴浩然**
 
 ## 职责
 

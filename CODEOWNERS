@@ -1,26 +1,23 @@
 # CODEOWNERS —— 自动指派 reviewer
-# 用法：把下面占位符换成真实的 GitHub 用户名（带 @）
-# 例：/services/recognition/  @chenjinjie
-#
-# 注意：如果用户名不存在，GitHub 会静默忽略这条规则，PR 不会自动指派。
+# 用法：把占位符换成真实的 GitHub 用户名（带 @），例如 /吴浩然-算法/  @HRW0510
+# 注意：用户名不存在时 GitHub 会静默忽略这条规则，PR 不会自动指派。
 
-# 默认：任何 PR 都要仓库管理员看一眼
+# 默认：仓库管理员
 *                               @HRW0510
 
-# 每个模块归各自负责人（等人员分工定了再替换占位符）
-/hardware/                      @REPLACE-OWNER-HARDWARE
-/tools/capture/                 @REPLACE-OWNER-CAPTURE
-/services/recognition/          @REPLACE-OWNER-RECOGNITION
-/services/api/                  @REPLACE-OWNER-API
-/apps/web/                      @REPLACE-OWNER-WEB
-/apps/card/                     @REPLACE-OWNER-CARD
-/data/                          @REPLACE-OWNER-DATA
-/scripts/                       @REPLACE-OWNER-DATA
+# 一人一个文件夹
+/吴浩然-算法/                    @HRW0510
+/进杰-课程系统/                  @REPLACE-OWNER-JINJIE
+/礼靖-项目管理/                  @REPLACE-OWNER-LIJING
+/晓雪-产品审核/                  @REPLACE-OWNER-XIAOXUE
+/小慧-申报材料/                  @REPLACE-OWNER-XIAOHUI
 
-# 接口契约：改一次要两个模块负责人一起看
-/contracts/                     @REPLACE-OWNER-API @REPLACE-OWNER-RECOGNITION
-
-# 协作规范与文档
+# 共享区
+/contracts/                     @HRW0510 @REPLACE-OWNER-JINJIE
+/data/                          @HRW0510 @REPLACE-OWNER-JINJIE
+/hardware/                      @HRW0510
+/docs/                          @HRW0510 @REPLACE-OWNER-XIAOHUI
+/scripts/                       @HRW0510
 /CONTRIBUTING.md                @HRW0510
 /CODEOWNERS                     @HRW0510
-/docs/                          @HRW0510
+/README.md                      @HRW0510

@@ -1,6 +1,6 @@
-# services/api —— 后端会话服务
+# server —— 会话引擎
 
-**负责人：（待填）**
+**负责人：吴浩然**
 
 ## 职责
 
@@ -11,8 +11,8 @@
 
 ## 输入 / 输出
 
-- 调用 `services/recognition` 的识别函数
-- 对 `apps/web` 暴露 WebSocket 消息（定义见 `contracts/api.md`）
+- 调用 `../recognition` 的识别函数
+- 对 `../terminal` 暴露 WebSocket 消息（定义见 `contracts/api.md`）
 
 ## 不负责
 

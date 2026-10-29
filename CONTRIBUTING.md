@@ -41,13 +41,13 @@ git push --force origin main    # 唯一允许对 main 强推的场合，且要�
 每个人从 `main` 拉自己的分支，命名：
 
 ```
-feat/<模块>-<一句话>     例：feat/recognition-confidence
-fix/<模块>-<一句话>      例：fix/api-ws-reconnect
+feat/<代号>-<一句话>     例：feat/wu-speech-asr
+fix/<代号>-<一句话>      例：fix/jin-course-list
 docs/<一句话>            例：docs-contract-v1
 ```
 
-- 模块名就用你的目录名：`hardware` / `capture` / `recognition` / `api` / `web` / `card` / `data`
-- 全小写、连字符，别用中文和空格
+- 代号：`wu`（吴浩然）/ `jin`（进杰）/ `li`（礼靖）/ `xx`（晓雪）/ `xh`（小慧）；共享区用 `all`
+- 全小写、连字符，别用中文和空格（中文目录名在命令行里要敲引号，很烦）
 - 一个分支只做一件事；**活超过 3 天就拆**
 
 每天开工第一件事（别在旧代码上写新功能）：
@@ -55,7 +55,7 @@ docs/<一句话>            例：docs-contract-v1
 ```bash
 git switch main
 git pull --rebase
-git switch -c feat/recognition-confidence
+git switch -c feat/wu-speech-asr
 ```
 
 已经在自己的分支上写了两天，也要每天同步一次主干：
@@ -69,8 +69,8 @@ git rebase origin/main
 
 ```bash
 git status          # 先看清楚自己改了什么，再 add
-git add services/recognition/
-git commit -m "feat(recognition): 输出每帧置信度"
+git add 吴浩然-算法/speech/
+git commit -m "feat(speech): 接上 ASR 输出"
 ```
 
 - 前缀：`feat` `fix` `docs` `refactor` `test` `chore`
@@ -83,7 +83,7 @@ git commit -m "feat(recognition): 输出每帧置信度"
 推送分支：
 
 ```bash
-git push -u origin feat/recognition-confidence
+git push -u origin feat/wu-speech-asr
 ```
 
 GitHub 上会自动弹出"Compare & pull request"，或者点 New pull request 选你的分支。
@@ -139,9 +139,11 @@ git push --force-with-lease   # 只推自己的分支，绝不对 main 用
 
 | 路径 | 谁能改 | 怎么改 |
 |---|---|---|
-| 自己的模块目录 | 本人 | 正常分支 + PR |
-| 别人的模块目录 | 原则上不改 | issue 里说，由本人改 |
+| 自己名下的文件夹 | 本人 | 正常分支 + PR |
+| 别人的文件夹 | 原则上不改 | issue 里说，由本人改 |
 | `contracts/` | 两个相关模块负责人 | 单独 PR + 两人都 approve |
+| `data/` | 吴浩然 + 进杰 | 词表/脚本改版要新建文件，别原地覆盖 |
+| `hardware/` | 目前无人 | 想接就开 issue 认领 |
 | `README.md` / `docs/` | 任何人 | PR |
 | `main` 分支 | 吴浩然 | 其他人只能通过 PR；吴浩然负责合并与事故恢复 |
 
@@ -161,7 +163,7 @@ git push --force-with-lease   # 只推自己的分支，绝不对 main 用
 2. `git clone <仓库地址>`
 3. VS Code 装插件：GitLens、GitHub Pull Requests、Git Graph
 4. 从 `main` 拉一个 `docs/<你的名字>-readme` 分支
-5. 在 README 的"五个人"表里把自己那行的"（待填）"改成名字
+5. 在自己文件夹的 `README.md` 里写清楚"我负责什么"，顺手把根 README 分工表里自己的名字补上
 6. commit → push → 开 PR → 找一个人 approve → squash merge
 7. 走完这一圈，你就知道整套流程了
 

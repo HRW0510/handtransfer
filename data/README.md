@@ -20,4 +20,4 @@ data/
 
 ## 不负责
 
-采集工具（在 tools/capture）、模型（在 services/recognition）。
+采集工具在 `吴浩然-算法/collect`，模型在 `吴浩然-算法/recognition`，场景包见 `data/scenarios/`。
