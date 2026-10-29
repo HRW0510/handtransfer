@@ -7,14 +7,14 @@
 
 # 一人一个文件夹
 /吴浩然-算法/                    @HRW0510
-/进杰-课程系统/                  @REPLACE-OWNER-JINJIE
-/礼靖-项目管理/                  @REPLACE-OWNER-LIJING
+/进杰-课程系统/                  @wopgg-coo
+/礼靖-项目管理/                  @SAMOYEYA2333
 /晓雪-产品审核/                  @Thasde
 /小慧-申报材料/                  @liam2327
 
 # 共享区
-/contracts/                     @HRW0510 @REPLACE-OWNER-JINJIE
-/data/                          @HRW0510 @REPLACE-OWNER-JINJIE
+/contracts/                     @HRW0510 @wopgg-coo
+/data/                          @HRW0510 @wopgg-coo
 /hardware/                      @HRW0510
 /docs/                          @HRW0510 @liam2327
 /scripts/                       @HRW0510
