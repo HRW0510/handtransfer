@@ -6,9 +6,37 @@
 
 ---
 
+## 0. 先读这条：main 的保护现状
+
+GitHub 免费个人账号的**私有仓库不执行分支保护规则**。仓库设置页会出现黄条：
+
+> ⚠️ Your rulesets won't be enforced on this private repository until you move to GitHub Team organization account.
+
+意思是：规则可以配，但**不会真的拦人**。实测直接 `git push origin main` 会成功。
+
+所以我们没有技术拦网，靠**约定 + 备份**。三条硬约定，违反一次就当场回滚：
+
+1. **只有吴浩然能直接推 `main`**，其他人一律推自己的分支、网页提 PR。
+2. **任何人对 `main` 都不许 `git push --force`**，包括吴浩然。
+3. **每天收工跑一次备份**（`scripts/backup.ps1`），保证任何事故都能从本地恢复。
+
+万一 `main` 被冲掉了：
+
+```powershell
+git reflog                      # 找出事前的那条提交哈希
+git switch main
+git reset --hard <哈希>
+git push --force origin main    # 唯一允许对 main 强推的场合，且要两个人在场确认
+```
+
+> 想真正锁死：仓库转 **Public**（规则免费生效）或升级 **GitHub Pro**（$4/月）。
+> 目前选的是"私有 + 纪律"，等比赛结束需要公开时再转。
+
+---
+
 ## 1. 分支
 
-`main` 是唯一主分支，**受保护，任何人不能直接 push**。
+`main` 是唯一主分支。**约定：只有吴浩然直接推，其他人一律走 PR**（原因见第 0 节）。
 
 每个人从 `main` 拉自己的分支，命名：
 
@@ -115,7 +143,7 @@ git push --force-with-lease   # 只推自己的分支，绝不对 main 用
 | 别人的模块目录 | 原则上不改 | issue 里说，由本人改 |
 | `contracts/` | 两个相关模块负责人 | 单独 PR + 两人都 approve |
 | `README.md` / `docs/` | 任何人 | PR |
-| `main` 分支 | 没有人 | 只能通过 PR 合并 |
+| `main` 分支 | 吴浩然 | 其他人只能通过 PR；吴浩然负责合并与事故恢复 |
 
 ## 7. 绝对不要做的事
 
