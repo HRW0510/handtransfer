@@ -1,0 +1,16 @@
+term_id,zh,gloss,en,scene,category,priority,sign_video,notes
+E001,疼,teng,pain,emergency,symptom,1,,核心词，优先录
+E002,胸口,chest,chest,emergency,body,1,,指代需相对位置
+E003,呼吸,huxi,breathe,emergency,symptom,1,,
+E004,喘,chuan,wheeze,emergency,symptom,2,,
+E005,过敏,guomin,allergy,emergency,history,1,,病史码同步字段
+E006,糖尿病,tangniaobing,diabetes,emergency,history,1,,
+E007,高血压,gaoxueya,hypertension,emergency,history,1,,
+E008,吃药,chiyao,take-medicine,emergency,history,2,,
+E009,多久,duojiu,how-long,emergency,question,1,,时间询问
+E010,几点,jidian,what-time,emergency,question,2,,
+E011,家属,jiashu,family,emergency,person,2,,
+E012,昏迷,hunmi,unconscious,emergency,symptom,1,,
+E013,怀孕,huaiyun,pregnant,emergency,history,2,,女性患者必问
+E014,身份证,shenfenzheng,id-card,emergency,object,3,,
+E015,救护车,jiuhuche,ambulance,emergency,object,2,,

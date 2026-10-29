@@ -1,0 +1,11 @@
+term_id,zh,gloss,en,scene,category,priority,sign_video,notes
+W001,身份证,shenfenzheng,id-card,window,object,1,,
+W002,社保,shenbao,social-insurance,window,object,1,,
+W003,医保,yibao,medical-insurance,window,object,1,,
+W004,办事,banshi,handle-affair,window,action,1,,
+W005,材料,cailiao,documents,window,object,1,,
+W006,窗口,chuangkou,counter,window,place,2,,
+W007,复印,fuyin,photocopy,window,action,2,,
+W008,签字,qianzi,sign-name,window,action,1,,
+W009,预约,yuyue,appointment,window,action,2,,
+W010,排队,paidui,queue,window,action,3,,
