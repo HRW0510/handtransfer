@@ -9,6 +9,7 @@
 > 战略依据（v3，2026-10-27 老师拍板）见 [`docs/策略/`](docs/策略/README.md)。
 > 参赛材料在 `手到声来-大创分析/`，**本仓库放代码与过程文档**。
 > **规则先读 [`docs/团队规则.md`](docs/团队规则.md)**——只改自己的文件夹，改别人的要先说。
+> **CI**：[Actions](https://github.com/HRW0510/handtransfer/actions) 每次 push / PR 自动跑三项检查（仓库结构、Python 语法、PowerShell 语法与 BOM）。私有仓库不显示徽章，点进去看；PR 上会显示红叉/绿勾。
 
 ---
 
