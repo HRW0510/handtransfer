@@ -28,6 +28,9 @@ import numpy as np
 # 首次运行要从 Hugging Face 下模型。国内直连经常卡死在 0%，
 # 默认走 hf-mirror 镜像；想用官方源就自己设 HF_ENDPOINT。
 os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
+# 镜像站不代理 HuggingFace 的 Xet 加速通道（cas-server.xethub.hf.co 会 401），
+# 必须关掉它，退回普通 HTTP 下载。
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 
 SAMPLE_RATE = 16_000
 HERE = Path(__file__).resolve().parent          # .../speech/asr
