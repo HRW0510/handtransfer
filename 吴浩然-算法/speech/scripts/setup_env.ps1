@@ -67,20 +67,21 @@ if (-not $pyExe) {
     exit 1
 }
 
-# ---- 2. 建虚拟环境 ----
+# ---- 2. 建虚拟环境（失败就退回到解释器自带环境）----
 $venv = Join-Path $speech '.venv'
-if (-not (Test-Path $venv)) {
+$py = Join-Path $venv 'Scripts\python.exe'
+if (Test-Path $py) {
+    Write-Host ".venv 已存在，复用" -ForegroundColor DarkGray
+} else {
     Write-Host "创建虚拟环境 .venv ..." -ForegroundColor Cyan
     & $pyExe -m venv $venv
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $venv 'Scripts\python.exe'))) {
-        Write-Host "建虚拟环境失败（解释器是便携版但不完整？）。删掉 .venv 重试，或换 -PythonExe。" -ForegroundColor Red
-        exit 1
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $py)) {
+        Write-Host "venv 建不出来（ensurepip 在受限环境常失败），改为直接装进:" -ForegroundColor Yellow
+        Write-Host "  $pyExe" -ForegroundColor Yellow
+        Remove-Item $venv -Recurse -Force -ErrorAction SilentlyContinue
+        $py = $pyExe
     }
-} else {
-    Write-Host ".venv 已存在，复用" -ForegroundColor DarkGray
 }
-
-$py = Join-Path $venv 'Scripts\python.exe'
 
 # ---- 2.5 代理：国内直连 PyPI / HuggingFace 常被重置，沿用系统代理 ----
 $proxy = ''
