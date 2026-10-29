@@ -41,15 +41,32 @@ winget install -e --id Python.Python.3.12
 powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1
 ```
 
-跑通后，在 `吴浩然-算法/speech` 下用 `.venv` 里的 python：
+跑通后，在 `吴浩然-算法/speech` 下**直接用 `.venv` 里的 python**（不要用 Activate.ps1，见下方说明）：
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
-python asr/transcribe.py --mic 5
+.\.venv\Scripts\python.exe asr\transcribe.py --mic 5
 ```
 
 首次会下载模型（`small` 约 460MB，走本地缓存），之后离线可跑。
 结果落在 `speech/outputs/`（已 gitignore，不进仓库）。
+
+### ⚠️ Windows 上 `Activate.ps1` 可能报「证书已被颁发者直接吊销」
+
+这不是我们的问题，是 Python 官方安装包的一个已知缺陷：`venv` 里的 `Activate.ps1`
+带着 Python Software Foundation 的代码签名，而那张证书是 2024-12-03 ~ 12-06 的
+**三天短证书**，早已过期并被吊销。PowerShell 的 `RemoteSigned` 策略一见到
+「有签名但证书失效」就拒绝执行。
+
+三个绕过办法，任选其一：
+
+| 办法 | 命令 | 说明 |
+|---|---|---|
+| **直接用 venv 的 python**（推荐） | `.\.venv\Scripts\python.exe asr\transcribe.py --mic 5` | 不激活也等价，激活只是改 PATH |
+| 当前窗口临时放开策略 | `Set-ExecutionPolicy -Scope Process Bypass` 再 `Activate.ps1` | 只影响这个窗口 |
+| 用 cmd 的激活脚本 | `cmd /c .venv\Scripts\activate.bat` | 不经过 PowerShell 策略 |
+
+（Python 3.12 的 `ctranslate2` 4.8.4 自带 CUDA 支持；`--check` 里
+`cuda设备=1` 说明能用显卡，加 `--device cuda --compute-type float16` 会快 5–10 倍。）
 
 ### 现在能干什么 / 还没干什么
 
