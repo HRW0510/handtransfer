@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import csv
 import pathlib
+import re
 import sys
 
 # Windows 控制台默认 GBK，打印中文/符号会 UnicodeEncodeError
@@ -24,8 +25,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
 
-# 根目录下允许存在的隐藏目录
-HIDDEN_ALLOWED = {".github", ".vscode", ".gitignore", ".gitattributes", ".editorconfig"}
+# 根目录下允许存在的隐藏目录（新增要给理由，否则下面会报错）
+HIDDEN_ALLOWED = {".git", ".github", ".vscode", ".tools", ".venv", ".tmp2"}
 
 REQUIRED_DIRS = [
     "吴浩然-算法/speech",
@@ -126,13 +127,36 @@ def check_scenarios() -> None:
         except UnicodeDecodeError:
             err(f"{vocab.relative_to(ROOT)} 不是 UTF-8（Excel 另存会变 GBK）")
             continue
-        if not rows or "term_id" not in rows[0]:
-            err(f"{vocab.relative_to(ROOT)} 表头缺 term_id 列")
-        elif len(rows) < 3:
-            warn(f"{vocab.relative_to(ROOT)} 词条太少（{len(rows) - 1} 条）")
+        if not rows:
+            err(f"{vocab.relative_to(ROOT)} 是空文件")
+            continue
+        header = [c.strip() for c in rows[0]]
+        missing = {"term_id", "zh", "gloss", "pinyin"} - set(header)
+        if missing:
+            err(f"{vocab.relative_to(ROOT)} 表头缺列：{' '.join(sorted(missing))}"
+                "（权威格式见 data/scenarios/README.md）")
+            continue
+        gi = header.index("gloss")
+        bad = []
+        for row in rows[1:]:
+            if len(row) <= gi:
+                continue
+            g = row[gi].strip()
+            if not re.fullmatch(r"[A-Z][A-Z0-9_]*", g or ""):
+                bad.append(g or "(空)")
+        if bad:
+            err(f"{vocab.relative_to(ROOT)} 的 gloss 必须是大写 ASCII 概念标签，"
+                f"不像标签的有：{', '.join(bad[:5])}（拼音请放 pinyin 列）")
+        if len(rows) - 1 < 20:
+            warn(f"{vocab.relative_to(ROOT)} 词条偏少（{len(rows) - 1} 条）")
+
         scripts_dir = scen / "task-scripts"
-        if not scripts_dir.is_dir() or not any(scripts_dir.glob("*.md")):
-            warn(f"场景 {scen.name} 还没有任务脚本（task-scripts/*.md）")
+        scripts = sorted(scripts_dir.glob("*.md")) if scripts_dir.is_dir() else []
+        if not scripts:
+            err(f"场景 {scen.name} 没有任务脚本（task-scripts/*.md）——"
+                "下游状态机没法接，等同于场景不存在")
+        elif len(scripts) < 3:
+            warn(f"场景 {scen.name} 只有 {len(scripts)} 个任务脚本（目标 15–20）")
 
 
 def _tracked_files() -> list[pathlib.Path]:
@@ -168,10 +192,18 @@ def check_big_and_forbidden() -> None:
             err(f"文件超过 {MAX_FILE_MB}MB：{rel}（{path.stat().st_size / 1024 / 1024:.1f}MB）")
 
 
+def check_hidden() -> None:
+    """根目录下出现没登记的隐藏目录，通常是谁把本地垃圾提交上来了。"""
+    for p in ROOT.iterdir():
+        if p.is_dir() and p.name.startswith(".") and p.name not in HIDDEN_ALLOWED:
+            err(f"根目录有未登记的隐藏目录：{p.name}/（确需保留就加进 HIDDEN_ALLOWED 并写理由）")
+
+
 def main() -> int:
     check_required()
     check_people_readme()
     check_codeowners()
+    check_hidden()
     check_scenarios()
     check_big_and_forbidden()
 

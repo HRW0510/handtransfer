@@ -22,7 +22,7 @@
 ## 输入 / 输出
 
 - 只跟 `../../吴浩然-算法/server` 的 WebSocket 说话，**不直接调识别**
-- 后端没好的时候，用 `contracts/api.md` 里的消息格式造 mock 数据
+- 后端没好的时候，用 `contracts/README.md` 里的消息格式造 mock 数据（`api.md` 尚未起草）
 
 ## 不负责
 
@@ -30,4 +30,4 @@
 
 ## 本地跑
 
-（待填：pnpm dev 之前先看 contracts/api.md）
+（待填：pnpm dev 之前先看 `contracts/README.md`）
