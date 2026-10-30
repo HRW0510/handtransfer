@@ -13,21 +13,22 @@
   h1 { font-size:18px; margin:0; font-weight:600; }
   .sub { color:var(--dim); font-size:13px; max-width:640px; text-align:center; }
   canvas { background:var(--panel); border:1px solid var(--line); border-radius:12px; width:100%; max-width:560px; }
-  .bar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; }
   button { background:#1d2a44; color:var(--fg); border:1px solid var(--line);
            border-radius:8px; padding:9px 16px; font-size:14px; cursor:pointer; }
   button:hover:not(:disabled) { border-color:var(--accent); }
+  button.active { border-color:var(--accent); background:#16324a; }
   button:disabled { opacity:.4; cursor:default; }
+  label { font-size:13px; color:var(--dim); display:flex; gap:6px; align-items:center; }
   .warn { color:#fbbf24; font-size:13px; border:1px solid #4a3a12; background:#1d1808;
           border-radius:8px; padding:8px 12px; max-width:640px; }
   code { color:var(--accent); }
 </style>
 </head>
 <body>
-  <h1>文字 → 手语骨架动画（最小验证）</h1>
+  <h1 id="title">文字 → 手语骨架动画（最小验证）</h1>
   <p class="sub">
     这里播的是<b>关键点序列</b>，不是真人视频。数据来自 <code>collect/export_skeleton.py</code>。
-    换成自己采的样本后，同一个渲染器就能播自己的动作。
   </p>
 
   <canvas id="cv" width="560" height="420"></canvas>
@@ -38,6 +39,7 @@
     <button data-term="HELLO">HELLO（挥手）</button>
     <button data-term="THANKS">THANKS（下压）</button>
     <button data-term="STOP">STOP（停住）</button>
+    <label><input type="checkbox" id="loop" checked> 循环</label>
   </div>
 
   <div class="warn">
@@ -50,7 +52,8 @@
   const canvas = document.getElementById('cv');
   const player = new SkeletonPlayer(canvas, { poseColor: '#7dd3fc', handColor: '#fbbf24' });
   const btnPlay = document.getElementById('play');
-  const btnStop = document.getElementById('stop');
+  const title = document.getElementById('title');
+  const loopBox = document.getElementById('loop');
   let current = null;
 
   async function load(term) {
@@ -59,22 +62,25 @@
     try {
       await player.load('./samples/' + term + '.json');
       current = term;
-      document.querySelector('h1').textContent = '文字 → 手语骨架动画 · ' + player.termId;
+      title.textContent = '文字 → 手语骨架动画 · ' + player.termId + '（' + player.frames.length + ' 帧）';
       btnPlay.disabled = false;
+      player.play({ loop: loopBox.checked });       // 加载完直接播，不用再点一次
+      document.querySelectorAll('[data-term]').forEach(b =>
+        b.classList.toggle('active', b.dataset.term === term));
     } catch (e) {
-      document.querySelector('h1').textContent = '加载失败：' + e.message;
+      title.textContent = '加载失败：' + e.message;
+      console.error(e);
     }
   }
 
-  btnPlay.onclick = () => { if (current) player.play(); };
-  btnStop.onclick = () => player.stop();
+  btnPlay.onclick = () => { if (current) player.play({ loop: loopBox.checked }); };
+  document.getElementById('stop').onclick = () => player.stop();
   document.querySelectorAll('[data-term]').forEach(b => {
     b.onclick = () => load(b.dataset.term);
   });
 
-  // 直接双击打开 html 时 fetch 会被浏览器拦，提示改用本地服务
   if (location.protocol === 'file:') {
-    document.querySelector('h1').textContent = '请用本地服务打开（不要双击 html）';
+    title.textContent = '请用本地服务打开（不要双击 html）';
     document.querySelector('.sub').innerHTML =
       '双击打开时浏览器禁止读取本地 JSON。在 <code>吴浩然-算法/player</code> 目录运行：<br>' +
       '<code>python -m http.server 8080</code>，然后访问 <code>http://localhost:8080/skeleton-demo.html</code>';

@@ -1,21 +1,19 @@
-/* skeleton-player.js —— 把「关键点序列」画成会动的手语骨架
+/* skeleton-player.js (v2) —— 把「关键点序列」画成会动的手语骨架
  *
  * 数据格式（contracts/keypoints.md）：
  *   { "term_id": "HELLO", "fps": 15, "frames": [[258 个数], ...] }
  *   258 = 姿态 33 点 × 4（x,y,z,vis） + 左手 21 点 × 3 + 右手 21 点 × 3
  *
- * 用法：
- *   const p = new SkeletonPlayer(canvas);
- *   await p.load('/samples/HELLO.json');
- *   p.play();
- *
- * 说明：这是「能不能形成动画」的最小验证版——火柴人。
- * 它没有表情、没有手掌朝向，可懂度远低于真人；用于证明链路，不是最终形态。
+ * v2 修的东西：
+ *   - 自动播放（加载完就能动，不用再点一次）
+ *   - rAF 时间戳兜底（有些环境给的不是 performance.now 基准）
+ *   - NaN/Infinity 保护（坏坐标会让 canvas 静默画空，最难查）
+ *   - 画腕→手的连接线（v1 里手会飘在手臂外面）
+ *   - 出错时把错误直接写在画布上，而不是留一块黑屏
  */
 (function (global) {
   'use strict';
 
-  // MediaPipe Pose 33 点的骨架连线
   const POSE_EDGES = [
     [0, 1], [1, 2], [2, 3], [3, 7], [0, 4], [4, 5], [5, 6], [6, 8],
     [9, 10], [11, 12], [11, 13], [13, 15], [15, 17], [15, 19], [15, 21],
@@ -25,7 +23,6 @@
     [29, 31], [30, 32], [27, 31], [28, 32]
   ];
 
-  // MediaPipe Hand 21 点的骨架连线
   const HAND_EDGES = [
     [0, 1], [1, 2], [2, 3], [3, 4],
     [0, 5], [5, 6], [6, 7], [7, 8],
@@ -38,6 +35,9 @@
   const POSE_N = 33, HAND_N = 21;
   const POSE_LEN = POSE_N * 4, HAND_LEN = HAND_N * 3;
   const DIM = POSE_LEN + HAND_LEN * 2; // 258
+  const WRIST_L = 15, WRIST_R = 16;    // MediaPipe 姿态里的左右腕
+
+  const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : null;
 
   class SkeletonPlayer {
     constructor(canvas, opts) {
@@ -47,20 +47,23 @@
         poseColor: '#7dd3fc',
         handColor: '#fbbf24',
         lineWidth: 3,
-        padding: 24
+        padding: 24,
+        fps: 15,
+        loop: true
       }, opts || {});
       this.frames = [];
-      this.fps = 15;
+      this.fps = this.opts.fps;
       this.termId = '';
       this._raf = null;
       this._stopped = true;
+      this._t0 = 0;
       this._bounds = null;
     }
 
     static get DIM() { return DIM; }
 
     async load(url) {
-      const r = await fetch(url);
+      const r = await fetch(url, { cache: 'no-store' });
       if (!r.ok) throw new Error('加载失败 HTTP ' + r.status + '：' + url);
       const data = await r.json();
       return this.loadData(data);
@@ -73,38 +76,48 @@
       const bad = data.frames.findIndex((f) => !Array.isArray(f) || f.length < DIM);
       if (bad >= 0) throw new Error('第 ' + bad + ' 帧维度不够（应为 ' + DIM + '）');
       this.frames = data.frames;
-      this.fps = data.fps || 15;
+      this.fps = data.fps || this.opts.fps;
       this.termId = data.term_id || '';
       this._bounds = this._computeBounds();
       this._drawFrame(0);
       return this;
     }
 
-    // 所有帧取一个包围盒，保证播放时不抖
     _computeBounds() {
-      const pts = [];
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      let seen = 0;
       for (const f of this.frames) {
         for (let i = 0; i < POSE_N; i++) {
-          const x = f[i * 4], y = f[i * 4 + 1], v = f[i * 4 + 3];
-          if (v > 0.3) pts.push([x, y]);
+          const v = num(f[i * 4 + 3]);
+          const x = num(f[i * 4]), y = num(f[i * 4 + 1]);
+          if (v !== null && v > 0.3 && x !== null && y !== null) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            seen++;
+          }
         }
         for (let h = 0; h < 2; h++) {
           const base = POSE_LEN + h * HAND_LEN;
           for (let i = 0; i < HAND_N; i++) {
-            const x = f[base + i * 3], y = f[base + i * 3 + 1];
-            if (x !== 0 || y !== 0) pts.push([x, y]);
+            const x = num(f[base + i * 3]), y = num(f[base + i * 3 + 1]);
+            if (x === null || y === null || (x === 0 && y === 0)) continue;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            seen++;
           }
         }
       }
-      if (!pts.length) return { minX: 0, maxX: 1, minY: 0, maxY: 1 };
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      for (const [x, y] of pts) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
+      if (!seen || !isFinite(minX) || !isFinite(maxX)) {
+        return { minX: 0, maxX: 1, minY: 0, maxY: 1 };
       }
-      return { minX, maxX, minY, maxY };
+      // 每边留 5% 余量，避免贴在边框上
+      const padX = Math.max((maxX - minX) * 0.05, 1e-3);
+      const padY = Math.max((maxY - minY) * 0.05, 1e-3);
+      return { minX: minX - padX, maxX: maxX + padX, minY: minY - padY, maxY: maxY + padY };
     }
 
     _project(x, y) {
@@ -115,92 +128,106 @@
       const bh = Math.max(b.maxY - b.minY, 1e-3);
       const s = Math.min((W - pad * 2) / bw, (H - pad * 2) / bh);
       const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
-      return [W / 2 + (x - cx) * s, H / 2 + (y - cy) * s];
+      const px = W / 2 + (x - cx) * s;
+      const py = H / 2 + (y - cy) * s;
+      return [px, py];
     }
 
-    _line(f, a, b, color, width) {
+    _line(a, b, color, width) {
+      if (!a || !b) return;
       const ctx = this.ctx;
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
       ctx.stroke();
     }
 
+    _dot(p, color, r) {
+      if (!p) return;
+      const ctx = this.ctx;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     _drawFrame(idx) {
       const ctx = this.ctx;
-      const f = this.frames[idx % this.frames.length];
+      const f = this.frames[((idx % this.frames.length) + this.frames.length) % this.frames.length];
       ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-      // 姿态
+      // ---- 姿态 ----
       const pose = [];
       for (let i = 0; i < POSE_N; i++) {
-        const x = f[i * 4], y = f[i * 4 + 1], v = f[i * 4 + 3];
-        pose.push(v > 0.3 ? this._project(x, y) : null);
+        const x = num(f[i * 4]), y = num(f[i * 4 + 1]), v = num(f[i * 4 + 3]);
+        pose.push((x !== null && y !== null && v !== null && v > 0.3) ? this._project(x, y) : null);
       }
-      for (const [a, b] of POSE_EDGES) {
-        if (pose[a] && pose[b]) this._line(f, pose[a], pose[b], this.opts.poseColor, this.opts.lineWidth);
-      }
-      for (const p of pose) {
-        if (!p) continue;
-        ctx.fillStyle = this.opts.poseColor;
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      for (const [a, b] of POSE_EDGES) this._line(pose[a], pose[b], this.opts.poseColor, this.opts.lineWidth);
+      for (const p of pose) this._dot(p, this.opts.poseColor, 2.5);
 
-      // 双手
+      // ---- 双手 ----
+      const wristIdx = [WRIST_L, WRIST_R];
       for (let h = 0; h < 2; h++) {
         const base = POSE_LEN + h * HAND_LEN;
         const hand = [];
         for (let i = 0; i < HAND_N; i++) {
-          const x = f[base + i * 3], y = f[base + i * 3 + 1];
-          hand.push((x === 0 && y === 0) ? null : this._project(x, y));
+          const x = num(f[base + i * 3]), y = num(f[base + i * 3 + 1]);
+          hand.push((x === null || y === null || (x === 0 && y === 0)) ? null : this._project(x, y));
         }
         if (!hand.some(Boolean)) continue;
-        for (const [a, b] of HAND_EDGES) {
-          if (hand[a] && hand[b]) this._line(f, hand[a], hand[b], this.opts.handColor, this.opts.lineWidth - 1);
-        }
-        for (const p of hand) {
-          if (!p) continue;
-          ctx.fillStyle = this.opts.handColor;
-          ctx.beginPath();
-          ctx.arc(p[0], p[1], 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
+
+        // 腕 → 手：v1 缺了这条，手看起来是飘着的
+        const w = pose[wristIdx[h]];
+        if (w && hand[0]) this._line(w, hand[0], this.opts.handColor, this.opts.lineWidth - 1);
+
+        for (const [a, b] of HAND_EDGES) this._line(hand[a], hand[b], this.opts.handColor, this.opts.lineWidth - 1);
+        for (const p of hand) this._dot(p, this.opts.handColor, 2);
       }
+    }
+
+    _error(msg) {
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.fillStyle = '#f87171';
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.fillText('播放出错：' + msg, 20, 40);
+      if (typeof console !== 'undefined') console.error('[SkeletonPlayer]', msg);
     }
 
     play(opts) {
       this.stop();
-      const loop = !!(opts && opts.loop);
-      const t0 = performance.now();
+      const loop = (opts && typeof opts.loop === 'boolean') ? opts.loop : this.opts.loop;
       this._stopped = false;
+      this._t0 = 0;                       // 第一帧时用 rAF 时间戳当起点
+      const total = this.frames.length;
+
       const step = (now) => {
         if (this._stopped) return;
-        const i = Math.floor(((now - t0) / 1000) * this.fps);
-        if (i >= this.frames.length) {
-          if (loop) { this._raf = requestAnimationFrame(step); return; }
-          this._drawFrame(this.frames.length - 1);
+        try {
+          if (!this._t0) this._t0 = now;
+          const elapsed = Math.max(0, now - this._t0);
+          let i = Math.floor((elapsed / 1000) * this.fps);
+          if (!isFinite(i) || i < 0) i = 0;
+          if (i >= total) {
+            if (!loop) {
+              this._drawFrame(total - 1);
+              this._stopped = true;
+              return;
+            }
+            i = i % total;
+          }
+          this._drawFrame(i);
+        } catch (e) {
+          this._error(e && e.message ? e.message : String(e));
           this._stopped = true;
           return;
         }
-        this._drawFrame(i);
         this._raf = requestAnimationFrame(step);
       };
-      if (loop) {
-        const t00 = performance.now();
-        const loopStep = (now) => {
-          if (this._stopped) return;
-          const i = Math.floor((((now - t00) / 1000) * this.fps) % this.frames.length);
-          this._drawFrame(i);
-          this._raf = requestAnimationFrame(loopStep);
-        };
-        this._raf = requestAnimationFrame(loopStep);
-      } else {
-        this._raf = requestAnimationFrame(step);
-      }
+      this._raf = requestAnimationFrame(step);
     }
 
     stop() {

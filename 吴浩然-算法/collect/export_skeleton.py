@@ -6,6 +6,8 @@
 
 输出目录：吴浩然-算法/player/samples/<term_id>.json
 格式见 contracts/keypoints.md
+
+v2：手从「腕点」长出来（v1 里手的位置和手臂的腕点对不上，看起来是飘着的）
 """
 import argparse
 import csv
@@ -20,51 +22,56 @@ HAND_LEN = HAND_N * 3
 DIM = POSE_LEN + HAND_LEN * 2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(os.path.dirname(HERE))          # 仓库根
+REPO = os.path.dirname(os.path.dirname(HERE))
 SAMPLES = os.path.join(HERE, "samples")
 OUT_DIR = os.path.join(os.path.dirname(HERE), "player", "samples")
 
-
-# ---------- 合成骨架（只为演示渲染，不代表真实手语） ----------
-
+# 一个站姿（合成用）。坐标是任意单位，渲染器会自动缩放到画布。
 BASE_POSE = {
-    0: (0.500, 0.100), 11: (0.350, 0.250), 12: (0.650, 0.250),
-    13: (0.320, 0.440), 14: (0.680, 0.440),
-    15: (0.320, 0.600), 16: (0.680, 0.600),
-    23: (0.420, 0.620), 24: (0.580, 0.620),
-    25: (0.420, 0.810), 26: (0.580, 0.810),
-    27: (0.420, 1.000), 28: (0.580, 1.000),
+    0: (0.50, 0.10),                       # 鼻
+    1: (0.48, 0.09), 4: (0.52, 0.09),      # 眼
+    7: (0.44, 0.11), 8: (0.56, 0.11),      # 耳
+    9: (0.47, 0.13), 10: (0.53, 0.13),     # 嘴
+    11: (0.35, 0.25), 12: (0.65, 0.25),    # 肩
+    13: (0.32, 0.44), 14: (0.68, 0.44),    # 肘
+    15: (0.32, 0.60), 16: (0.68, 0.60),    # 腕
+    23: (0.42, 0.62), 24: (0.58, 0.62),    # 胯
+    25: (0.42, 0.81), 26: (0.58, 0.81),    # 膝
+    27: (0.42, 1.00), 28: (0.58, 1.00),    # 踝
 }
 
 
-def hand_points(wrist, angle_deg, spread_deg=55.0, length=0.16):
-    """从腕点生成一只手的 21 个关键点（严格说是示意，不是解剖学手）。"""
-    pts = [wrist]
+def hand_points(wrist, angle_deg, spread_deg=52.0, length=0.15):
+    """从腕点生成 21 个手部关键点（示意结构，不是解剖学的手）。"""
+    pts = [(wrist[0], wrist[1])]                      # 0 = 腕（必须与姿态腕点重合）
     for f in range(5):
         a = math.radians(angle_deg + (f - 2) * (spread_deg / 4.0))
         for j in range(1, 5):
             r = length * (0.18 + 0.82 * j / 4.0)
             pts.append((wrist[0] + math.cos(a) * r, wrist[1] + math.sin(a) * r))
-    return pts  # 21 个
+    assert len(pts) == HAND_N
+    return pts
 
 
-def make_frame(right_wrist, right_angle, left_wrist=None, left_angle=200.0):
+def make_frame(pose_over=None, right=None, left=None):
+    """pose_over: {点序号: (x,y)}；right/left: (腕坐标, 手掌朝向角度)"""
+    pose = dict(BASE_POSE)
+    if pose_over:
+        pose.update(pose_over)
+
     f = [0.0] * DIM
     for i in range(POSE_N):
-        x, y = BASE_POSE.get(i, (0.5, 0.5))
+        x, y = pose.get(i, (0.5, 0.5))
         f[i * 4 + 0] = x
         f[i * 4 + 1] = y
         f[i * 4 + 2] = 0.0
-        # 只给关键点打可见度，其余置 0（不画）
-        f[i * 4 + 3] = 1.0 if i in BASE_POSE else 0.0
-    # 头部若干点补齐，让画面像个人
-    for i, (dx, dy) in {1: (0.48, 0.09), 4: (0.52, 0.09), 7: (0.44, 0.11), 8: (0.56, 0.11)}.items():
-        f[i * 4 + 0] = dx
-        f[i * 4 + 1] = dy
-        f[i * 4 + 3] = 1.0
+        f[i * 4 + 3] = 1.0 if i in pose else 0.0
 
-    for h, (w, a) in enumerate(((left_wrist or (0.32, 0.60), left_angle), (right_wrist, right_angle))):
-        pts = hand_points(w, a)
+    for h, spec in enumerate((left, right)):
+        if not spec:
+            continue
+        wrist, angle = spec
+        pts = hand_points(wrist, angle)
         base = POSE_LEN + h * HAND_LEN
         for i, (x, y) in enumerate(pts):
             f[base + i * 3 + 0] = x
@@ -77,31 +84,43 @@ def demo_words():
     """三组合成动作：挥手 / 双手下压 / 手停在胸前。"""
     out = {}
 
+    # HELLO：右臂抬起，手在头侧左右摆
     frames = []
     for i in range(24):
         t = i / 23.0
-        x = 0.72 + 0.06 * math.sin(t * math.pi * 3)
-        y = 0.34 + 0.02 * math.sin(t * math.pi * 3)
-        frames.append(make_frame((x, y), -60.0 - 15 * math.sin(t * math.pi * 3)))
+        elbow = (0.74, 0.34)
+        wrist = (0.80 + 0.05 * math.sin(t * math.pi * 4), 0.20 + 0.02 * math.sin(t * math.pi * 4))
+        frames.append(make_frame(
+            {14: elbow, 16: wrist},
+            right=(wrist, -70.0 + 25 * math.sin(t * math.pi * 4)),
+        ))
     out["HELLO"] = (15, frames)
 
+    # THANKS：双手从胸前一起往下压
     frames = []
     for i in range(20):
         t = i / 19.0
-        y = 0.36 + 0.18 * t
-        frames.append(make_frame((0.62, y), -70.0 + 20 * t, left_wrist=(0.38, y), left_angle=250.0 - 20 * t))
+        y = 0.34 + 0.20 * t
+        lw, rw = (0.46, y), (0.54, y)
+        frames.append(make_frame(
+            {13: (0.40, 0.44), 15: lw, 14: (0.60, 0.44), 16: rw},
+            left=(lw, 250.0), right=(rw, -70.0),
+        ))
     out["THANKS"] = (15, frames)
 
+    # STOP：右手停在胸前，掌心朝外轻微抖
     frames = []
     for i in range(18):
         t = i / 17.0
-        frames.append(make_frame((0.55, 0.45), -50.0 + 6 * math.sin(t * math.pi * 2), left_wrist=(0.45, 0.45), left_angle=230.0))
+        rw = (0.58, 0.42 + 0.01 * math.sin(t * math.pi * 2))
+        frames.append(make_frame(
+            {14: (0.66, 0.40), 16: rw},
+            right=(rw, -80.0 + 6 * math.sin(t * math.pi * 2)),
+        ))
     out["STOP"] = (15, frames)
 
     return out
 
-
-# ---------- 真实采集 ----------
 
 def read_npy(path):
     import numpy as np
@@ -122,7 +141,7 @@ def export_samples(index_csv, out_dir):
     n = 0
     for term_id, rows in groups.items():
         rows.sort(key=lambda r: r.get("recorded_at", ""))
-        row = rows[-1]  # 取最新一条
+        row = rows[-1]
         rel = row["file"].replace("\\", "/")
         path = os.path.join(SAMPLES, rel) if not os.path.isabs(rel) else rel
         if not os.path.exists(path):
@@ -133,7 +152,7 @@ def export_samples(index_csv, out_dir):
         with open(dst, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
         n += 1
-        print(f"[OK] {term_id}  {len(frames)} 帧  → {dst}")
+        print(f"[OK] {term_id}  {len(frames)} 帧  -> {dst}")
     print(f"共导出 {n} 个词")
 
 
@@ -151,7 +170,7 @@ def main():
             dst = os.path.join(args.out, f"{term_id}.json")
             with open(dst, "w", encoding="utf-8") as fh:
                 json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
-            print(f"[OK] {term_id}  {len(frames)} 帧  → {dst}")
+            print(f"[OK] {term_id}  {len(frames)} 帧  -> {dst}")
         print("注意：这是合成数据，只用于验证渲染，不是真实手语。")
 
     if args.samples:
