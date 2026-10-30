@@ -41,10 +41,11 @@ winget install -e --id Python.Python.3.12
 powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_env.ps1
 ```
 
-跑通后，在 `whr-algorithm/speech` 下**直接用 `.venv` 里的 python**（不要用 Activate.ps1，见下方说明）：
+跑通后，在**仓库根目录**直接用 `.venv` 里的 python（不要用 Activate.ps1，见下方说明）：
 
 ```powershell
-.\.venv\Scripts\python.exe asr\transcribe.py --mic 5
+cd D:\handtransfer
+.\.venv\Scripts\python.exe .\whr-algorithm\speech\asr\transcribe.py --mic 5
 ```
 
 首次会下载模型（`small` 约 460MB，走本地缓存），之后离线可跑。
@@ -61,9 +62,9 @@ powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_en
 
 | 办法 | 命令 | 说明 |
 |---|---|---|
-| **直接用 venv 的 python**（推荐） | `.\.venv\Scripts\python.exe asr\transcribe.py --mic 5` | 不激活也等价，激活只是改 PATH |
+| **直接用 venv 的 python**（推荐） | `.\.venv\Scripts\python.exe .\whr-algorithm\speech\asr\transcribe.py --mic 5` | 不激活也等价，激活只是改 PATH |
 | 当前窗口临时放开策略 | `Set-ExecutionPolicy -Scope Process Bypass` 再 `Activate.ps1` | 只影响这个窗口 |
-| 用 cmd 的激活脚本 | `cmd /c .venv\Scripts\activate.bat` | 不经过 PowerShell 策略 |
+| 用 cmd 的激活脚本 | `cmd /c .\.venv\Scripts\activate.bat` | 不经过 PowerShell 策略 |
 
 （Python 3.12 的 `ctranslate2` 4.8.4 自带 CUDA 支持；`--check` 里
 `cuda设备=1` 说明能用显卡，加 `--device cuda --compute-type float16` 会快 5–10 倍。）

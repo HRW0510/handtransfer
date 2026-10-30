@@ -32,27 +32,27 @@
 
 ## 本地跑
 
-> ⚠️ **venv 必须放在纯 ASCII 路径下**（所以是仓库根的 `.venv-collect`，不是 `collect/.venv`）。
-> mediapipe 的 C++ 层用 ANSI 代码页解析路径，路径里有中文（`whr-algorithm`）会报
-> `FileNotFoundError: ... holistic_landmark_cpu.binarypb`——文件明明在，就是找不到。
+> 依赖装在**仓库根**的 `.venv`（一个环境给 speech 和 collect 共用）。
+> 不要建在子目录里——以前踩过中文路径导致 mediapipe 的 C++ 层找不到 `binarypb` 的坑，
+> 现在虽然路径全 ASCII，仍然统一放根目录，别再来第二次。
 
 ```powershell
 cd D:\handtransfer
 
 # 建虚拟环境（一次）
-.\.tools\python312\python.exe -m venv .venv-collect
+.tools\python312\python.exe -m venv .venv
 
-# 装依赖（一次；必须是 mediapipe==0.10.21，0.10.3x 删了 solutions API）
-.\.venv-collect\Scripts\python.exe -m pip install -r .\whr-algorithm\collect\requirements.txt
+# 装依赖（一次；mediapipe 必须 0.10.21，0.10.3x 删了 solutions API）
+.\.venv\Scripts\python.exe -m pip install -r .\whr-algorithm\collect\requirements.txt
 
 # 验证旧 API 在（必须 True）
-.\.venv-collect\Scripts\python.exe -c "import mediapipe as mp; print(hasattr(mp,'solutions'))"
+.\.venv\Scripts\python.exe -c "import mediapipe as mp; print(hasattr(mp,'solutions'))"
 
 # 看词表 + 每个词已采多少
-.\.venv-collect\Scripts\python.exe .\whr-algorithm\collect\capture.py --list
+.\.venv\Scripts\python.exe .\whr-algorithm\collect\capture.py --list
 
 # 开始录（从 C001 开始）
-.\.venv-collect\Scripts\python.exe .\whr-algorithm\collect\capture.py --word C001 --yes
+.\.venv\Scripts\python.exe .\whr-algorithm\collect\capture.py --word C001 --yes
 ```
 
 按键：`空格` 录一条（1 秒倒计时 + 3 秒录制）｜`n`/`p` 换词｜`1-9` 跳词｜`q` 退出。

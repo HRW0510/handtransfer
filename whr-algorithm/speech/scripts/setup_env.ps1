@@ -1,4 +1,4 @@
-﻿# 在 whr-algorithm/speech 下创建 .venv 并装依赖（Windows PowerShell）
+﻿# 在仓库根创建 .venv（speech + collect 共用）并装依赖（Windows PowerShell）
 #
 # 用法（在仓库根目录）：
 #   powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_env.ps1
@@ -68,7 +68,8 @@ if (-not $pyExe) {
 }
 
 # ---- 2. 建虚拟环境（失败就退回到解释器自带环境）----
-$venv = Join-Path $speech '.venv'
+# 统一放在仓库根的 .venv，speech 和 collect 共用一个环境
+$venv = Join-Path $repoRoot '.venv'
 $py = Join-Path $venv 'Scripts\python.exe'
 if (Test-Path $py) {
     Write-Host ".venv 已存在，复用" -ForegroundColor DarkGray
@@ -121,7 +122,7 @@ $code = $LASTEXITCODE
 
 Write-Host ""
 if ($code -eq 0) {
-    Write-Host "搞定。下一步（VS Code 里打开终端，确认前面有 (.venv)）：" -ForegroundColor Green
+    Write-Host "搞定。下一步（在仓库根目录跑，python 用 .\.venv\Scripts\python.exe）：" -ForegroundColor Green
     Write-Host "  python asr/transcribe.py --mic 5"
 } else {
     Write-Host "自检没过，把上面的红字发群里。" -ForegroundColor Red
