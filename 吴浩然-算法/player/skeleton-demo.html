@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手语骨架动画 · 演示</title>
+<style>
+  :root { --bg:#0b1220; --panel:#131c2e; --line:#243049; --fg:#e6edf7; --dim:#8b9bb4; --accent:#7dd3fc; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:15px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+         display:flex; flex-direction:column; align-items:center; padding:24px; gap:16px; }
+  h1 { font-size:18px; margin:0; font-weight:600; }
+  .sub { color:var(--dim); font-size:13px; max-width:640px; text-align:center; }
+  canvas { background:var(--panel); border:1px solid var(--line); border-radius:12px; width:100%; max-width:560px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  button { background:#1d2a44; color:var(--fg); border:1px solid var(--line);
+           border-radius:8px; padding:9px 16px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--accent); }
+  button:disabled { opacity:.4; cursor:default; }
+  .warn { color:#fbbf24; font-size:13px; border:1px solid #4a3a12; background:#1d1808;
+          border-radius:8px; padding:8px 12px; max-width:640px; }
+  code { color:var(--accent); }
+</style>
+</head>
+<body>
+  <h1>文字 → 手语骨架动画（最小验证）</h1>
+  <p class="sub">
+    这里播的是<b>关键点序列</b>，不是真人视频。数据来自 <code>collect/export_skeleton.py</code>。
+    换成自己采的样本后，同一个渲染器就能播自己的动作。
+  </p>
+
+  <canvas id="cv" width="560" height="420"></canvas>
+
+  <div class="bar">
+    <button id="play">播放</button>
+    <button id="stop">停止</button>
+    <button data-term="HELLO">HELLO（挥手）</button>
+    <button data-term="THANKS">THANKS（下压）</button>
+    <button data-term="STOP">STOP（停住）</button>
+  </div>
+
+  <div class="warn">
+    ⚠️ 当前样本是<b>合成数据</b>，只证明"能形成动画"。真实手语要自己采集，
+    且火柴人没有表情与掌形，可懂度低——这是技术验证版，不是产品形态。
+  </div>
+
+<script src="./skeleton-player.js"></script>
+<script>
+  const canvas = document.getElementById('cv');
+  const player = new SkeletonPlayer(canvas, { poseColor: '#7dd3fc', handColor: '#fbbf24' });
+  const btnPlay = document.getElementById('play');
+  const btnStop = document.getElementById('stop');
+  let current = null;
+
+  async function load(term) {
+    player.stop();
+    btnPlay.disabled = true;
+    try {
+      await player.load('./samples/' + term + '.json');
+      current = term;
+      document.querySelector('h1').textContent = '文字 → 手语骨架动画 · ' + player.termId;
+      btnPlay.disabled = false;
+    } catch (e) {
+      document.querySelector('h1').textContent = '加载失败：' + e.message;
+    }
+  }
+
+  btnPlay.onclick = () => { if (current) player.play(); };
+  btnStop.onclick = () => player.stop();
+  document.querySelectorAll('[data-term]').forEach(b => {
+    b.onclick = () => load(b.dataset.term);
+  });
+
+  // 直接双击打开 html 时 fetch 会被浏览器拦，提示改用本地服务
+  if (location.protocol === 'file:') {
+    document.querySelector('h1').textContent = '请用本地服务打开（不要双击 html）';
+    document.querySelector('.sub').innerHTML =
+      '双击打开时浏览器禁止读取本地 JSON。在 <code>吴浩然-算法/player</code> 目录运行：<br>' +
+      '<code>python -m http.server 8080</code>，然后访问 <code>http://localhost:8080/skeleton-demo.html</code>';
+  } else {
+    load('HELLO');
+  }
+</script>
+</body>
+</html>
