@@ -26,7 +26,7 @@ ERRORS: list[str] = []
 WARNINGS: list[str] = []
 
 # 根目录下允许存在的隐藏目录（新增要给理由，否则下面会报错）
-HIDDEN_ALLOWED = {".git", ".github", ".vscode", ".tools", ".venv", ".tmp2"}
+HIDDEN_ALLOWED = {".git", ".github", ".vscode", ".tools", ".venv", ".venv-collect", ".tmp2"}
 
 REQUIRED_DIRS = [
     "吴浩然-算法/speech",

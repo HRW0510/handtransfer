@@ -75,3 +75,4 @@ desktop.ini
 吴浩然-算法/collect/samples/
 *.npy
 
+.venv-collect/
