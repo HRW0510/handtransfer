@@ -1,8 +1,12 @@
-# 采集侧依赖（Python 3.12，Windows）
+# Collect-side dependencies (Python 3.12, Windows).
 #
-# mediapipe 0.10.3x 起移除了旧版 solutions API（mp.solutions.holistic），
-# 所以这里锁在 0.10.21 —— 它是最后一个带 legacy solutions 且有 cp312 轮子的版本。
+# mediapipe 0.10.3x removed the legacy solutions API (mp.solutions.holistic),
+# so this is pinned to 0.10.21: the last release that still ships legacy
+# solutions AND has a cp312 wheel.
+#
+# Keep this file pure ASCII: pip decodes requirements files with the system
+# locale (cp936 on Chinese Windows) unless they start with a UTF-8 BOM.
 mediapipe==0.10.21
 
-# 0.10.21 自带 opencv-contrib-python，不需要再单独装 opencv-python
+# 0.10.21 already pulls opencv-contrib-python, so opencv-python is not needed.
 numpy<2
