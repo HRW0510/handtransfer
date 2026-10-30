@@ -1,0 +1,21 @@
+term_id,zh,gloss,pinyin,en,scene,category,priority,sign_video,notes
+C001,测试用例,TEST_CASE,ceshiyongli,test case,course,test,1,,课程高频词
+C002,缺陷,BUG,quexian,defect,course,test,1,,
+C003,需求,REQUIREMENT,xuqiu,requirement,course,test,1,,
+C004,提交,SUBMIT,tijiao,submit,course,action,1,,
+C005,按钮,BUTTON,anniu,button,course,ui,1,,
+C006,点击,CLICK,dianji,click,course,action,1,,
+C007,系统,SYSTEM,xitong,system,course,ui,1,,
+C008,步骤,STEP,buzhou,step,course,test,1,,
+C009,预期结果,EXPECTED_RESULT,yuqijieguo,expected result,course,test,1,,
+C010,实际结果,ACTUAL_RESULT,shijijieguo,actual result,course,test,1,,
+C011,复现,REPRODUCE,fuxian,reproduce,course,test,1,,
+C012,优先级,PRIORITY,youxianji,priority,course,test,2,,
+C013,严重程度,SEVERITY,yanzhongchengdu,severity,course,test,2,,
+C014,回归测试,REGRESSION,huiguiceshi,regression,course,test,1,,
+C015,退化,REGRESSION_DEFECT,tuihua,regression bug,course,test,2,,与回归测试共用打法，需录两条
+C016,边界值,BOUNDARY,bianjiezhi,boundary value,course,test,2,,
+C017,等价类,EQUIVALENCE,dengjialei,equivalence,course,test,2,,
+C018,冒烟测试,SMOKE,maoyanceshi,smoke test,course,test,2,,
+C019,版本,VERSION,banben,version,course,test,1,,
+C020,报告,REPORT,baogao,report,course,test,1,,

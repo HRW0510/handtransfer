@@ -1,23 +1,52 @@
-# server —— 会话引擎
+# server —— 文字→手语 服务
 
 **负责人：吴浩然**
 
-## 职责
+这个目录对外只有一个东西：**一个 HTTP 接口**。宿主（进杰的课程平台、礼靖的项目管理平台）调它，拿回一串能播的手语片段。
 
-- HTTP：健康检查、词表、会话记录
-- WebSocket：接收前端事件、转发识别请求、推送结果
-- 会话编排：按 `script_id` 加载急救任务脚本 → 识别 → 置信度判断 → 澄清 / 降级 / 转人工
-- 日志：只记结构化事件（谁在什么点位、什么事项、是否降级），**不记影像和内容**
+接口文档只有一份，以 `../../contracts/api.md` 为准。本文件只讲怎么跑。
 
-## 输入 / 输出
+## 现在有什么
 
-- 调用 `../recognition` 的识别函数
-- 对 `../../进杰-课程系统/terminal` 暴露 WebSocket 消息（定义见 `contracts/api.md`）
+| 文件 | 是什么 |
+|---|---|
+| `mock_t2s.py` | **能跑的 mock**：零依赖，按契约返回结果，有视频就播、没有就降级 |
+| `media/<scene>/<GLOSS>.mp4` | 手语视频，按 word-gloss 命名（见 `media/README.md`） |
+
+mock 的作用是**让别人不用等我**。进杰和礼靖今天就能接上，看到界面跑起来；等视频录好、真服务写好，他们只改一个 URL。
+
+## 跑起来
+```powershell
+cd D:\handtransfer\吴浩然-算法\server
+D:\handtransfer\.tools\python312\python.exe mock_t2s.py
+# 或者指定端口 / 让同网段手机访问
+D:\handtransfer\.tools\python312\python.exe mock_t2s.py --port 8000 --host 0.0.0.0
+```
+
+自测：
+
+```powershell
+curl http://127.0.0.1:8000/v1/health
+
+curl -X POST http://127.0.0.1:8000/v1/text-to-sign ^
+  -H "Content-Type: application/json" ^
+  -d "{\"text\":\"点击提交按钮\",\"scene\":\"course\"}"
+```
+
+（PowerShell 里用 `Invoke-RestMethod` 更省事，注意中文要 `[System.Text.Encoding]::UTF8.GetBytes($body)`，否则会乱码。）
+
+## 现在的行为（mock 阶段，必须知道）
+
+- **全部会降级**：因为一条视频都还没录，所有命中术语都会返回 `mode=fingerspell`
+- **`media=null` 是常态**：播放器会自动退成大字卡片，这是设计好的，不是 bug
+- 覆盖率 `confidence` = 命中字数 / 总字数，**别拿它当准确率**，它只是"这句子有多少能用手语表达"
+
+## 下一步换掉什么
+
+1. 录 20 个术语的视频，放进 `media/course/` → 对应段自动变成 `mode=sign`
+2. 把"最长匹配"换成"术语 + 指语 + 兜底"的正式检索（`recognition/` 之后接进来）
+3. 加缓存与并发（现在是单进程 + 内存字典，够 5 个人用）
 
 ## 不负责
 
-识别算法、界面、模型训练。
-
-## 本地跑
-
-（待填：uvicorn 启动命令 + 端口）
+识别（手语→文字）、界面、模型训练。**本期只做单向**。

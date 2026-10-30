@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>sign-bridge 演示：一个开关</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, "Microsoft YaHei", sans-serif; margin: 0; padding: 24px; max-width: 860px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { opacity: .65; font-size: 14px; margin-bottom: 20px; }
+  .row { display: flex; gap: 12px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+  textarea { width: 100%; min-height: 84px; padding: 10px; font: inherit; border-radius: 8px; border: 1px solid #ccc; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .switch input { width: 44px; height: 24px; }
+  #sign { min-height: 240px; border-radius: 12px; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .sign-player__video { width: 100%; max-height: 420px; background: #000; }
+  .sign-player__card { padding: 28px; text-align: center; }
+  .sign-player__card p { font-size: 30px; font-weight: 700; margin: 0 0 12px; }
+  .sign-player__hint { font-size: 13px; opacity: .6; }
+  .meta { font-size: 13px; opacity: .6; margin-top: 8px; }
+  .warn { color: #b45309; }
+</style>
+</head>
+<body>
+
+<h1>课程页面（示例）</h1>
+<p class="sub">这是「进杰的课程平台」里最简单的一页。右边那个开关，就是吴浩然那一层的全部入口。</p>
+
+<div class="row">
+  <label class="switch">
+    <input type="checkbox" id="toggle"> 手语
+  </label>
+  <label>场景：
+    <select id="scene">
+      <option value="course">course（课程平台）</option>
+      <option value="pm">pm（项目管理平台）</option>
+    </select>
+  </label>
+</div>
+
+<textarea id="text">点击提交按钮，系统会生成一份缺陷报告。</textarea>
+<div id="sign">（开关打开后，这里播手语）</div>
+<div class="meta" id="meta">未接入</div>
+
+<script src="sign-player.js"></script>
+<script>
+  const BASE = new URLSearchParams(location.search).get('api') || 'http://127.0.0.1:8000';
+  const toggle = document.getElementById('toggle');
+  const sceneEl = document.getElementById('scene');
+  const textEl = document.getElementById('text');
+  const box = document.getElementById('sign');
+  const meta = document.getElementById('meta');
+  const player = new SignPlayer(box, { baseUrl: BASE });
+
+  player.onEnd = () => { meta.textContent = '播放结束（宿主此时恢复原流程）'; };
+
+  async function callService(text, scene) {
+    const res = await fetch(BASE + '/v1/text-to-sign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, scene, request_id: 'demo-' + Date.now() })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  toggle.addEventListener('change', async () => {
+    if (!toggle.checked) {
+      player.stop();
+      box.textContent = '（已关闭手语，页面回到纯文字）';
+      meta.textContent = '开关已关闭';
+      return;
+    }
+    meta.textContent = '请求中…';
+    try {
+      const data = await callService(textEl.value, sceneEl.value);
+      meta.textContent =
+        `${data.segments.length} 段 · 覆盖度 ${(data.confidence * 100).toFixed(0)}% · ` +
+        `${data.elapsed_ms} ms` + (data.degraded ? ' · 有降级' : '');
+      if (data.degraded) meta.classList.add('warn'); else meta.classList.remove('warn');
+      await player.play(data.segments);
+    } catch (e) {
+      meta.textContent = '服务不可用：' + e.message + '（页面应像没装这个开关一样正常工作）';
+      meta.classList.add('warn');
+      box.textContent = '（服务未启动，请先运行 python mock_t2s.py）';
+    }
+  });
+</script>
+</body>
+</html>
