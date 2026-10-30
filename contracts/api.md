@@ -141,7 +141,7 @@ subtitle    完全没命中 → 只显示文字，由宿主决定是否加"该�
 - 视频 404 自动退到 `fingerspell`/`subtitle` 卡片
 - 播完触发 `onend`，宿主恢复原流程
 
-组件源码：`吴浩然-算法/player/sign-player.js`（无依赖，单文件）。
+组件源码：`whr-algorithm/player/sign-player.js`（无依赖，单文件）。
 
 ## 待定（下个版本再说）
 

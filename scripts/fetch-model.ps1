@@ -9,7 +9,7 @@
 
   说明：
     - 用 curl 的断点续传（-C -），断了重跑同一条命令就接着下
-    - 下完的文件在 吴浩然-算法/speech/models/<模型名>/，已被 .gitignore 忽略
+    - 下完的文件在 whr-algorithm/speech/models/<模型名>/，已被 .gitignore 忽略
     - 之后 transcribe.py 见到同名模型会自动优先用本地目录，不再联网
 #>
 param(
@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not $OutRoot) {
-    $OutRoot = Join-Path (Split-Path -Parent $PSScriptRoot) '吴浩然-算法\speech\models'
+    $OutRoot = Join-Path (Split-Path -Parent $PSScriptRoot) 'whr-algorithm\speech\models'
 }
 
 $repo = "Systran/faster-whisper-$Model"
@@ -91,7 +91,7 @@ foreach ($f in $files | Where-Object { $_ -ne 'model.bin' }) {
 Write-Host ""
 if ($ok) {
     Write-Host "搞定。现在这样跑（不用联网，也不碰 HF 缓存）：" -ForegroundColor Green
-    Write-Host "  cd 吴浩然-算法\speech"
+    Write-Host "  cd whr-algorithm\speech"
     Write-Host "  .\.venv\Scripts\python.exe asr\transcribe.py --mic 5 --model $Model"
 } else {
     Write-Host "没下全。重跑同一条命令会断点续传；反复失败就看是不是网络被拦（curl 退出码 7=连不上 28=超时 35=SSL 错）" -ForegroundColor Yellow

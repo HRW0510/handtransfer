@@ -25,9 +25,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-ROOT = Path(__file__).resolve().parent          # 吴浩然-算法/server
+ROOT = Path(__file__).resolve().parent          # whr-algorithm/server
 REPO = ROOT.parents[1]                          # 仓库根
-MEDIA = ROOT / "media"                          # 吴浩然-算法/server/media/<scene>/<GLOSS>.mp4
+MEDIA = ROOT / "media"                          # whr-algorithm/server/media/<scene>/<GLOSS>.mp4
 SCENES = ("course", "pm")
 
 # 标点切句；保留标点便于展示

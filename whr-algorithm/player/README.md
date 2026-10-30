@@ -42,10 +42,10 @@
 
 ## 本地看效果
 
-先起服务（`吴浩然-算法/server/mock_t2s.py`），再双击 `demo.html`：
+先起服务（`whr-algorithm/server/mock_t2s.py`），再双击 `demo.html`：
 
 ```powershell
-start D:\handtransfer\吴浩然-算法\player\demo.html
+start D:\handtransfer\whr-algorithm\player\demo.html
 ```
 
 页面上有个"手语"开关——那就是全部交互。开关打开 → 请求服务 → 播放；关掉 → 回到纯文字。

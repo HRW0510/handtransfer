@@ -4,7 +4,7 @@
   1) --demo     不接摄像头也能看到动画效果（合成数据，仅用于验证渲染链路）
   2) --samples  把 collect/samples 里采集到的 .npy 转成播放器要的 JSON
 
-输出目录：吴浩然-算法/player/samples/<term_id>.json
+输出目录：whr-algorithm/player/samples/<term_id>.json
 格式见 contracts/keypoints.md
 
 v2：手从「腕点」长出来（v1 里手的位置和手臂的腕点对不上，看起来是飘着的）

@@ -1,9 +1,9 @@
-﻿# 在 吴浩然-算法/speech 下创建 .venv 并装依赖（Windows PowerShell）
+﻿# 在 whr-algorithm/speech 下创建 .venv 并装依赖（Windows PowerShell）
 #
 # 用法（在仓库根目录）：
-#   powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1
+#   powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_env.ps1
 # 国内网络慢：
-#   powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1 -Mirror
+#   powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_env.ps1 -Mirror
 
 param(
     [switch]$Mirror,

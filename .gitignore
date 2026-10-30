@@ -42,7 +42,7 @@ data/processed/
 data/videos/
 runs/
 outputs/
-吴浩然-算法/speech/outputs/
+whr-algorithm/speech/outputs/
 *.wav
 *.mp4
 *.avi
@@ -72,7 +72,7 @@ Thumbs.db
 desktop.ini
 
 # ---------- 手语样本（本地采集，不进仓库） ----------
-吴浩然-算法/collect/samples/
+whr-algorithm/collect/samples/
 *.npy
 
 .venv-collect/

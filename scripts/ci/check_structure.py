@@ -29,21 +29,21 @@ WARNINGS: list[str] = []
 HIDDEN_ALLOWED = {".git", ".github", ".vscode", ".tools", ".venv", ".venv-collect", ".tmp2"}
 
 REQUIRED_DIRS = [
-    "吴浩然-算法/speech",
-    "吴浩然-算法/recognition",
-    "吴浩然-算法/server",
-    "吴浩然-算法/card",
-    "吴浩然-算法/collect",
-    "进杰-课程系统/terminal",
-    "进杰-课程系统/courses",
-    "进杰-课程系统/platform",
-    "礼靖-项目管理/plan",
-    "礼靖-项目管理/meetings",
-    "礼靖-项目管理/risks",
-    "晓雪-产品审核/prd",
-    "晓雪-产品审核/review",
-    "小慧-申报材料/申报书",
-    "小慧-申报材料/证据台账",
+    "whr-algorithm/speech",
+    "whr-algorithm/recognition",
+    "whr-algorithm/server",
+    "whr-algorithm/card",
+    "whr-algorithm/collect",
+    "cjj-course/terminal",
+    "cjj-course/courses",
+    "cjj-course/platform",
+    "lj-pm/plan",
+    "lj-pm/meetings",
+    "lj-pm/risks",
+    "xx-review/prd",
+    "xx-review/review",
+    "xh-application/proposal",
+    "xh-application/evidence-log",
     "contracts",
     "data/scenarios",
     "docs",
@@ -62,11 +62,11 @@ REQUIRED_FILES = [
 ]
 
 PERSON_DIRS = [
-    "吴浩然-算法",
-    "进杰-课程系统",
-    "礼靖-项目管理",
-    "晓雪-产品审核",
-    "小慧-申报材料",
+    "whr-algorithm",
+    "cjj-course",
+    "lj-pm",
+    "xx-review",
+    "xh-application",
 ]
 
 # 这些不该进仓库（.gitignore 挡不住"硬 add"）
@@ -221,6 +221,24 @@ def check_requirements_ascii() -> None:
             "（pip 按 cp936 解析，中文会让它 UnicodeDecodeError；中文说明写到 README 里）")
 
 
+def check_ascii_paths() -> None:
+    """`docs/` 与 `data/` 之外的路径，目录名必须是 ASCII。
+
+    mediapipe 的 C++ 层按系统代码页（cp936）解析路径，目录带中文就报
+    FileNotFoundError（文件其实在）。同类坑还有 CMake / FFmpeg / 部分 CI 缓存。
+    """
+    for path in _tracked_files():
+        rel = path.relative_to(ROOT)
+        posix = rel.as_posix()
+        if posix.startswith("docs/") or posix.startswith("data/"):
+            continue
+        for part in rel.parts[:-1]:
+            if any(ord(ch) > 127 for ch in part):
+                err(f"目录名必须是 ASCII：{posix}（非 ASCII 目录 {part}/ 会让 "
+                    "mediapipe 等 C++ 工具找不到文件；人名用拼音首字母）")
+                break
+
+
 def main() -> int:
     check_required()
     check_people_readme()
@@ -229,6 +247,7 @@ def main() -> int:
     check_scenarios()
     check_big_and_forbidden()
     check_requirements_ascii()
+    check_ascii_paths()
 
     for w in WARNINGS:
         print(f"[WARN] {w}")

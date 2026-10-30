@@ -20,4 +20,4 @@ data/
 
 ## 不负责
 
-采集工具在 `吴浩然-算法/collect`，模型在 `吴浩然-算法/recognition`，场景包见 `data/scenarios/`。
+采集工具在 `whr-algorithm/collect`，模型在 `whr-algorithm/recognition`，场景包见 `data/scenarios/`。

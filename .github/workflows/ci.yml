@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: 编译全部 .py
-        run: python -m compileall -q 吴浩然-算法 进杰-课程系统 scripts
+        run: python -m compileall -q whr-algorithm cjj-course scripts
       - name: ruff（只查真错误，不管风格）
         run: |
           python -m pip install --quiet ruff

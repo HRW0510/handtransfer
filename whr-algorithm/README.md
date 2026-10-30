@@ -26,7 +26,7 @@
 
 ## 边界
 
-- `terminal/` 已于 2026-10-29 整体移交进杰（`进杰-课程系统/terminal/`），你不再维护
+- `terminal/` 已于 2026-10-29 整体移交进杰（`cjj-course/terminal/`），你不再维护
 - 不碰 `data/`、`contracts/` 以外别人的目录
 - 模型、视频、权重**不进仓库**（`.gitignore` 已挡）
 

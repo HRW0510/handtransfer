@@ -3,13 +3,13 @@
 用法（在 D:\\handtransfer 下）：
 
     # 先装依赖（只需一次）
-    .\\.venv\\Scripts\\python.exe -m pip install -r .\\吴浩然-算法\\collect\\requirements.txt
+    .\\.venv\\Scripts\\python.exe -m pip install -r .\\whr-algorithm\\collect\\requirements.txt
 
     # 看词表和每个词已采多少条
-    .\\.venv\\Scripts\\python.exe .\\吴浩然-算法\\collect\\capture.py --list
+    .\\.venv\\Scripts\\python.exe .\\whr-algorithm\\collect\\capture.py --list
 
     # 从第 1 个词开始，逐个录
-    .\\.venv\\Scripts\\python.exe .\\吴浩然-算法\\collect\\capture.py --word E001
+    .\\.venv\\Scripts\\python.exe .\\whr-algorithm\\collect\\capture.py --word E001
 
 按键：
     空格   录一条（1 秒倒计时，然后录 --seconds 秒）
@@ -144,7 +144,7 @@ def main() -> None:
     except ImportError as e:
         sys.exit(
             f"[ERR] 缺依赖：{e}\n"
-            "     装一次：.\\\\.venv\\\\Scripts\\\\python.exe -m pip install -r .\\\\吴浩然-算法\\\\collect\\\\requirements.txt"
+            "     装一次：.\\\\.venv\\\\Scripts\\\\python.exe -m pip install -r .\\\\whr-algorithm\\\\collect\\\\requirements.txt"
         )
 
     from skeleton import draw
@@ -166,7 +166,7 @@ def main() -> None:
             "[ERR] 这个 mediapipe 版本没有旧版 solutions API（0.10.3x 已移除）。\n"
             f"      当前版本：{getattr(mp, '__version__', '?')}\n"
             "      修法（一条命令）：\n"
-            "      .\\吴浩然-算法\\speech\\.venv\\Scripts\\python.exe -m pip install \"mediapipe==0.10.21\"\n"
+            "      .\\whr-algorithm\\speech\\.venv\\Scripts\\python.exe -m pip install \"mediapipe==0.10.21\"\n"
         )
 
     holistic = mp.solutions.holistic.Holistic(
@@ -259,7 +259,7 @@ def main() -> None:
         holistic.close()
 
     print("\n结束。检查一下：")
-    print(f"  .\\\\.venv\\\\Scripts\\\\python.exe .\\\\吴浩然-算法\\\\collect\\\\capture.py --list")
+    print(f"  .\\\\.venv\\\\Scripts\\\\python.exe .\\\\whr-algorithm\\\\collect\\\\capture.py --list")
 
 
 if __name__ == "__main__":

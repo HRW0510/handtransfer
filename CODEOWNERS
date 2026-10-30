@@ -1,16 +1,16 @@
 # CODEOWNERS —— 自动指派 reviewer
-# 用法：把占位符换成真实的 GitHub 用户名（带 @），例如 /吴浩然-算法/  @HRW0510
+# 用法：把占位符换成真实的 GitHub 用户名（带 @），例如 /whr-algorithm/  @HRW0510
 # 注意：用户名不存在时 GitHub 会静默忽略这条规则，PR 不会自动指派。
 
 # 默认：仓库管理员
 *                               @HRW0510
 
 # 一人一个文件夹
-/吴浩然-算法/                    @HRW0510
-/进杰-课程系统/                  @wopgg-coo
-/礼靖-项目管理/                  @SAMOYEYA2333
-/晓雪-产品审核/                  @Thasde
-/小慧-申报材料/                  @liam2327
+/whr-algorithm/                    @HRW0510
+/cjj-course/                  @wopgg-coo
+/lj-pm/                  @SAMOYEYA2333
+/xx-review/                  @Thasde
+/xh-application/                  @liam2327
 
 # 共享区
 /contracts/                     @HRW0510 @wopgg-coo

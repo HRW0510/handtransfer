@@ -38,10 +38,10 @@ winget install -e --id Python.Python.3.12
 装完**关掉终端重开**，在仓库根目录跑一次（装依赖 + 自检）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1
+powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_env.ps1
 ```
 
-跑通后，在 `吴浩然-算法/speech` 下**直接用 `.venv` 里的 python**（不要用 Activate.ps1，见下方说明）：
+跑通后，在 `whr-algorithm/speech` 下**直接用 `.venv` 里的 python**（不要用 Activate.ps1，见下方说明）：
 
 ```powershell
 .\.venv\Scripts\python.exe asr\transcribe.py --mic 5
@@ -75,7 +75,7 @@ powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup
 
 ## 不负责
 
-手语识别（在 `../recognition/`）、界面渲染（在 `../../进杰-课程系统/terminal/`）。
+手语识别（在 `../recognition/`）、界面渲染（在 `../../cjj-course/terminal/`）。
 
 ## 验收标准（自己先定，别等答辩）
 

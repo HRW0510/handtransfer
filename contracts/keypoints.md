@@ -46,7 +46,7 @@
 
 ## 渲染参考
 
-`吴浩然-算法/player/skeleton-player.js`（Canvas 2D 火柴人）+ `skeleton-demo.html`。
+`whr-algorithm/player/skeleton-player.js`（Canvas 2D 火柴人）+ `skeleton-demo.html`。
 
 ## 未来（暂不做）
 

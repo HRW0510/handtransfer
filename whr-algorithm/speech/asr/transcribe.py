@@ -4,7 +4,7 @@
     急诊闭环里"医护说话 → 聋人看懂"这一半，卡点全在 ASR 准不准。
     先证明"一段中文能转成文字"，再谈术语纠错和界面。
 
-用法（在 吴浩然-算法/speech 目录下，先激活 .venv）：
+用法（在 whr-algorithm/speech 目录下，先激活 .venv）：
     python asr/transcribe.py --check                  # 只检查环境，不加载模型
     python asr/transcribe.py --mic 5                  # 录 5 秒麦克风并转写
     python asr/transcribe.py --file test.wav          # 转写已有 wav

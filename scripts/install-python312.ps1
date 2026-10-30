@@ -37,12 +37,12 @@ try {
 }
 if ($existing) {
     Write-Host "本机已有 Python 3.12：$existing" -ForegroundColor Green
-    Write-Host "直接跑：powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1"
+    Write-Host "直接跑：powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_env.ps1"
     exit 0
 }
 if (Test-Path (Join-Path $TargetDir 'python.exe')) {
     Write-Host "目标目录已有 Python：$TargetDir\python.exe" -ForegroundColor Green
-    Write-Host "直接跑：powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1 -PythonExe `"$TargetDir\python.exe`""
+    Write-Host "直接跑：powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_env.ps1 -PythonExe `"$TargetDir\python.exe`""
     exit 0
 }
 
@@ -86,7 +86,7 @@ function Try-Winget {
 
 if ($UseWinget -and (Try-Winget)) {
     Write-Host ""
-    Write-Host "下一步：powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1" -ForegroundColor Green
+    Write-Host "下一步：powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_env.ps1" -ForegroundColor Green
     exit 0
 }
 
@@ -167,4 +167,4 @@ Write-Host "验证：" -ForegroundColor Cyan
 
 Write-Host ""
 Write-Host "搞定。下一步（装项目依赖 + 自检）：" -ForegroundColor Green
-Write-Host "  powershell -ExecutionPolicy Bypass -File .\吴浩然-算法\speech\scripts\setup_env.ps1 -PythonExe `"$py`""
+Write-Host "  powershell -ExecutionPolicy Bypass -File .\whr-algorithm\speech\scripts\setup_env.ps1 -PythonExe `"$py`""

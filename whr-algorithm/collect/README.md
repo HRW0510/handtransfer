@@ -33,7 +33,7 @@
 ## 本地跑
 
 > ⚠️ **venv 必须放在纯 ASCII 路径下**（所以是仓库根的 `.venv-collect`，不是 `collect/.venv`）。
-> mediapipe 的 C++ 层用 ANSI 代码页解析路径，路径里有中文（`吴浩然-算法`）会报
+> mediapipe 的 C++ 层用 ANSI 代码页解析路径，路径里有中文（`whr-algorithm`）会报
 > `FileNotFoundError: ... holistic_landmark_cpu.binarypb`——文件明明在，就是找不到。
 
 ```powershell
@@ -43,16 +43,16 @@ cd D:\handtransfer
 .\.tools\python312\python.exe -m venv .venv-collect
 
 # 装依赖（一次；必须是 mediapipe==0.10.21，0.10.3x 删了 solutions API）
-.\.venv-collect\Scripts\python.exe -m pip install -r .\吴浩然-算法\collect\requirements.txt
+.\.venv-collect\Scripts\python.exe -m pip install -r .\whr-algorithm\collect\requirements.txt
 
 # 验证旧 API 在（必须 True）
 .\.venv-collect\Scripts\python.exe -c "import mediapipe as mp; print(hasattr(mp,'solutions'))"
 
 # 看词表 + 每个词已采多少
-.\.venv-collect\Scripts\python.exe .\吴浩然-算法\collect\capture.py --list
+.\.venv-collect\Scripts\python.exe .\whr-algorithm\collect\capture.py --list
 
 # 开始录（从 C001 开始）
-.\.venv-collect\Scripts\python.exe .\吴浩然-算法\collect\capture.py --word C001 --yes
+.\.venv-collect\Scripts\python.exe .\whr-algorithm\collect\capture.py --word C001 --yes
 ```
 
 按键：`空格` 录一条（1 秒倒计时 + 3 秒录制）｜`n`/`p` 换词｜`1-9` 跳词｜`q` 退出。

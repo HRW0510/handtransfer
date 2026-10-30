@@ -71,7 +71,7 @@ git rebase origin/main
 
 ```bash
 git status          # 先看清楚自己改了什么，再 add
-git add 吴浩然-算法/speech/
+git add whr-algorithm/speech/
 git commit -m "feat(speech): 接上 ASR 输出"
 ```
 

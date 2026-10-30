@@ -17,7 +17,7 @@ mock 的作用是**让别人不用等我**。进杰和礼靖今天就能接上�
 
 ## 跑起来
 ```powershell
-cd D:\handtransfer\吴浩然-算法\server
+cd D:\handtransfer\whr-algorithm\server
 D:\handtransfer\.tools\python312\python.exe mock_t2s.py
 # 或者指定端口 / 让同网段手机访问
 D:\handtransfer\.tools\python312\python.exe mock_t2s.py --port 8000 --host 0.0.0.0
