@@ -43,12 +43,12 @@ git push --force origin main    # 唯一允许对 main 强推的场合，且要�
 每个人从 `main` 拉自己的分支，命名：
 
 ```
-feat/<代号>-<一句话>     例：feat/wu-speech-asr
-fix/<代号>-<一句话>      例：fix/jin-course-list
+feat/<代号>-<一句话>     例：feat/whr-speech-asr
+fix/<代号>-<一句话>      例：fix/cjj-course-list
 docs/<一句话>            例：docs-contract-v1
 ```
 
-- 代号：`wu`（吴浩然）/ `jin`（进杰）/ `li`（礼靖）/ `xx`（晓雪）/ `xh`（小慧）；共享区用 `all`
+- 代号：`whr`（吴浩然）/ `cjj`（陈进杰）/ `clj`（陈礼靖）/ `lxx`（黎晓雪）/ `cxh`（陈小慧）；共享区用 `all`
 - 全小写、连字符，别用中文和空格（中文目录名在命令行里要敲引号，很烦）
 - 一个分支只做一件事；**活超过 3 天就拆**
 
@@ -57,7 +57,7 @@ docs/<一句话>            例：docs-contract-v1
 ```bash
 git switch main
 git pull --rebase
-git switch -c feat/wu-speech-asr
+git switch -c feat/whr-speech-asr
 ```
 
 已经在自己的分支上写了两天，也要每天同步一次主干：
@@ -85,7 +85,7 @@ git commit -m "feat(speech): 接上 ASR 输出"
 推送分支：
 
 ```bash
-git push -u origin feat/wu-speech-asr
+git push -u origin feat/whr-speech-asr
 ```
 
 GitHub 上会自动弹出"Compare & pull request"，或者点 New pull request 选你的分支。

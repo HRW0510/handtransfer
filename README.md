@@ -1,4 +1,4 @@
-﻿# handtransfer（文字→手语能力层）
+# handtransfer（文字→手语能力层）
 
 给聋人用的**文字→手语**能力：一段文字进去，用手语视频播出来。
 
@@ -37,10 +37,10 @@
 | 文件夹 | 人 | GitHub | 负责什么 | 关键产出 |
 |---|---|---|---|---|
 | `whr-algorithm/` | 吴浩然 | @HRW0510 | 口语翻译（ASR）、文字→手语服务端、播放器、采集 | T2S 接口 + 转写；识别/病史码**暂停** |
-| `cjj-course/` | 进杰 | @wopgg-coo | 课程平台 + 双朝向界面 + 课程内容 | 课程页能调 T2S、8–10 节课 |
-| `lj-pm/` | 礼靖 | @SAMOYEYA2333 | 排期、会议、风险、预算 | 倒排表、风险台账、周会纪要 |
-| `xx-review/` | 晓雪 | @Thasde | PRD、原型、验收标准、审核 | PRD v1、验收清单、答辩问题库 |
-| `xh-application/` | 小慧 | @liam2327 | 申报书、说明书、答辩、证据台账 | 11-08 三件套、证据来源表 |
+| `cjj-course/` | 陈进杰 | @wopgg-coo | 课程平台 + 双朝向界面 + 课程内容 | 课程页能调 T2S、8–10 节课 |
+| `clj-pm/` | 陈礼靖 | @SAMOYEYA2333 | 排期、会议、风险、预算 | 倒排表、风险台账、周会纪要 |
+| `lxx-review/` | 黎晓雪 | @Thasde | PRD、原型、验收标准、审核 | PRD v1、验收清单、答辩问题库 |
+| `cxh-application/` | 陈小慧 | @liam2327 | 申报书、说明书、答辩、证据台账 | 11-08 三件套、证据来源表 |
 
 **共享区**（谁都可以读，改动要走 PR）：
 
@@ -73,11 +73,11 @@ handtransfer/
 │   ├── terminal/          # 双朝向界面（聋人侧 / 医护侧）
 │   ├── courses/           # 课程内容、题库、考核标准
 │   └── platform/          # 训考用平台前后端
-├── lj-pm/
+├── clj-pm/
 │   ├── plan/  meetings/  risks/
-├── xx-review/
+├── lxx-review/
 │   ├── prd/  prototype/  review/
-├── xh-application/
+├── cxh-application/
 │   ├── 申报书/  说明书/  答辩/  证据台账/
 ├── contracts/             # 接口契约（只读）
 ├── data/scenarios/        # 场景包：course / pm（主线）+ emergency / window（归档）
@@ -126,9 +126,9 @@ data/scenarios/<场景>/
 | `cjj-course/terminal` | 进杰 | 没开始 | 按 `contracts/api.md` 调 T2S 接口 |
 | `cjj-course/courses` | 进杰 | **有词表**：course 12 词 + 1 个示例脚本 | 拿真实课稿扩词 |
 | `cjj-course/platform` | 进杰 | 没开始 | 先做课程播放 |
-| `lj-pm` | 礼靖 | **有模板**：计划/纪要/风险台账 | 本周开始记 |
-| `xx-review` | 晓雪 | 没开始 | 照 `C-T01` 写第一版 PRD |
-| `xh-application` | 小慧 | 没开始 | 11-08 是硬截止 |
+| `clj-pm` | 礼靖 | **有模板**：计划/纪要/风险台账 | 本周开始记 |
+| `lxx-review` | 晓雪 | 没开始 | 照 `C-T01` 写第一版 PRD |
+| `cxh-application` | 小慧 | 没开始 | 11-08 是硬截止 |
 | **手语素材** | 吴浩然 + 张老师 | **待授权**：STN / NationalCSL-DP 两份申请已备好 | 老师签字后发出 |
 | `hardware` | 暂空 | 没开始 | 谁有精力谁认领 |
 

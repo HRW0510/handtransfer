@@ -37,13 +37,13 @@ REQUIRED_DIRS = [
     "cjj-course/terminal",
     "cjj-course/courses",
     "cjj-course/platform",
-    "lj-pm/plan",
-    "lj-pm/meetings",
-    "lj-pm/risks",
-    "xx-review/prd",
-    "xx-review/review",
-    "xh-application/proposal",
-    "xh-application/evidence-log",
+    "clj-pm/plan",
+    "clj-pm/meetings",
+    "clj-pm/risks",
+    "lxx-review/prd",
+    "lxx-review/review",
+    "cxh-application/proposal",
+    "cxh-application/evidence-log",
     "contracts",
     "data/scenarios",
     "docs",
@@ -64,9 +64,9 @@ REQUIRED_FILES = [
 PERSON_DIRS = [
     "whr-algorithm",
     "cjj-course",
-    "lj-pm",
-    "xx-review",
-    "xh-application",
+    "clj-pm",
+    "lxx-review",
+    "cxh-application",
 ]
 
 # 这些不该进仓库（.gitignore 挡不住"硬 add"）
