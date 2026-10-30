@@ -38,17 +38,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from skeleton import VEC_DIM, normalize_seq, to_vector  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-VOCAB = ROOT / "data" / "scenarios" / "emergency" / "vocab.csv"
+VOCAB = ROOT / "data" / "scenarios" / "course" / "vocab.csv"
 DEFAULT_SAMPLES = Path(__file__).resolve().parent / "samples"
 
 
-def load_vocab() -> list[dict[str, str]]:
-    if not VOCAB.exists():
-        sys.exit(f"[ERR] 找不到词表：{VOCAB}")
-    with VOCAB.open("r", encoding="utf-8-sig", newline="") as f:
+def load_vocab(vocab_path: Path = VOCAB) -> list[dict[str, str]]:
+    if not vocab_path.exists():
+        sys.exit(f"[ERR] 找不到词表：{vocab_path}")
+    with vocab_path.open("r", encoding="utf-8-sig", newline="") as f:
         rows = [r for r in csv.DictReader(f) if r.get("term_id")]
     if not rows:
-        sys.exit(f"[ERR] 词表是空的：{VOCAB}")
+        sys.exit(f"[ERR] 词表是空的：{vocab_path}")
     return rows
 
 
@@ -117,12 +117,13 @@ def main() -> None:
     ap.add_argument("--camera", type=int, default=0, help="摄像头编号，默认 0")
     ap.add_argument("--seconds", type=float, default=3.0, help="每条录多久，默认 3 秒")
     ap.add_argument("--samples-dir", default=str(DEFAULT_SAMPLES), help="样本输出目录")
+    ap.add_argument("--vocab", default=str(VOCAB), help="词表 csv 路径，默认 course 场景")
     ap.add_argument("--list", action="store_true", help="只列出词表和已采数量")
     ap.add_argument("--yes", action="store_true", help="跳过同意提示（自己用）")
     args = ap.parse_args()
 
     samples_dir = Path(args.samples_dir)
-    vocab = load_vocab()
+    vocab = load_vocab(Path(args.vocab))
 
     if args.list:
         print_list(vocab, samples_dir)
