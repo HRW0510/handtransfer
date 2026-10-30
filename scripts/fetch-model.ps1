@@ -1,4 +1,4 @@
-﻿<#
+<#
   把 faster-whisper 模型直接下进仓库，不走 HuggingFace 缓存
   （缓存那条路在国内经常 401 / 卡在 0 字节，绕开它最省事）
 
@@ -91,8 +91,8 @@ foreach ($f in $files | Where-Object { $_ -ne 'model.bin' }) {
 Write-Host ""
 if ($ok) {
     Write-Host "搞定。现在这样跑（不用联网，也不碰 HF 缓存）：" -ForegroundColor Green
-    Write-Host "  cd whr-algorithm\speech"
-    Write-Host "  .\.venv\Scripts\python.exe asr\transcribe.py --mic 5 --model $Model"
+    Write-Host "  cd D:\handtransfer"
+    Write-Host "  .\.venv\Scripts\python.exe .\whr-algorithm\speech\asr\transcribe.py --mic 5 --model $Model"
 } else {
     Write-Host "没下全。重跑同一条命令会断点续传；反复失败就看是不是网络被拦（curl 退出码 7=连不上 28=超时 35=SSL 错）" -ForegroundColor Yellow
     if ($failed) { Write-Host ("失败的文件：" + ($failed -join ', ')) }
