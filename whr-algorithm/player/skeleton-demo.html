@@ -45,6 +45,9 @@
     <label>速度
       <input type="range" id="speed" min="0.5" max="2" step="0.1" value="1" style="width:90px">
     </label>
+    <label class="pick">看自己录的
+      <input type="file" id="file" accept=".json,application/json">
+    </label>
   </div>
 
   <div class="warn">
@@ -86,11 +89,30 @@
     b.onclick = () => load(b.dataset.term);
   });
 
+  // 选本地 JSON：FileReader 读字符串，file:// 下也能用（不需要起服务）
+  document.getElementById('file').onchange = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    player.stop();
+    btnPlay.disabled = true;
+    try {
+      const data = JSON.parse(await f.text());
+      player.loadData(data);
+      current = player.termId || f.name;
+      title.textContent = '你自己录的 · ' + current + '（' + player.frames.length + ' 帧）';
+      btnPlay.disabled = false;
+      player.play({ loop: loopBox.checked, speed: Number(speedBox.value) });
+    } catch (err) {
+      title.textContent = '打不开这个文件：' + err.message;
+      console.error(err);
+    }
+  };
+
   if (location.protocol === 'file:') {
-    title.textContent = '请用本地服务打开（不要双击 html）';
+    title.textContent = '双击也能用：点「看自己录的」选 JSON';
     document.querySelector('.sub').innerHTML =
-      '双击打开时浏览器禁止读取本地 JSON。在 <code>whr-algorithm/player</code> 目录运行：<br>' +
-      '<code>python -m http.server 8080</code>，然后访问 <code>http://localhost:8080/skeleton-demo.html</code>';
+      '当前是 file:// 模式，内置的 3 个示例读不了（浏览器拦截本地 fetch）。' +
+      '<br>两个办法：① 点上面的「看自己录的」直接选 JSON；② 在本目录跑 <code>python -m http.server 8080</code> 再访问 <code>http://localhost:8080/skeleton-demo.html</code>。';
   } else {
     load('HELLO');
   }
