@@ -30,9 +30,8 @@ HIDDEN_ALLOWED = {".git", ".github", ".vscode", ".tools", ".venv", ".venv-collec
 
 REQUIRED_DIRS = [
     "whr-algorithm/speech",
-    "whr-algorithm/recognition",
     "whr-algorithm/server",
-    "whr-algorithm/card",
+    "whr-algorithm/player",
     "whr-algorithm/collect",
     "cjj-course/terminal",
     "cjj-course/courses",
@@ -48,7 +47,6 @@ REQUIRED_DIRS = [
     "data/scenarios",
     "docs",
     "scripts",
-    "hardware",
 ]
 
 REQUIRED_FILES = [

@@ -36,7 +36,7 @@
 
 | 文件夹 | 人 | GitHub | 负责什么 | 关键产出 |
 |---|---|---|---|---|
-| `whr-algorithm/` | 吴浩然 | @HRW0510 | 口语翻译（ASR）、文字→手语服务端、播放器、采集 | T2S 接口 + 转写；识别/病史码**暂停** |
+| `whr-algorithm/` | 吴浩然 | @HRW0510 | 口语翻译（ASR）、文字→手语服务端、播放器、采集 | T2S 接口 + 转写 |
 | `cjj-course/` | 陈进杰 | @wopgg-coo | 课程平台 + 双朝向界面 + 课程内容 | 课程页能调 T2S、8–10 节课 |
 | `clj-pm/` | 陈礼靖 | @SAMOYEYA2333 | 排期、会议、风险、预算 | 倒排表、风险台账、周会纪要 |
 | `lxx-review/` | 黎晓雪 | @Thasde | PRD、原型、验收标准、审核 | PRD v1、验收清单、答辩问题库 |
@@ -47,16 +47,14 @@
 | 目录 | 放什么 |
 |---|---|
 | `contracts/` | 接口契约，**只读**；改一次要两个模块负责人一起 approve |
-| `data/scenarios/` | 场景包：`course` / `pm` 为主线；`emergency` / `window` 已归档 |
+| `data/scenarios/` | 场景包：`course` / `pm` |
 | `docs/` | 决策记录、架构、操作手册（`docs/策略/` 是历史归档） |
 | `scripts/` | 一键脚本、每日备份 |
-| `hardware/` | 装置——**当前不做**，见下 |
 
-## ⚠️ 三个必须知道的问题
+## ⚠️ 两个必须知道的问题
 
-1. **`hardware/` 暂停**。急诊方向作废后，"三防终端"不再是必需；演示形态改为**笔记本 + 手机面对面**（见 `docs/演示-校赛方案.md` 八·B）。硬件只在拿到患者侧的明确订单时才重启。
-2. **吴浩然挂了 5 个活跃目录**（口语翻译 + 服务端 + 播放器 + 采集 + 识别暂停）。这是瓶颈，本周优先只做"服务端 + 词表"。
-3. **手语素材还是 0 条**。NationalCSL-DP 要张老师签字才能申请，视频没到之前所有词都走降级卡片。
+1. **吴浩然挂了 4 个活跃目录**（口语翻译 + 服务端 + 播放器 + 采集）。这是瓶颈，本周优先只做"服务端 + 词表"。
+2. **手语素材还是 0 条**。NationalCSL-DP 要张老师签字才能申请，视频没到之前所有词都走降级卡片。
 
 ## 目录结构
 
@@ -66,9 +64,7 @@ handtransfer/
 │   ├── speech/            # 口语翻译：说话 → 文字（ASR，正职）
 │   ├── server/            # 文字→手语 服务（T2S，正职）
 │   ├── player/            # 手语播放器 + 演示页
-│   ├── collect/           # 骨架采集工具（含 258 维）
-│   ├── recognition/       # 手语识别（暂停，ADR-006）
-│   └── card/              # 病史码（暂停，急诊方向作废）
+│   └── collect/           # 骨架采集工具（含 258 维）
 ├── cjj-course/
 │   ├── terminal/          # 双朝向界面（聋人侧 / 医护侧）
 │   ├── courses/           # 课程内容、题库、考核标准
@@ -78,11 +74,10 @@ handtransfer/
 ├── lxx-review/
 │   ├── prd/  prototype/  review/
 ├── cxh-application/
-│   ├── 申报书/  说明书/  答辩/  证据台账/
+│   ├── proposal/  manual/  defense/  evidence-log/
 ├── contracts/             # 接口契约（只读）
-├── data/scenarios/        # 场景包：course / pm（主线）+ emergency / window（归档）
+├── data/scenarios/        # 场景包：course / pm
 ├── docs/                  # 决策记录、架构、手册
-├── hardware/              # 装置（暂停，当前不做）
 └── scripts/
 ```
 
@@ -100,8 +95,7 @@ data/scenarios/<场景>/
 - `player` 只认 `segments`：有视频播视频，没视频自动降级成卡片
 - 加一个新场景 = 加一个目录 + 一份 csv，**代码一行不改**
 
-当前主线是 `course`（进杰的课程平台）与 `pm`（礼靖的项目管理平台）；
-`emergency` / `window` 是 v3 急诊与窗口版的遗留数据，保留作参照，不再投入。
+当前主线是 `course`（进杰的课程平台）与 `pm`（礼靖的项目管理平台）。
 
 ## 当前进度
 
@@ -121,8 +115,6 @@ data/scenarios/<场景>/
 | `whr-algorithm/server` | 吴浩然 | **能跑**：`mock_t2s.py` 文字→手语接口，24 词，实测 2ms | 词表扩到 300；加批量接口 |
 | `whr-algorithm/player` | 吴浩然 | **能跑**：`sign-player.js` + 演示页，无视频自动降级 | 接进课程平台试播 |
 | `whr-algorithm/collect` | 吴浩然 | **有骨架**：258 维骨架采集工具，未实跑 | 装 mediapipe 跑一次 |
-| `whr-algorithm/recognition` | 吴浩然 | **暂停**：识别后置（ADR-006） | 12 月后再启动 |
-| `whr-algorithm/card` | 吴浩然 | 没开始 | 静态码 |
 | `cjj-course/terminal` | 进杰 | 没开始 | 按 `contracts/api.md` 调 T2S 接口 |
 | `cjj-course/courses` | 进杰 | **有词表**：course 12 词 + 1 个示例脚本 | 拿真实课稿扩词 |
 | `cjj-course/platform` | 进杰 | 没开始 | 先做课程播放 |
@@ -130,7 +122,6 @@ data/scenarios/<场景>/
 | `lxx-review` | 晓雪 | 没开始 | 照 `C-T01` 写第一版 PRD |
 | `cxh-application` | 小慧 | 没开始 | 11-08 是硬截止 |
 | **手语素材** | 吴浩然 + 张老师 | **待授权**：STN / NationalCSL-DP 两份申请已备好 | 老师签字后发出 |
-| `hardware` | 暂空 | 没开始 | 谁有精力谁认领 |
 
 ## 快速开始
 
