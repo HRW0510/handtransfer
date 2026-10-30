@@ -1,15 +1,14 @@
-/* skeleton-player.js (v2) —— 把「关键点序列」画成会动的手语骨架
+/* skeleton-player.js (v3 精致版) —— 关键点序列 → 手语骨架动画
  *
- * 数据格式（contracts/keypoints.md）：
- *   { "term_id": "HELLO", "fps": 15, "frames": [[258 个数], ...] }
- *   258 = 姿态 33 点 × 4（x,y,z,vis） + 左手 21 点 × 3 + 右手 21 点 × 3
+ * v3 相比 v2：
+ *   - 帧间插值：15fps 数据按 60fps 渲染，动作不再一顿一顿
+ *   - 分部位粗细：躯干 > 大腿 > 上臂 > 前臂 > 手指
+ *   - 有头（圆）、有躯干（填充）、有手掌（填充多边形）、指节渐细
+ *   - 手部带微光（shadowBlur），深色背景上更清楚
+ *   - 关节圆角、线帽圆头
  *
- * v2 修的东西：
- *   - 自动播放（加载完就能动，不用再点一次）
- *   - rAF 时间戳兜底（有些环境给的不是 performance.now 基准）
- *   - NaN/Infinity 保护（坏坐标会让 canvas 静默画空，最难查）
- *   - 画腕→手的连接线（v1 里手会飘在手臂外面）
- *   - 出错时把错误直接写在画布上，而不是留一块黑屏
+ * 仍然是「骨架」——没有表情、没有手掌朝向的真实深度。
+ * 数据格式见 contracts/keypoints.md（258 维/帧）
  */
 (function (global) {
   'use strict';
@@ -32,12 +31,21 @@
     [0, 17]
   ];
 
+  // 不同部位画多粗
+  const W = { torso: 7, arm: 5.5, fore: 4.5, leg: 6.5, shin: 5, head: 2.5, finger: 2 };
+
   const POSE_N = 33, HAND_N = 21;
   const POSE_LEN = POSE_N * 4, HAND_LEN = HAND_N * 3;
-  const DIM = POSE_LEN + HAND_LEN * 2; // 258
-  const WRIST_L = 15, WRIST_R = 16;    // MediaPipe 姿态里的左右腕
+  const DIM = POSE_LEN + HAND_LEN * 2;
+  const WRIST_L = 15, WRIST_R = 16;
 
-  const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : null;
+  const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : 0;
+
+  function lerpArr(a, b, t) {
+    const out = new Array(DIM);
+    for (let i = 0; i < DIM; i++) out[i] = a[i] + (b[i] - a[i]) * t;
+    return out;
+  }
 
   class SkeletonPlayer {
     constructor(canvas, opts) {
@@ -46,10 +54,14 @@
       this.opts = Object.assign({
         poseColor: '#7dd3fc',
         handColor: '#fbbf24',
+        torsoColor: 'rgba(125,211,252,0.10)',
         lineWidth: 3,
-        padding: 24,
+        padding: 26,
         fps: 15,
-        loop: true
+        loop: true,
+        speed: 1,
+        smooth: true,
+        glow: true
       }, opts || {});
       this.frames = [];
       this.fps = this.opts.fps;
@@ -58,6 +70,7 @@
       this._stopped = true;
       this._t0 = 0;
       this._bounds = null;
+      this._dpr = Math.min(global.devicePixelRatio || 1, 2);
     }
 
     static get DIM() { return DIM; }
@@ -65,8 +78,7 @@
     async load(url) {
       const r = await fetch(url, { cache: 'no-store' });
       if (!r.ok) throw new Error('加载失败 HTTP ' + r.status + '：' + url);
-      const data = await r.json();
-      return this.loadData(data);
+      return this.loadData(await r.json());
     }
 
     loadData(data) {
@@ -75,151 +87,214 @@
       }
       const bad = data.frames.findIndex((f) => !Array.isArray(f) || f.length < DIM);
       if (bad >= 0) throw new Error('第 ' + bad + ' 帧维度不够（应为 ' + DIM + '）');
-      this.frames = data.frames;
+      this.frames = data.frames.map((f) => f.map(num));
       this.fps = data.fps || this.opts.fps;
       this.termId = data.term_id || '';
       this._bounds = this._computeBounds();
-      this._drawFrame(0);
+      this._setupCanvas();
+      this._drawAt(0);
       return this;
     }
 
+    _setupCanvas() {
+      const rect = this.canvas.getBoundingClientRect();
+      const cssW = this.canvas.width, cssH = this.canvas.height;
+      if (rect.width && Math.abs(rect.width - cssW) > 2) {
+        // 让画布按显示尺寸 × dpr 渲染，线条不糊
+        this.canvas.width = Math.round(rect.width * this._dpr);
+        this.canvas.height = Math.round((rect.width * cssH / cssW) * this._dpr);
+      } else if (this._dpr > 1) {
+        this.canvas.width = cssW * this._dpr;
+        this.canvas.height = cssH * this._dpr;
+      }
+      this._W = this.canvas.width;
+      this._H = this.canvas.height;
+    }
+
     _computeBounds() {
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      let seen = 0;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, seen = 0;
       for (const f of this.frames) {
         for (let i = 0; i < POSE_N; i++) {
-          const v = num(f[i * 4 + 3]);
-          const x = num(f[i * 4]), y = num(f[i * 4 + 1]);
-          if (v !== null && v > 0.3 && x !== null && y !== null) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-            seen++;
-          }
+          if (f[i * 4 + 3] <= 0.3) continue;
+          const x = f[i * 4], y = f[i * 4 + 1];
+          if (!isFinite(x) || !isFinite(y)) continue;
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y); maxY = Math.max(maxY, y); seen++;
         }
         for (let h = 0; h < 2; h++) {
           const base = POSE_LEN + h * HAND_LEN;
           for (let i = 0; i < HAND_N; i++) {
-            const x = num(f[base + i * 3]), y = num(f[base + i * 3 + 1]);
-            if (x === null || y === null || (x === 0 && y === 0)) continue;
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-            seen++;
+            const x = f[base + i * 3], y = f[base + i * 3 + 1];
+            if (!x && !y) continue;
+            minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+            minY = Math.min(minY, y); maxY = Math.max(maxY, y); seen++;
           }
         }
       }
-      if (!seen || !isFinite(minX) || !isFinite(maxX)) {
-        return { minX: 0, maxX: 1, minY: 0, maxY: 1 };
-      }
-      // 每边留 5% 余量，避免贴在边框上
-      const padX = Math.max((maxX - minX) * 0.05, 1e-3);
-      const padY = Math.max((maxY - minY) * 0.05, 1e-3);
-      return { minX: minX - padX, maxX: maxX + padX, minY: minY - padY, maxY: maxY + padY };
+      if (!seen || !isFinite(minX)) return { minX: 0, maxX: 1, minY: 0, maxY: 1 };
+      const px = Math.max((maxX - minX) * 0.08, 1e-3);
+      const py = Math.max((maxY - minY) * 0.08, 1e-3);
+      return { minX: minX - px, maxX: maxX + px, minY: minY - py, maxY: maxY + py };
     }
 
-    _project(x, y) {
+    _p(x, y) {
       const b = this._bounds;
-      const W = this.canvas.width, H = this.canvas.height;
-      const pad = this.opts.padding;
-      const bw = Math.max(b.maxX - b.minX, 1e-3);
-      const bh = Math.max(b.maxY - b.minY, 1e-3);
-      const s = Math.min((W - pad * 2) / bw, (H - pad * 2) / bh);
+      const Wc = this._W, Hc = this._H, pad = this.opts.padding * this._dpr;
+      const s = Math.min((Wc - pad * 2) / (b.maxX - b.minX), (Hc - pad * 2) / (b.maxY - b.minY));
       const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
-      const px = W / 2 + (x - cx) * s;
-      const py = H / 2 + (y - cy) * s;
-      return [px, py];
+      return [Wc / 2 + (x - cx) * s, Hc / 2 + (y - cy) * s];
     }
 
-    _line(a, b, color, width) {
+    _stroke(a, b, color, width, glow) {
       if (!a || !b) return;
       const ctx = this.ctx;
+      ctx.save();
       ctx.strokeStyle = color;
-      ctx.lineWidth = width;
+      ctx.lineWidth = width * this._dpr;
       ctx.lineCap = 'round';
+      if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 10 * this._dpr; }
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
       ctx.stroke();
+      ctx.restore();
     }
 
-    _dot(p, color, r) {
+    _dot(p, color, r, glow) {
       if (!p) return;
       const ctx = this.ctx;
+      ctx.save();
       ctx.fillStyle = color;
+      if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 8 * this._dpr; }
       ctx.beginPath();
-      ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+      ctx.arc(p[0], p[1], r * this._dpr, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
 
-    _drawFrame(idx) {
+    _poly(pts, fill) {
+      if (!pts || pts.some((p) => !p)) return;
       const ctx = this.ctx;
-      const f = this.frames[((idx % this.frames.length) + this.frames.length) % this.frames.length];
-      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
 
-      // ---- 姿态 ----
+    _drawAt(t) {  // t = 以「帧」为单位的浮点位置
+      const n = this.frames.length;
+      const i0 = Math.floor(t) % n;
+      const i1 = (i0 + 1) % n;
+      const frac = t - Math.floor(t);
+      const f = this.opts.smooth && frac > 0 ? lerpArr(this.frames[i0], this.frames[i1], frac) : this.frames[i0];
+
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, this._W, this._H);
+
       const pose = [];
       for (let i = 0; i < POSE_N; i++) {
-        const x = num(f[i * 4]), y = num(f[i * 4 + 1]), v = num(f[i * 4 + 3]);
-        pose.push((x !== null && y !== null && v !== null && v > 0.3) ? this._project(x, y) : null);
+        const x = f[i * 4], y = f[i * 4 + 1], v = f[i * 4 + 3];
+        pose.push(v > 0.3 ? this._p(x, y) : null);
       }
-      for (const [a, b] of POSE_EDGES) this._line(pose[a], pose[b], this.opts.poseColor, this.opts.lineWidth);
-      for (const p of pose) this._dot(p, this.opts.poseColor, 2.5);
 
-      // ---- 双手 ----
-      const wristIdx = [WRIST_L, WRIST_R];
+      // 躯干填充（肩 11/12 + 胯 23/24）
+      this._poly([pose[11], pose[12], pose[24], pose[23]], this.opts.torsoColor);
+
+      // 主干与四肢，按部位分粗细
+      const limb = (a, b, w) => this._stroke(pose[a], pose[b], this.opts.poseColor, w, false);
+      limb(11, 12, W.torso);            // 肩
+      limb(11, 23, W.torso); limb(12, 24, W.torso);
+      limb(11, 13, W.arm); limb(13, 15, W.fore);     // 右上臂/前臂（画面左）
+      limb(12, 14, W.arm); limb(14, 16, W.fore);
+      limb(23, 25, W.leg); limb(25, 27, W.shin);
+      limb(24, 26, W.leg); limb(26, 28, W.shin);
+      limb(27, 31, W.shin); limb(28, 32, W.shin);
+      limb(0, 11, W.head * 0.7); limb(0, 12, W.head * 0.7);
+
+      // 其余姿态连线（眼耳嘴脚趾等细节）
+      for (const [a, b] of POSE_EDGES) {
+        if ([11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 31, 32].includes(a) &&
+            [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 31, 32].includes(b)) continue;
+        this._stroke(pose[a], pose[b], 'rgba(125,211,252,0.55)', 1.6, false);
+      }
+
+      // 双手：手掌填充 + 指节渐细 + 微光
       for (let h = 0; h < 2; h++) {
         const base = POSE_LEN + h * HAND_LEN;
         const hand = [];
         for (let i = 0; i < HAND_N; i++) {
-          const x = num(f[base + i * 3]), y = num(f[base + i * 3 + 1]);
-          hand.push((x === null || y === null || (x === 0 && y === 0)) ? null : this._project(x, y));
+          const x = f[base + i * 3], y = f[base + i * 3 + 1];
+          hand.push((!x && !y) ? null : this._p(x, y));
         }
         if (!hand.some(Boolean)) continue;
+        const wrist = pose[h === 0 ? WRIST_L : WRIST_R];
+        if (wrist && hand[0]) this._stroke(wrist, hand[0], this.opts.handColor, W.fore, true);
 
-        // 腕 → 手：v1 缺了这条，手看起来是飘着的
-        const w = pose[wristIdx[h]];
-        if (w && hand[0]) this._line(w, hand[0], this.opts.handColor, this.opts.lineWidth - 1);
+        this._poly([hand[0], hand[1], hand[5], hand[9], hand[13], hand[17]],
+                   'rgba(251,191,36,0.22)');
 
-        for (const [a, b] of HAND_EDGES) this._line(hand[a], hand[b], this.opts.handColor, this.opts.lineWidth - 1);
-        for (const p of hand) this._dot(p, this.opts.handColor, 2);
+        for (const [a, b] of HAND_EDGES) {
+          const w = b <= 4 ? W.finger * 1.3 : (b % 4 === 0 ? W.finger * 0.8 : W.finger);
+          this._stroke(hand[a], hand[b], this.opts.handColor, w, true);
+        }
+        for (let i = 0; i < HAND_N; i++) {
+          this._dot(hand[i], i === 0 ? '#fde68a' : this.opts.handColor, i === 0 ? 3 : 1.6, true);
+        }
+      }
+
+      // 头（用两耳距离推半径）
+      if (pose[0]) {
+        let r = 0;
+        if (pose[7] && pose[8]) r = Math.hypot(pose[8][0] - pose[7][0], pose[8][1] - pose[7][1]) * 0.95;
+        if (!r || !isFinite(r)) r = 18 * this._dpr;
+        const ctx2 = this.ctx;
+        ctx2.save();
+        ctx2.strokeStyle = this.opts.poseColor;
+        ctx2.lineWidth = W.head * this._dpr;
+        ctx2.shadowColor = this.opts.poseColor;
+        ctx2.shadowBlur = 8 * this._dpr;
+        ctx2.beginPath();
+        ctx2.arc(pose[0][0], pose[0][1] - r * 0.35, r, 0, Math.PI * 2);
+        ctx2.stroke();
+        ctx2.restore();
+        // 眼睛两个点
+        for (const i of [1, 4]) if (pose[i]) this._dot(pose[i], 'rgba(230,237,247,0.9)', 2.2, false);
       }
     }
 
     _error(msg) {
       const ctx = this.ctx;
-      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.clearRect(0, 0, this._W || this.canvas.width, this._H || this.canvas.height);
       ctx.fillStyle = '#f87171';
-      ctx.font = '16px system-ui, sans-serif';
-      ctx.fillText('播放出错：' + msg, 20, 40);
+      ctx.font = (16 * this._dpr) + 'px system-ui, sans-serif';
+      ctx.fillText('播放出错：' + msg, 20 * this._dpr, 40 * this._dpr);
       if (typeof console !== 'undefined') console.error('[SkeletonPlayer]', msg);
     }
 
     play(opts) {
       this.stop();
       const loop = (opts && typeof opts.loop === 'boolean') ? opts.loop : this.opts.loop;
+      const speed = (opts && opts.speed) || this.opts.speed;
       this._stopped = false;
-      this._t0 = 0;                       // 第一帧时用 rAF 时间戳当起点
+      this._t0 = 0;
       const total = this.frames.length;
 
       const step = (now) => {
         if (this._stopped) return;
         try {
           if (!this._t0) this._t0 = now;
-          const elapsed = Math.max(0, now - this._t0);
-          let i = Math.floor((elapsed / 1000) * this.fps);
-          if (!isFinite(i) || i < 0) i = 0;
-          if (i >= total) {
-            if (!loop) {
-              this._drawFrame(total - 1);
-              this._stopped = true;
-              return;
-            }
-            i = i % total;
+          const sec = Math.max(0, now - this._t0) / 1000 * speed;
+          let t = sec * this.fps;
+          if (!isFinite(t)) t = 0;
+          if (t >= total) {
+            if (!loop) { this._drawAt(total - 1); this._stopped = true; return; }
+            t = t % total;
           }
-          this._drawFrame(i);
+          this._drawAt(t);
         } catch (e) {
           this._error(e && e.message ? e.message : String(e));
           this._stopped = true;

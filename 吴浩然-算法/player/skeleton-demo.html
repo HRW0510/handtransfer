@@ -12,7 +12,9 @@
          display:flex; flex-direction:column; align-items:center; padding:24px; gap:16px; }
   h1 { font-size:18px; margin:0; font-weight:600; }
   .sub { color:var(--dim); font-size:13px; max-width:640px; text-align:center; }
-  canvas { background:var(--panel); border:1px solid var(--line); border-radius:12px; width:100%; max-width:560px; }
+  canvas { border:1px solid var(--line); border-radius:12px; width:100%; max-width:560px;
+           background:
+             radial-gradient(120% 90% at 50% 8%, #17233a 0%, #0e1626 55%, #0a101c 100%); }
   .bar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; }
   button { background:#1d2a44; color:var(--fg); border:1px solid var(--line);
            border-radius:8px; padding:9px 16px; font-size:14px; cursor:pointer; }
@@ -40,6 +42,9 @@
     <button data-term="THANKS">THANKS（下压）</button>
     <button data-term="STOP">STOP（停住）</button>
     <label><input type="checkbox" id="loop" checked> 循环</label>
+    <label>速度
+      <input type="range" id="speed" min="0.5" max="2" step="0.1" value="1" style="width:90px">
+    </label>
   </div>
 
   <div class="warn">
@@ -54,6 +59,7 @@
   const btnPlay = document.getElementById('play');
   const title = document.getElementById('title');
   const loopBox = document.getElementById('loop');
+  const speedBox = document.getElementById('speed');
   let current = null;
 
   async function load(term) {
@@ -64,7 +70,7 @@
       current = term;
       title.textContent = '文字 → 手语骨架动画 · ' + player.termId + '（' + player.frames.length + ' 帧）';
       btnPlay.disabled = false;
-      player.play({ loop: loopBox.checked });       // 加载完直接播，不用再点一次
+      player.play({ loop: loopBox.checked, speed: Number(speedBox.value) });       // 加载完直接播，不用再点一次
       document.querySelectorAll('[data-term]').forEach(b =>
         b.classList.toggle('active', b.dataset.term === term));
     } catch (e) {
@@ -73,7 +79,8 @@
     }
   }
 
-  btnPlay.onclick = () => { if (current) player.play({ loop: loopBox.checked }); };
+  btnPlay.onclick = () => { if (current) player.play({ loop: loopBox.checked, speed: Number(speedBox.value) }); };
+  speedBox.oninput = () => { if (current && player.isPlaying) player.play({ loop: loopBox.checked, speed: Number(speedBox.value) }); };
   document.getElementById('stop').onclick = () => player.stop();
   document.querySelectorAll('[data-term]').forEach(b => {
     b.onclick = () => load(b.dataset.term);

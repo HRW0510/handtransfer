@@ -8,9 +8,9 @@ const ctx = new Proxy({}, {
   get(_, prop) {
     return (...args) => {
       for (const a of args) {
-        if (typeof a === 'number' && (!isFinite(a) || Number.isNaN(a))) {
+        if (typeof a === 'number' && !isFinite(a)) {
           nanCount++;
-          if (nanCount <= 3) console.log('!! NaN 参数在', prop, args);
+          if (nanCount <= 3) console.log('!! NaN arg in', prop, args);
         }
       }
       calls.push(prop);
@@ -18,9 +18,14 @@ const ctx = new Proxy({}, {
   },
   set() { return true; }
 });
-const canvas = { width: 560, height: 420, getContext: () => ctx };
+const canvas = {
+  width: 560, height: 420,
+  getContext: () => ctx,
+  getBoundingClientRect: () => ({ width: 560, height: 420 })
+};
 
 global.window = global;
+global.devicePixelRatio = 1;
 global.requestAnimationFrame = (fn) => setTimeout(() => fn(performance.now()), 16);
 global.cancelAnimationFrame = (id) => clearTimeout(id);
 global.fetch = async (url) => {
@@ -39,7 +44,7 @@ require('./skeleton-player.js');
     p.play({ loop: true });
     await new Promise(r => setTimeout(r, 300));
     p.stop();
-    console.log(`${term}: ${p.frames.length} 帧, 300ms 内绘图 ${calls.length} 次, NaN ${nanCount} 个, 边界 ${JSON.stringify(p._bounds).slice(0, 80)}`);
+    console.log(`${term}: ${p.frames.length} frames, ${calls.length} draw calls / 300ms, NaN=${nanCount}`);
   }
   process.exit(nanCount ? 2 : 0);
-})().catch(e => { console.error('异常:', e); process.exit(1); });
+})().catch(e => { console.error('EXCEPTION:', e); process.exit(1); });
