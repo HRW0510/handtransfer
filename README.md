@@ -101,7 +101,15 @@ data/scenarios/<场景>/
 
 > 每周日 22:00 由吴浩然更新一次；状态只写"能跑 / 有骨架 / 没开始"，不写"进行中"。
 
-**2026-10-30 本次更新**
+**2026-10-30 晚 本次更新**
+
+- 人员目录全部改 ASCII：`whr-algorithm` / `cjj-course` / `clj-pm` / `lxx-review` / `cxh-application`（ADR-009），并加 CI 规则防止再出现中文目录名
+- **清理仓库**：删掉 `hardware/`、`recognition/`、`card/`、`emergency/`、`window/` 五个作废或暂停的部分（ADR-010），受控文件 126 → 105
+- **环境统一**：只留仓库根一个 `.venv`（speech + collect 共用，numpy 1.26 同时满足 mediapipe 与 faster-whisper），`setup_env.ps1` 同步
+- `whr-algorithm/collect/使用说明.md`：录制、退出、回看、导出的完整操作说明
+- 播放器演示页支持**直接选本地 JSON**，双击 html 也能看自己录的动作
+
+**2026-10-30 白天 已完成**
 
 - 方向定为**文字→手语单向**（ADR-006），识别后置
 - **T2S 接口契约 v0.1 + mock 服务 + 播放组件**落地，24 个词可跑通
@@ -113,8 +121,8 @@ data/scenarios/<场景>/
 |---|---|---|---|
 | `whr-algorithm/speech` | 吴浩然 | **能跑**：faster-whisper 环境 + 转写脚本，`--check` 通过 | 下模型，跑一段课程音频出 CER |
 | `whr-algorithm/server` | 吴浩然 | **能跑**：`mock_t2s.py` 文字→手语接口，24 词，实测 2ms | 词表扩到 300；加批量接口 |
-| `whr-algorithm/player` | 吴浩然 | **能跑**：`sign-player.js` + 演示页，无视频自动降级 | 接进课程平台试播 |
-| `whr-algorithm/collect` | 吴浩然 | **有骨架**：258 维骨架采集工具，未实跑 | 装 mediapipe 跑一次 |
+| `whr-algorithm/player` | 吴浩然 | **能跑**：视频播放器 + 骨架播放器 + 演示页，支持本地 JSON | 接进课程平台试播 |
+| `whr-algorithm/collect` | 吴浩然 | **能跑**：mediapipe 采集工具 + 环境已统一，待录第一条 | 录 C001 三条，确认帧率 |
 | `cjj-course/terminal` | 进杰 | 没开始 | 按 `contracts/api.md` 调 T2S 接口 |
 | `cjj-course/courses` | 进杰 | **有词表**：course 12 词 + 1 个示例脚本 | 拿真实课稿扩词 |
 | `cjj-course/platform` | 进杰 | 没开始 | 先做课程播放 |
