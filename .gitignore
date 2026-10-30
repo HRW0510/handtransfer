@@ -70,3 +70,8 @@ outputs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ---------- 手语样本（本地采集，不进仓库） ----------
+吴浩然-算法/collect/samples/
+*.npy
+

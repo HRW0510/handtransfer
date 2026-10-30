@@ -1,0 +1,4 @@
+# 采集脚本的依赖（和 speech 的 requirements.txt 分开装，免得相互拖累版本）
+numpy>=1.26,<3
+opencv-python>=4.9,<5
+mediapipe>=0.10.14,<0.11
