@@ -199,6 +199,28 @@ def check_hidden() -> None:
             err(f"根目录有未登记的隐藏目录：{p.name}/（确需保留就加进 HIDDEN_ALLOWED 并写理由）")
 
 
+def check_requirements_ascii() -> None:
+    """requirements*.txt 必须纯 ASCII。
+
+    pip 解析依赖文件时用**系统编码**（中文 Windows 是 cp936），
+    写中文注释会在 parse 阶段就 UnicodeDecodeError，连下载都开始不了。
+    """
+    for path in _tracked_files():
+        if not path.name.startswith("requirements") or path.suffix.lower() != ".txt":
+            continue
+        if not path.exists():
+            continue
+        data = path.read_bytes()
+        bad = [(i, b) for i, b in enumerate(data) if b >= 0x80]
+        if not bad:
+            continue
+        pos, byte = bad[0]
+        line_no = data[:pos].count(b"\n") + 1
+        rel = path.relative_to(ROOT)
+        err(f"{rel} 必须纯 ASCII：第 {line_no} 行有非 ASCII 字节 0x{byte:02x}"
+            "（pip 按 cp936 解析，中文会让它 UnicodeDecodeError；中文说明写到 README 里）")
+
+
 def main() -> int:
     check_required()
     check_people_readme()
@@ -206,6 +228,7 @@ def main() -> int:
     check_hidden()
     check_scenarios()
     check_big_and_forbidden()
+    check_requirements_ascii()
 
     for w in WARNINGS:
         print(f"[WARN] {w}")

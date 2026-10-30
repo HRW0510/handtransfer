@@ -1,5 +1,7 @@
-# 口语翻译（ASR）第一版依赖。
-# 注意：需要 Python 3.11 / 3.12，别用 3.14（ctranslate2 还没有 3.14 的轮子）。
+# Speech (ASR) dependencies, v1.
+# Needs Python 3.11 / 3.12 - not 3.14 (no ctranslate2 wheels for 3.14 yet).
+# Keep this file pure ASCII: pip parses it with the system codec (cp936 on
+# Chinese Windows), so Chinese comments fail before any download starts.
 faster-whisper>=1.1,<2
 sounddevice>=0.4.6,<1
 numpy>=1.26,<3
