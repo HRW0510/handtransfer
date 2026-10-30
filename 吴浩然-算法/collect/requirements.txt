@@ -1,4 +1,8 @@
-# 采集脚本的依赖（和 speech 的 requirements.txt 分开装，免得相互拖累版本）
-numpy>=1.26,<3
-opencv-python>=4.9,<5
-mediapipe>=0.10.14,<0.11
+# 采集侧依赖（Python 3.12，Windows）
+#
+# mediapipe 0.10.3x 起移除了旧版 solutions API（mp.solutions.holistic），
+# 所以这里锁在 0.10.21 —— 它是最后一个带 legacy solutions 且有 cp312 轮子的版本。
+mediapipe==0.10.21
+
+# 0.10.21 自带 opencv-contrib-python，不需要再单独装 opencv-python
+numpy<2

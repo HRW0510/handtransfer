@@ -161,6 +161,14 @@ def main() -> None:
     pose_miss_frames = 0
     fps_t, fps_n, fps = time.monotonic(), 0, 0.0
 
+    if not hasattr(mp, "solutions"):
+        sys.exit(
+            "[ERR] 这个 mediapipe 版本没有旧版 solutions API（0.10.3x 已移除）。\n"
+            f"      当前版本：{getattr(mp, '__version__', '?')}\n"
+            "      修法（一条命令）：\n"
+            "      .\\吴浩然-算法\\speech\\.venv\\Scripts\\python.exe -m pip install \"mediapipe==0.10.21\"\n"
+        )
+
     holistic = mp.solutions.holistic.Holistic(
         model_complexity=0,
         min_detection_confidence=0.5,
