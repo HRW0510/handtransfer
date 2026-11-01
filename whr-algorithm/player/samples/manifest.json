@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-01T19:30:02",
+  "generated_at": "2026-11-01T19:33:51",
   "count": 12,
   "items": [
     {
@@ -58,7 +58,7 @@
     },
     {
       "term_id": "C007",
-      "zh": "再见",
+      "zh": "不客气",
       "named": true,
       "gloss": "THANKS",
       "file": "C007.json",
@@ -67,7 +67,7 @@
     },
     {
       "term_id": "C008",
-      "zh": "吃饭",
+      "zh": "再见",
       "named": true,
       "gloss": "YOURE_WELCOME",
       "file": "C008.json",
@@ -76,7 +76,7 @@
     },
     {
       "term_id": "C009",
-      "zh": "喝水",
+      "zh": "吃饭",
       "named": true,
       "gloss": "SORRY",
       "file": "C009.json",
@@ -85,7 +85,7 @@
     },
     {
       "term_id": "C010",
-      "zh": "上课",
+      "zh": "喝水",
       "named": true,
       "gloss": "NEVER_MIND",
       "file": "C010.json",
@@ -94,7 +94,7 @@
     },
     {
       "term_id": "C011",
-      "zh": "下课",
+      "zh": "上课",
       "named": true,
       "gloss": "WHY",
       "file": "C011.json",
@@ -103,7 +103,7 @@
     },
     {
       "term_id": "C012",
-      "zh": "待定",
+      "zh": "下课",
       "named": true,
       "gloss": "QUESTION",
       "file": "C012.json",
