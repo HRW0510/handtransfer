@@ -1566,7 +1566,7 @@ input[type=range]::-moz-range-thumb{
   if (location.protocol === 'file:') {
     document.querySelector('.sub').innerHTML =
       '当前是 <code>file://</code> 模式，浏览器不给读同目录文件，动作清单读不到。' +
-      '<br>两个办法：① 用「看自己录的」<b>多选</b> JSON；② 在本目录跑 <code>python -m http.server 8080</code>，开 <code>http://localhost:8080/skeleton-demo.html</code>。';
+      '<br>两个办法：① 用「看自己录的」<b>多选</b> JSON；② 在仓库根跑 <code>python whr-algorithm/player/build_standalone.py</code>，生成的单文件版自带全部动作。';
     loadManifest();          // 会失败并给出提示，不影响 file 按钮
   } else {
     loadManifest();
