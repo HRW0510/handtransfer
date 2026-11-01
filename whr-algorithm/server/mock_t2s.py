@@ -283,7 +283,9 @@ class Handler(BaseHTTPRequestHandler):
             for sc in SCENES:
                 counts[sc] = len(load_vocab(sc))
             media = sum(1 for _ in MEDIA.rglob("*.mp4")) if MEDIA.exists() else 0
-            skeleton = sum(1 for _ in SAMPLES.rglob("*.json")) if SAMPLES.exists() else 0
+            # 只数真正能播的动作（顶层 *.json，排除 manifest）；_demo/ 是合成演示数据，不算
+            skeleton = (sum(1 for p in SAMPLES.glob("*.json") if p.name != "manifest.json")
+                        if SAMPLES.exists() else 0)
             return self._json(200, {
                 "ok": True, "version": "0.2.0", "schema": "t2s/0.2",
                 "scenes": list(SCENES), "signs_loaded": counts,

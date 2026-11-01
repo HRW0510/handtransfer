@@ -76,3 +76,6 @@ whr-algorithm/collect/samples/
 *.npy
 
 .venv-collect/
+
+# 旧录制（本地保留，不入库）
+whr-algorithm/collect/_samples_old_*/

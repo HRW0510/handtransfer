@@ -152,11 +152,17 @@ def read_npy(path):
 def export_samples(index_csv, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     if not os.path.exists(index_csv):
-        raise SystemExit(f"找不到 {index_csv}，先跑 capture.py 采几个词")
+        print(f"没有 {index_csv}：还没录过任何动作，跳过导出（清单会写成 0 条）")
+        return
     groups = {}
     with open(index_csv, encoding="utf-8-sig", newline="") as fh:
         for row in csv.DictReader(fh):
-            groups.setdefault(row["term_id"], []).append(row)
+            tid = (row.get("term_id") or "").strip()
+            if tid:
+                groups.setdefault(tid, []).append(row)
+    if not groups:
+        print("index.csv 里没有有效记录，跳过导出（清单会写成 0 条）")
+        return
     n = 0
     for term_id, rows in groups.items():
         rows.sort(key=lambda r: r.get("recorded_at", ""))
@@ -165,7 +171,17 @@ def export_samples(index_csv, out_dir):
         path = os.path.join(SAMPLES, rel) if not os.path.isabs(rel) else rel
         if not os.path.exists(path):
             path = os.path.join(REPO, rel)
-        frames = read_npy(path)
+        if not os.path.exists(path):
+            print(f"[WARN] 跳过 {term_id}：找不到样本文件 {rel}（可能已被移走）")
+            continue
+        try:
+            frames = read_npy(path)
+        except SystemExit as exc:          # 维度不对
+            print(f"[WARN] 跳过 {term_id}：{exc}")
+            continue
+        except Exception as exc:            # 文件损坏等
+            print(f"[WARN] 跳过 {term_id}：{rel} 读不了（{exc}）")
+            continue
         payload = {"term_id": term_id, "gloss": row.get("gloss", term_id), "fps": 15, "frames": frames}
         dst = os.path.join(out_dir, f"{term_id}.json")
         with open(dst, "w", encoding="utf-8") as fh:
