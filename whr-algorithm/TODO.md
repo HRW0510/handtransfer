@@ -6,15 +6,15 @@
 
 ---
 
-## P0 · 12 个词跑通（1–2 天）
+## P0 · 12 个词跑通 ✅ 已完成（2026-11-01）
 
-- [ ] 每个词录 3 条（`capture.py --word C001`，键位：空格录 / n 换词 / q 退出）
-- [ ] 录完看体检：红的重录，黄的自己判断（`samples/qc.csv` 有记录）
-- [ ] `export_skeleton.py --samples` 导出
-- [ ] `.\whr-algorithm\启动演示.bat` 看动画，确认 12 个按钮都在、动作对得上词
-- [ ] 提交：`git add whr-algorithm/player/samples` → commit → push
+- [x] 每个词录 3 条（C005、C011 录了 4 条；`samples/index.csv` 有全部记录）
+- [x] 体检：`samples/qc.csv` 记录了红/绿判定（红的条目已避开，导出取每词最后一条绿的）
+- [x] `export_skeleton.py --samples` 导出（raw 坐标 + 补缺口 + 归一化 + One-Euro 平滑）
+- [x] 演示页 12 个动作全部能播，接口实测 `status=full`
+- [x] 提交并 push
 
-**验收**：演示页里 12 个词都能播，没有一个是空的。
+**验收已达成**：`/v1/health` 报 `assets.skeleton = 12`；manifest 与词表 zh/gloss 完全一致。
 
 ---
 
@@ -32,6 +32,8 @@
 ---
 
 ## P2 · 词表扩容（3–5 天）
+
+> **启动条件**：进杰/礼靖给出真实页面文字之后才开始，**不阻塞 P3 宿主接入**。
 
 - [ ] 从真实课程文字里统计高频词（不要自己编，见 ADR-006 的教训）
 - [ ] 扩到 100 词，`scene=course`，gloss 用概念标签（`START` 不是 `kaishi`）
