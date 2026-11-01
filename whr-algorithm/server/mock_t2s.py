@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
-"""sign-bridge · 文字→手语 的 mock 服务（零依赖，只用 Python 标准库）
+"""handtransfer · 文字→手语 的 mock 服务（零依赖，只用 Python 标准库）
 
-用途：让进杰 / 礼靖**今天就能接**，不用等我录完视频、写完模型。
-行为：按契约 contracts/api.md 返回 segments；有视频文件就 mode=sign，没有就降级。
+用途：让进杰 / 礼靖**今天就能接**，不用等我录完动作、写完模型。
+行为：按契约 contracts/api.md v0.2 返回 segments + status + review_summary。
+     - 词表里有 gloss，且 player/samples/<GLOSS>.json 存在 → mode=sign（骨架动画）
+     - 词表里有 gloss，但没动作文件            → mode=subtitle, reason=no_asset
+     - 词表里有词条，但 gloss 为空（无标准打法） → mode=subtitle, reason=unverified_vocabulary
+     - 词表里没有                              → mode=subtitle, reason=not_in_vocab
 
 跑：
     python mock_t2s.py                # 监听 127.0.0.1:8000
@@ -28,7 +32,21 @@ from urllib.parse import unquote, urlparse
 ROOT = Path(__file__).resolve().parent          # whr-algorithm/server
 REPO = ROOT.parents[1]                          # 仓库根
 MEDIA = ROOT / "media"                          # whr-algorithm/server/media/<scene>/<GLOSS>.mp4
+SAMPLES = REPO / "whr-algorithm" / "player" / "samples"   # 骨架动作 JSON（export_skeleton.py 的产物）
+PLAYER = REPO / "whr-algorithm" / "player"                # 播放器 JS 与示例页
+HOST_DEMO = REPO / "whr-algorithm" / "host-demo"          # 模拟宿主页（进杰接之前用来演练）
 SCENES = ("course", "pm")
+REVIEW_LEVELS = ("L0", "L1", "L2", "L3")
+MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".mp4": "video/mp4",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".svg": "image/svg+xml",
+}
 
 # 标点切句；保留标点便于展示
 SENT_SPLIT = re.compile(r"(?<=[。！？；!?;])|\n+")
@@ -41,28 +59,41 @@ CACHE_TTL = 300.0
 
 # ---------------------------------------------------------------- 词表
 
-def load_vocab(scene: str) -> list[tuple[str, str]]:
-    """返回 [(zh, GLOSS), ...]，按中文长度降序（最长匹配优先）。"""
+def load_vocab(scene: str) -> list[dict]:
+    """读词表，按中文长度降序（最长匹配优先）。
+
+    每项：{"zh", "gloss", "review"}；gloss 允许为空（= 收了词，但没有可靠打法）。
+    """
     path = REPO / "data" / "scenarios" / scene / "vocab.csv"
     if not path.exists():
         print(f"[warn] 词表不存在：{path}", file=sys.stderr)
         return []
-    rows: list[tuple[str, str]] = []
+    rows: list[dict] = []
     with path.open(encoding="utf-8-sig", newline="") as fh:
         for row in csv.DictReader(fh):
             zh = (row.get("zh") or "").strip()
-            gloss = (row.get("gloss") or "").strip()
-            if zh and gloss:
-                rows.append((zh, gloss))
-    rows.sort(key=lambda x: len(x[0]), reverse=True)
+            if not zh:
+                continue
+            review = (row.get("review_status") or "L0").strip().upper()
+            rows.append({
+                "zh": zh,
+                "gloss": (row.get("gloss") or "").strip(),
+                "review": review if review in REVIEW_LEVELS else "L0",
+            })
+    rows.sort(key=lambda x: len(x["zh"]), reverse=True)
     return rows
 
 
-def has_media(scene: str, gloss: str) -> str | None:
+def find_asset(scene: str, gloss: str) -> tuple[str, str] | None:
+    """找这个词条的动作资源。骨架 JSON 优先，其次视频。返回 (url, asset_type)。"""
     for sub in (scene, "common"):
-        rel = f"/media/{sub}/{gloss}.mp4"
-        if (MEDIA / sub / f"{gloss}.mp4").is_file():
-            return rel
+        name = f"{gloss}.json"
+        if (SAMPLES / name).is_file() or (SAMPLES / sub / name).is_file():
+            rel = f"/player/samples/{sub}/{name}" if (SAMPLES / sub / name).is_file() else f"/player/samples/{name}"
+            return rel, "skeleton"
+        mp4 = f"{gloss}.mp4"
+        if (MEDIA / sub / mp4).is_file():
+            return f"/media/{sub}/{mp4}", "video"
     return None
 
 
@@ -77,32 +108,50 @@ def _flush(segs: list[dict], buf: str, scene: str) -> None:
         if segs and segs[-1]["mode"] == "subtitle":
             segs[-1]["text"] = (segs[-1]["text"] + buf).strip()
         return
-    segs.append(_subtitle(buf, scene))
+    segs.append(_subtitle(buf))
 
 
-def match_terms(sentence: str, vocab: list[tuple[str, str]], scene: str) -> list[dict]:
+def match_terms(sentence: str, vocab: list[dict], scene: str) -> list[dict]:
     """最长匹配扫描，返回 segments（未命中的文字合并成 subtitle 段）。"""
     segs: list[dict] = []
     buf = ""
     i = 0
     while i < len(sentence):
         hit = None
-        for zh, gloss in vocab:
-            if sentence.startswith(zh, i):
-                hit = (zh, gloss)
+        for item in vocab:
+            if sentence.startswith(item["zh"], i):
+                hit = item
                 break
         if hit:
             _flush(segs, buf, scene)
             buf = ""
-            zh, gloss = hit
-            media = has_media(scene, gloss)
-            segs.append({
-                "text": zh,
-                "mode": "sign" if media else "fingerspell",
-                "gloss": [gloss],
-                "media": media,
-                "duration": round(0.6 + 0.35 * len(gloss), 2),
-            })
+            zh, gloss, review = hit["zh"], hit["gloss"], hit["review"]
+            asset = find_asset(scene, gloss) if gloss else None
+            if asset:
+                segs.append({
+                    "text": zh,
+                    "mode": "sign",
+                    "gloss": [gloss],
+                    "asset": asset[0],
+                    "asset_type": asset[1],
+                    "duration": round(0.6 + 0.35 * len(gloss), 2),
+                    "degraded": False,
+                    "reason": None,
+                    "review_status": review,
+                })
+            else:
+                reason = "no_asset" if gloss else "unverified_vocabulary"
+                segs.append({
+                    "text": zh,
+                    "mode": "subtitle",
+                    "gloss": [gloss] if gloss else [],
+                    "asset": None,
+                    "asset_type": None,
+                    "duration": round(max(1.2, len(zh) / 4.0), 2),
+                    "degraded": True,
+                    "reason": reason,
+                    "review_status": review,
+                })
             i += len(zh)
         else:
             buf += sentence[i]
@@ -111,15 +160,19 @@ def match_terms(sentence: str, vocab: list[tuple[str, str]], scene: str) -> list
     return segs
 
 
-def _subtitle(text: str, scene: str) -> dict:
+def _subtitle(text: str) -> dict:
     text = text.strip()
     return {
         "text": text,
         "mode": "subtitle",
         "gloss": [],
-        "media": None,
+        "asset": None,
+        "asset_type": None,
         # 中文阅读约 4 字/秒，最少 1.2 秒
         "duration": round(max(1.2, len(text) / 4.0), 2),
+        "degraded": True,
+        "reason": "not_in_vocab",
+        "review_status": None,
     }
 
 
@@ -138,27 +191,46 @@ def translate(text: str, scene: str, max_seg: float) -> dict:
         for part in parts:
             segs = match_terms(part, vocab, scene)
             for s in segs:
-                if s["gloss"]:
+                if s["mode"] == "sign":
                     matched += len(s["text"])
                 # 超时长的字幕段强制再切
                 while s["duration"] > max_seg and len(s["text"]) > 4:
                     cut = len(s["text"]) // 2
-                    head = _subtitle(s["text"][:cut], scene)
-                    rest = _subtitle(s["text"][cut:], scene)
+                    head = _subtitle(s["text"][:cut])
+                    rest = _subtitle(s["text"][cut:])
                     segments.extend([head, rest])
                     s = None
                     break
                 if s:
                     segments.append(s)
 
-    degraded = any(s["mode"] != "sign" for s in segments)
-    conf = round(matched / total, 3) if total else 0.0
+    counts = {"sign": 0, "subtitle": 0}
+    review_summary = {lv: 0 for lv in REVIEW_LEVELS}
+    for s in segments:
+        counts[s["mode"]] = counts.get(s["mode"], 0) + 1
+        lv = s.get("review_status")
+        if lv in review_summary:
+            review_summary[lv] += 1
+
+    if counts["sign"] and counts["subtitle"]:
+        status = "partial"
+    elif counts["sign"]:
+        status = "full"
+    else:
+        status = "empty"
+
+    coverage = round(matched / total, 3) if total else 0.0
     return {
         "ok": True,
+        "schema": "t2s/0.2",
         "scene": scene,
+        "status": status,
+        "coverage": coverage,
+        "confidence": coverage,      # 兼容 v0.1 字段，下一版删
+        "degraded": counts["subtitle"] > 0,
+        "counts": counts,
+        "review_summary": review_summary,
         "segments": segments,
-        "confidence": conf,
-        "degraded": degraded,
         "elapsed_ms": round((time.perf_counter() - starts) * 1000, 1),
     }
 
@@ -202,29 +274,46 @@ class Handler(BaseHTTPRequestHandler):
             for sc in SCENES:
                 counts[sc] = len(load_vocab(sc))
             media = sum(1 for _ in MEDIA.rglob("*.mp4")) if MEDIA.exists() else 0
+            skeleton = sum(1 for _ in SAMPLES.rglob("*.json")) if SAMPLES.exists() else 0
             return self._json(200, {
-                "ok": True, "version": "0.1.0", "scenes": list(SCENES),
-                "signs_loaded": counts, "media_ok": media,
+                "ok": True, "version": "0.2.0", "schema": "t2s/0.2",
+                "scenes": list(SCENES), "signs_loaded": counts,
+                "assets": {"skeleton": skeleton, "video": media},
             })
-        if path.startswith("/media/"):
-            return self._static(path)
+        for prefix, base in (("/player/", PLAYER), ("/host-demo/", HOST_DEMO), ("/media/", MEDIA)):
+            if path.startswith(prefix):
+                return self._static_from(base, path[len(prefix):], prefix)
+        if path in ("/", "/host-demo"):
+            return self._redirect("/host-demo/")
         return self._err(404, "not_found", f"没有这个路径：{path}")
 
-    def _static(self, path: str):
-        rel = unquote(path[len("/media/"):])
-        target = (MEDIA / rel).resolve()
+    def _redirect(self, to: str):
+        self.send_response(302)
+        self.send_header("Location", to)
+        self.send_header("Content-Length", "0")
+        self._cors()
+        self.end_headers()
+
+    def _static_from(self, base: Path, rel_url: str, prefix: str):
+        rel = unquote(rel_url)
+        target = (base / rel).resolve()
         try:
-            target.relative_to(MEDIA.resolve())
+            target.relative_to(base.resolve())
         except ValueError:
             return self._err(400, "bad_request", "路径越界")
+        if target.is_dir():
+            target = target / "index.html"
         if not target.is_file():
-            return self._err(404, "not_found", "没有这个媒体文件")
-        ctype = "video/mp4" if target.suffix == ".mp4" else "application/octet-stream"
+            return self._err(404, "not_found", f"没有这个文件：{prefix}{rel}")
+        ctype = MIME.get(target.suffix.lower(), "application/octet-stream")
         data = target.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "public, max-age=3600")
+        if target.suffix.lower() in (".html", ".js", ".json", ".css"):
+            self.send_header("Cache-Control", "no-cache")
+        else:
+            self.send_header("Cache-Control", "public, max-age=3600")
         self._cors()
         self.end_headers()
         self.wfile.write(data)

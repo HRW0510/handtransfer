@@ -75,7 +75,7 @@ cd D:\handtransfer
 # 3 导出成动画数据
 .\.venv\Scripts\python.exe .\whr-algorithm\collect\export_skeleton.py --samples
 
-# 4 一键看效果（起服务 + 开浏览器）
+# 4 一键起服务 + 打开模拟宿主页（host-demo）
 .\whr-algorithm\启动演示.bat
 ```
 

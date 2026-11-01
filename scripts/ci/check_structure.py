@@ -129,22 +129,33 @@ def check_scenarios() -> None:
             err(f"{vocab.relative_to(ROOT)} 是空文件")
             continue
         header = [c.strip() for c in rows[0]]
-        missing = {"term_id", "zh", "gloss", "pinyin"} - set(header)
+        missing = {"term_id", "zh", "gloss", "pinyin", "review_status", "source"} - set(header)
         if missing:
             err(f"{vocab.relative_to(ROOT)} 表头缺列：{' '.join(sorted(missing))}"
                 "（权威格式见 data/scenarios/README.md）")
             continue
         gi = header.index("gloss")
-        bad = []
+        ri = header.index("review_status")
+        bad, bad_review = [], []
         for row in rows[1:]:
             if len(row) <= gi:
                 continue
             g = row[gi].strip()
-            if not re.fullmatch(r"[A-Z][A-Z0-9_]*", g or ""):
-                bad.append(g or "(空)")
+            # gloss 允许为空：表示"收了词，但没有可靠打法"，服务端会降级成字幕
+            if g and not re.fullmatch(r"[A-Z][A-Z0-9_]*", g):
+                bad.append(g)
+            if len(row) > ri:
+                lv = row[ri].strip().upper()
+                if lv not in {"L0", "L1", "L2", "L3"}:
+                    bad_review.append(lv or "(空)")
+            else:
+                bad_review.append("(空)")
         if bad:
-            err(f"{vocab.relative_to(ROOT)} 的 gloss 必须是大写 ASCII 概念标签，"
+            err(f"{vocab.relative_to(ROOT)} 的 gloss 必须是大写 ASCII 概念标签或留空，"
                 f"不像标签的有：{', '.join(bad[:5])}（拼音请放 pinyin 列）")
+        if bad_review:
+            err(f"{vocab.relative_to(ROOT)} 的 review_status 只能是 L0/L1/L2/L3，"
+                f"有问题的：{', '.join(bad_review[:5])}")
         if len(rows) - 1 < 20:
             warn(f"{vocab.relative_to(ROOT)} 词条偏少（{len(rows) - 1} 条）")
 

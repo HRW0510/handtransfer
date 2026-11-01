@@ -109,6 +109,14 @@ data/scenarios/<场景>/
 - `whr-algorithm/collect/使用说明.md`：录制、退出、回看、导出的完整操作说明
 - 播放器演示页支持**直接选本地 JSON**，双击 html 也能看自己录的动作
 
+**2026-11-01 已完成**
+
+- 契约升 **v0.2**：加 `status`（full/partial/empty）、`coverage`、`counts`、`review_summary`
+- 每段可解释：`asset` / `asset_type`（骨架优先、视频其次）、`degraded`、`reason`、`review_status`
+- 词表加两列 `review_status`（L0–L3）、`source`，CI 强制校验等级合法
+- **模拟宿主页** `whr-algorithm/host-demo/`：一个假课程页 + 手语开关，进杰接之前先演练
+- `mock_t2s.py` 一个进程同时提供接口 + 静态页（同源，无跨域），含 `/v1/health` 的 `assets` 真计数
+
 **2026-10-30 白天 已完成**
 
 - 方向定为**文字→手语单向**（ADR-006），识别后置
@@ -120,7 +128,9 @@ data/scenarios/<场景>/
 | 模块 | 谁 | 状态 | 下一步 |
 |---|---|---|---|
 | `whr-algorithm/speech` | 吴浩然 | **能跑**：faster-whisper 环境 + 转写脚本，`--check` 通过 | 下模型，跑一段课程音频出 CER |
-| `whr-algorithm/server` | 吴浩然 | **能跑**：`mock_t2s.py` 文字→手语接口，24 词，实测 2ms | 词表扩到 300；加批量接口 |
+| `whr-algorithm/server` | 吴浩然 | **能跑**：契约 v0.2 + mock，12+12 词，实测 2ms，降级带原因 | 录 12 条动作让 `status` 变 full |
+| `whr-algorithm/player` | 吴浩然 | **能跑**：视频播放器 + 骨架播放器 + 演示页，支持本地 JSON | 接进课程平台试播 |
+| `whr-algorithm/host-demo` | 吴浩然 | **能跑**：模拟课程页 + 手语开关 + 降级提示 | 换成进杰的真实页面 |
 | `whr-algorithm/player` | 吴浩然 | **能跑**：视频播放器 + 骨架播放器 + 演示页，支持本地 JSON | 接进课程平台试播 |
 | `whr-algorithm/collect` | 吴浩然 | **能跑**：mediapipe 采集工具 + 环境已统一，待录第一条 | 录 C001 三条，确认帧率 |
 | `cjj-course/terminal` | 进杰 | 没开始 | 按 `contracts/api.md` 调 T2S 接口 |
