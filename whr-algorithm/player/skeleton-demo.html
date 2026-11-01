@@ -25,7 +25,7 @@
   --mono:"Cascadia Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
   --sans:"Segoe UI",system-ui,-apple-system,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
   --ease:cubic-bezier(.22,.61,.36,1);
-  --deckw:min(100%, 1240px, max(600px, calc((100dvh - 406px) * 16 / 9 + 20px)));
+  --deckw:min(100%, 1240px, max(600px, calc((100dvh - 470px) * 16 / 9 + 20px)));
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -577,9 +577,9 @@ input[type=range]::-moz-range-thumb{
             <span class="label" id="styleLabel">风格</span>
             <div class="field field--mini">
               <select id="style" class="mini" aria-labelledby="styleLabel">
-                <option value="glow" selected>光点</option>
+                <option value="glow">光点</option>
                 <option value="figure">人物</option>
-                <option value="skeleton">骨架</option>
+                <option value="skeleton" selected>骨架</option>
               </select>
             </div>
           </div>
@@ -614,7 +614,8 @@ input[type=range]::-moz-range-thumb{
 <script src="./skeleton-player.js"></script>
 <script>
   const canvas = document.getElementById('cv');
-  const player = new SkeletonPlayer(canvas, { poseColor: '#7dd3fc', handColor: '#fbbf24', bg: false });
+  const player = new SkeletonPlayer(canvas, { poseColor: '#7dd3fc', handColor: '#fbbf24', bg: false, style: 'skeleton' });
+  player.setStyle('skeleton');   // 首帧就用人物风格，别等用户去改下拉
   const btnPlay = document.getElementById('play');
   const btnStop = document.getElementById('stop');
   const title = document.getElementById('title');

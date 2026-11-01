@@ -168,16 +168,15 @@
       const torsoH = Math.max(maxY - minY, 1e-3);
       const cx = (minX + maxX) / 2;
 
-      // 手势会伸到身体外面，按比例外扩；但外扩有上限，别让一只手把画面拉走
-      const padX = torsoH * 0.62, padY = torsoH * 0.30;
-      let w = Math.max((maxX - minX) + padX * 2, torsoH * 0.95);
-      let h = Math.max(torsoH + padY * 2, torsoH * 0.95);
-      // 画布是 16:9 左右的横向框，纵向别撑太满，留点呼吸
-      h = Math.min(h, torsoH * 2.35);
-      w = Math.max(w, h * 1.15);
-
+      // 上半身之外再往下留一段大腿：只给躯干的话，画面里会出现"一根竖着的蛋"，
+      // 看着不像人。留 0.6 个躯干高，够画到膝盖上沿。
+      const top = minY - torsoH * 0.10;
+      const bottom = maxY + torsoH * 0.62;
+      const padX = torsoH * 0.55;
+      let h = Math.max(bottom - top, torsoH * 1.2);
+      let w = Math.max((maxX - minX) + padX * 2, h * 1.15);
+      const cy = (top + bottom) / 2;
       minX = cx - w / 2; maxX = cx + w / 2;
-      const cy = (minY + maxY) / 2 + torsoH * 0.12;   // 略微下移，给抬起来的手留空间
       minY = cy - h / 2; maxY = cy + h / 2;
       return { minX, maxX, minY, maxY };
     }
@@ -382,7 +381,10 @@
       const hc = this._headCenter(pose), hr = this._headR(pose);
       if (hc) {
         const shMid = mid(pose[11], pose[12]);
-        if (shMid) this._cap([hc[0], hc[1] + hr * 0.42], shMid, R(5.5), R(8.5), C.skinShade, C.outline);
+        if (shMid) {
+          const neckLen = Math.min(hr * 0.85, Math.abs(shMid[1] - (hc[1] + hr * 0.6)));
+          this._cap([hc[0], hc[1] + hr * 0.6], [shMid[0], hc[1] + hr * 0.6 + Math.max(neckLen, hr * 0.35)], R(5.5), R(8.5), C.skinShade, C.outline);
+        }
       }
 
       // 躯干（画在手臂之后，肩线压在袖子上）
@@ -449,8 +451,8 @@
       if (!sL || !sR || !hL || !hR) return;
       const dpr = this._dpr;
       const midS = mid(sL, sR), midH = mid(hL, hR);
-      const rS = dist(sL, sR) * 0.50 + 2 * dpr;      // 肩半宽
-      const rH = Math.max(dist(hL, hR) * 0.45, rS * 0.70);
+      const rS = dist(sL, sR) * 0.42 + 2 * dpr;      // 肩半宽（收窄一点，别画成蛋）
+      const rH = Math.max(dist(hL, hR) * 0.40, rS * 0.72);
       // 整块躯干就是一根竖着的粗胶囊：圆肩、圆胯，没有方角
       // 顶端往下让 rS*0.75，不然圆头会盖住脖子；底端收在胯上，别盖住大腿
       this._cap([midS[0], midS[1] + rS * 0.75], [midH[0], midH[1] - rH * 0.15], rS, rH,
