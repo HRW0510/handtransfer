@@ -135,8 +135,49 @@ def repair_gaps(seq: np.ndarray, max_gap: int = 4) -> np.ndarray:
     return out
 
 
+def anchor_body(seq: np.ndarray, window: int = 15) -> np.ndarray:
+    """把身体整体的低频漂移减掉——"飘"的主要来源。
+
+    人站在镜头前不会整体平移，但摄像头估计出来的肩/胯中心会随呼吸、
+    重心移动慢慢滑，最长能滑到 0.1 个肩宽；逐帧看只是"人站得不太正"，
+    连起来播就像整个人在画面里飘。
+
+    做法：取上半身四个点（双肩 + 双胯）的中点当身体位置，做 1 秒滑动平均
+    得到"慢轨迹"，再从所有关节里减掉这条慢轨迹（保留动作本身的快速位移）。
+    """
+    out = np.asarray(seq, dtype=np.float64).copy()
+    n = len(out)
+    if n < 3:
+        return out.astype(np.float32)
+    window = max(3, min(window, n if n % 2 else n - 1))
+    half = window // 2
+
+    def xy(i):
+        return out[:, i * 4:i * 4 + 2]
+
+    center = (xy(11) + xy(12) + xy(23) + xy(24)) / 4.0   # 双肩 + 双胯
+    kernel = np.ones(window) / window
+    slow = np.empty_like(center)
+    for axis in (0, 1):
+        smooth = np.convolve(center[:, axis], kernel, "same")
+        smooth[:half] = center[:half, axis]      # 两端用原值，别被补的 0 拉偏
+        smooth[-half:] = center[-half:, axis]
+        slow[:, axis] = smooth
+    drift = slow - slow[0]                        # 相对第一帧漂了多少
+
+    pose = out[:, :PoseDim * 4].reshape(n, PoseDim, 4)
+    pose[:, :, 0] -= drift[:, 0:1]
+    pose[:, :, 1] -= drift[:, 1:2]
+    hands = out[:, PoseDim * 4:].reshape(n, -1, 3)
+    hands[:, :, 0] -= drift[:, 0:1]
+    hands[:, :, 1] -= drift[:, 1:2]
+    out[:, :PoseDim * 4] = pose.reshape(n, -1)
+    out[:, PoseDim * 4:] = hands.reshape(n, -1)
+    return out.astype(np.float32)
+
+
 def smooth_seq(seq: np.ndarray, fps: float = 15.0,
-               min_cutoff: float = 1.1, beta: float = 0.05,
+               min_cutoff: float = 0.6, beta: float = 0.05,
                d_cutoff: float = 1.0) -> np.ndarray:
     """One-Euro 滤波：慢动作时压抖动，快动作时不拖尾。
 

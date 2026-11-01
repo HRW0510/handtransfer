@@ -155,11 +155,12 @@ def clean_clip(arr, fmt="norm"):
     fmt="raw"：采集时存的是原始坐标，这里才归一化（推荐）
     fmt="norm"：老数据在采集时已逐帧归一化，补不回来了，只能平滑
     """
-    from skeleton import normalize_clip, repair_gaps, smooth_seq
+    from skeleton import anchor_body, normalize_clip, repair_gaps, smooth_seq
 
     arr = repair_gaps(arr)
     if (fmt or "norm").lower() == "raw":
         arr = normalize_clip(arr)
+        arr = anchor_body(arr)   # 归一化之后再锁身体，不然漂移会被缩放放大
     return smooth_seq(arr, fps=15.0)
 
 

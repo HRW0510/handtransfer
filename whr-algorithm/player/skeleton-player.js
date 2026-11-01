@@ -494,6 +494,29 @@
 
     _hands(pose, hands) {
       const dpr = this._dpr;
+      // 光晕先画：手是手语的全部信息，用一圈柔光把它从身体上"提"出来
+      for (let h = 0; h < 2; h++) {
+        const hand = hands[h];
+        if (!hand.some(Boolean)) continue;
+        const pts = hand.filter(Boolean);
+        if (!pts.length) continue;
+        let cx = 0, cy = 0;
+        for (const q of pts) { cx += q[0]; cy += q[1]; }
+        cx /= pts.length; cy /= pts.length;
+        const r = Math.max(8 * dpr, Math.min(this.canvas.width, this.canvas.height) * 0.07);
+        if (typeof this.ctx.createRadialGradient !== 'function') continue;
+        const g = this.ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        if (!g || typeof g.addColorStop !== 'function') continue;
+        g.addColorStop(0, 'rgba(255, 214, 158, 0.30)');
+        g.addColorStop(0.55, 'rgba(255, 190, 120, 0.10)');
+        g.addColorStop(1, 'rgba(255, 190, 120, 0)');
+        this.ctx.save();
+        this.ctx.fillStyle = g;
+        this.ctx.beginPath();
+        this.ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        this.ctx.fill();
+        this.ctx.restore();
+      }
       for (let h = 0; h < 2; h++) {
         const hand = hands[h];
         if (!hand.some(Boolean)) continue;
