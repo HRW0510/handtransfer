@@ -675,10 +675,44 @@
       this._raf = requestAnimationFrame(step);
     }
 
+    /* 播一遍就停，返回 Promise——句子级播放要等这一词播完再上下一个词 */
+    playOnce(opts) {
+      this.stop();
+      const speed = (opts && opts.speed) || this.opts.speed;
+      this._stopped = false;
+      this._t0 = 0;
+      const total = this.frames.length;
+      return new Promise((resolve) => {
+        const done = (v) => { this._onceResolve = null; resolve(v); };
+        this._onceResolve = done;
+        const step = (now) => {
+          if (this._stopped) { done(false); return; }
+          try {
+            if (!this._t0) this._t0 = now;
+            const sec = Math.max(0, now - this._t0) / 1000 * speed;
+            let t = sec * this.fps;
+            if (!isFinite(t)) t = 0;
+            if (t >= total) { this._drawAt(total - 1); this._stopped = true; done(true); return; }
+            this._drawAt(t);
+          } catch (e) {
+            this._error(e && e.message ? e.message : String(e));
+            this._stopped = true;
+            done(false);
+            return;
+          }
+          this._raf = requestAnimationFrame(step);
+        };
+        this._raf = requestAnimationFrame(step);
+      });
+    }
+
     stop() {
       this._stopped = true;
       if (this._raf) cancelAnimationFrame(this._raf);
       this._raf = null;
+      const r = this._onceResolve;
+      this._onceResolve = null;
+      if (r) r(false);
     }
 
     get isPlaying() { return !this._stopped; }
