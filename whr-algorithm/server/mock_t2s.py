@@ -78,22 +78,31 @@ def load_vocab(scene: str) -> list[dict]:
             rows.append({
                 "zh": zh,
                 "gloss": (row.get("gloss") or "").strip(),
+                "term_id": (row.get("term_id") or "").strip(),
                 "review": review if review in REVIEW_LEVELS else "L0",
             })
     rows.sort(key=lambda x: len(x["zh"]), reverse=True)
     return rows
 
 
-def find_asset(scene: str, gloss: str) -> tuple[str, str] | None:
-    """找这个词条的动作资源。骨架 JSON 优先，其次视频。返回 (url, asset_type)。"""
+def find_asset(scene: str, gloss: str, term_id: str = "") -> tuple[str, str] | None:
+    """找这个词条的动作资源。骨架 JSON 优先，其次视频。返回 (url, asset_type)。
+
+    文件名两种都认：优先 term_id（export_skeleton.py 的产物，如 C001.json），
+    其次 gloss（手工命名的，如 SUBMIT.json）。
+    """
+    stems = [s for s in (term_id, gloss) if s]
     for sub in (scene, "common"):
-        name = f"{gloss}.json"
-        if (SAMPLES / name).is_file() or (SAMPLES / sub / name).is_file():
-            rel = f"/player/samples/{sub}/{name}" if (SAMPLES / sub / name).is_file() else f"/player/samples/{name}"
-            return rel, "skeleton"
-        mp4 = f"{gloss}.mp4"
-        if (MEDIA / sub / mp4).is_file():
-            return f"/media/{sub}/{mp4}", "video"
+        for stem in stems:
+            name = f"{stem}.json"
+            if (SAMPLES / name).is_file():
+                return f"/player/samples/{name}", "skeleton"
+            if (SAMPLES / sub / name).is_file():
+                return f"/player/samples/{sub}/{name}", "skeleton"
+        for stem in stems:
+            mp4 = f"{stem}.mp4"
+            if (MEDIA / sub / mp4).is_file():
+                return f"/media/{sub}/{mp4}", "video"
     return None
 
 
@@ -126,7 +135,7 @@ def match_terms(sentence: str, vocab: list[dict], scene: str) -> list[dict]:
             _flush(segs, buf, scene)
             buf = ""
             zh, gloss, review = hit["zh"], hit["gloss"], hit["review"]
-            asset = find_asset(scene, gloss) if gloss else None
+            asset = find_asset(scene, gloss, hit.get("term_id", "")) if (gloss or hit.get("term_id")) else None
             if asset:
                 segs.append({
                     "text": zh,
