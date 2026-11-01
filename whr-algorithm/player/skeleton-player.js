@@ -145,28 +145,41 @@
     }
 
     _computeBounds() {
-      // 用分位数而不是 min/max：MediaPipe 偶尔会把某只手丢到画面角落，
-      // 一个离群点就能把整段动画缩成一个小点。取 5%~95% 的框，再留 6% 边。
-      const xs = [], ys = [];
+      // 定框只看躯干（鼻子/耳朵/双肩/双胯），**不参与手臂和手**。
+      // 原因：录的时候另一只手可能垂在大腿边，腕点离肩将近两个肩宽，
+      // 把它算进框里，整个人就被压到画面一角，手语区域缩成一小团——看着像"手挤在一起"。
+      const TORSO = [0, 7, 8, 11, 12, 23, 24];
+      const tx = [], ty = [];
       for (const f of this.frames) {
-        // 只框上半身（脸/肩/手臂）：手语的信息全在这块，腿进来只会把画面压小
-        // 手不参与定框——MediaPipe 偶尔会把某只手丢到画面角落，一个假点就能把整个动画缩小一半
-        for (let i = 0; i <= 22; i++) {
+        for (const i of TORSO) {
           if (f[i * 4 + 3] <= 0.3) continue;
           const x = f[i * 4], y = f[i * 4 + 1];
           if (!isFinite(x) || !isFinite(y)) continue;
-          xs.push(x); ys.push(y);
+          tx.push(x); ty.push(y);
         }
       }
-      if (xs.length < 8) return { minX: 0, maxX: 1, minY: 0, maxY: 1 };
-      xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
       const q = (arr, p) => arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * p)))];
-      let minX = q(xs, 0.05), maxX = q(xs, 0.95), minY = q(ys, 0.05), maxY = q(ys, 0.95);
-      if (!(maxX > minX)) { minX = xs[0]; maxX = xs[xs.length - 1] || minX + 1; }
-      if (!(maxY > minY)) { minY = ys[0]; maxY = ys[ys.length - 1] || minY + 1; }
-      const px = Math.max((maxX - minX) * 0.22, 1e-3);   // 留 22%：手势会伸到身体外侧
-      const py = Math.max((maxY - minY) * 0.22, 1e-3);
-      return { minX: minX - px, maxX: maxX + px, minY: minY - py, maxY: maxY + py };
+      if (tx.length < 8) return { minX: 0, maxX: 1, minY: 0, maxY: 1 };
+      tx.sort((a, b) => a - b); ty.sort((a, b) => a - b);
+      let minX = q(tx, 0.05), maxX = q(tx, 0.95), minY = q(ty, 0.05), maxY = q(ty, 0.95);
+      if (!(maxX > minX)) { minX = tx[0]; maxX = tx[tx.length - 1] || minX + 1; }
+      if (!(maxY > minY)) { minY = ty[0]; maxY = ty[ty.length - 1] || minY + 1; }
+
+      const torsoH = Math.max(maxY - minY, 1e-3);
+      const cx = (minX + maxX) / 2;
+
+      // 手势会伸到身体外面，按比例外扩；但外扩有上限，别让一只手把画面拉走
+      const padX = torsoH * 0.62, padY = torsoH * 0.30;
+      let w = Math.max((maxX - minX) + padX * 2, torsoH * 0.95);
+      let h = Math.max(torsoH + padY * 2, torsoH * 0.95);
+      // 画布是 16:9 左右的横向框，纵向别撑太满，留点呼吸
+      h = Math.min(h, torsoH * 2.35);
+      w = Math.max(w, h * 1.15);
+
+      minX = cx - w / 2; maxX = cx + w / 2;
+      const cy = (minY + maxY) / 2 + torsoH * 0.12;   // 略微下移，给抬起来的手留空间
+      minY = cy - h / 2; maxY = cy + h / 2;
+      return { minX, maxX, minY, maxY };
     }
 
     // z 的全局范围，用来做"离镜头远近"的粗细微调
