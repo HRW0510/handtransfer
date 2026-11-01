@@ -33,7 +33,7 @@
 
 ```powershell
 cd D:\handtransfer
-.\启动演示.bat
+.\whr-algorithm\启动演示.bat
 ```
 
 会自动起 `http://127.0.0.1:8000/skeleton-demo.html`——**演示页会列出所有已导出的动作**，点一下就播。

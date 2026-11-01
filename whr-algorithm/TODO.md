@@ -11,7 +11,7 @@
 - [ ] 每个词录 3 条（`capture.py --word C001`，键位：空格录 / n 换词 / q 退出）
 - [ ] 录完看体检：红的重录，黄的自己判断（`samples/qc.csv` 有记录）
 - [ ] `export_skeleton.py --samples` 导出
-- [ ] `.\启动演示.bat` 看动画，确认 12 个按钮都在、动作对得上词
+- [ ] `.\whr-algorithm\启动演示.bat` 看动画，确认 12 个按钮都在、动作对得上词
 - [ ] 提交：`git add whr-algorithm/player/samples` → commit → push
 
 **验收**：演示页里 12 个词都能播，没有一个是空的。

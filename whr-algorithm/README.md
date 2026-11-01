@@ -76,7 +76,7 @@ cd D:\handtransfer
 .\.venv\Scripts\python.exe .\whr-algorithm\collect\export_skeleton.py --samples
 
 # 4 一键看效果（起服务 + 开浏览器）
-.\启动演示.bat
+.\whr-algorithm\启动演示.bat
 ```
 
 完整的命令清单（含手机视频那条路）：[`collect/命令清单.md`](collect/命令清单.md)

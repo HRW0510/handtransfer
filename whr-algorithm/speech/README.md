@@ -62,7 +62,7 @@ cd D:\handtransfer
 首次会下模型（`small` 约 460MB），之后离线可跑。结果落在 `speech/outputs/`（已 gitignore）。
 
 > 本机有 NVIDIA 显卡时加 `--device cuda --compute-type float16`，快 5–10 倍。
-> 模型下载不动就用 `scripts/fetch-model.ps1` 断点续传，见该脚本头部说明。
+> 模型下载不动就用 `speech/scripts/fetch-model.ps1` 断点续传，见该脚本头部说明。
 
 ### ⚠️ Windows 上 `Activate.ps1` 可能报「证书已被颁发者直接吊销」
 

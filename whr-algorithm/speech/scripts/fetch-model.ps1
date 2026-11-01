@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not $OutRoot) {
-    $OutRoot = Join-Path (Split-Path -Parent $PSScriptRoot) 'whr-algorithm\speech\models'
+    $OutRoot = Join-Path $PSScriptRoot '..\models'
 }
 
 $repo = "Systran/faster-whisper-$Model"

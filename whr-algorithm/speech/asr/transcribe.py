@@ -36,7 +36,7 @@ SAMPLE_RATE = 16_000
 HERE = Path(__file__).resolve().parent          # .../speech/asr
 SPEECH_DIR = HERE.parent                        # .../speech
 OUTPUT_DIR = SPEECH_DIR / "outputs"
-MODELS_DIR = SPEECH_DIR / "models"              # 本地模型（scripts/fetch-model.ps1 放的）
+MODELS_DIR = SPEECH_DIR / "models"              # 本地模型（speech/scripts/fetch-model.ps1 放的）
 
 # 课堂场景的提示词：让模型偏向"操作步骤/术语/作业"这类词，少做口语化改写
 PROMPT = "以下是课堂讲解，可能涉及操作步骤、软件界面、测试、作业、截止时间。"
