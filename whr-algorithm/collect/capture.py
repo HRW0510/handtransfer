@@ -106,6 +106,58 @@ def save_sample(samples_dir: Path, row: dict[str, str], seq: np.ndarray, seconds
     return path
 
 
+def grade(frames: list[np.ndarray]) -> dict:
+    """录完之后的"体检"：人进画面了吗、两只手都看见了吗、距离合不合适、动了没有。
+
+    这些指标都是从关键点算的，不需要看画面——所以照样不存视频。
+    """
+    arr = np.stack(frames)                       # (T, 258)
+    vis = arr[:, 3:132:4]                        # 33 个姿态点的可见度
+    pose_ok = float((vis[:, 0:23] > 0.5).any(axis=1).mean())
+
+    hand_l = np.abs(arr[:, 132:195]).sum(axis=1) > 0
+    hand_r = np.abs(arr[:, 195:258]).sum(axis=1) > 0
+    both = float((hand_l & hand_r).mean())
+
+    sh_y = float(np.median(arr[:, 11 * 4 + 1]))
+    hip_y = float(np.median(arr[:, 23 * 4 + 1]))
+    body = abs(hip_y - sh_y)                     # 肩到胯占画面的比例，粗略当"人的大小"
+
+    w = np.stack([arr[:, 15 * 4:15 * 4 + 2], arr[:, 16 * 4:16 * 4 + 2]], axis=1)   # 两只手腕
+    motion = float(np.max(np.linalg.norm(w - w[0:1], axis=2)))
+
+    notes = []
+    level = "green"
+    if pose_ok < 0.85:
+        level = "red"; notes.append("人没稳定进画面（或一直被挡）")
+    if both < 0.6:
+        level = "red"; notes.append("有一只手大半时间没认出来（出画/被身体挡住）")
+    if level != "red":
+        if body < 0.15:
+            level = "yellow"; notes.append("人太远，上半身只占画面 15% 以下")
+        elif body > 0.55:
+            level = "yellow"; notes.append("人太近，肩膀都快出画了")
+        if motion < 0.03:
+            level = "yellow"; notes.append("几乎没动——是不是没做完整动作？")
+    if level == "green":
+        notes.append("可以")
+
+    return {"level": level, "pose_ok": pose_ok, "both": both, "body": body,
+            "motion": motion, "notes": "；".join(notes)}
+
+
+def save_qc(samples_dir: Path, path: Path, qc: dict) -> None:
+    f = samples_dir / "qc.csv"
+    new = not f.exists()
+    with f.open("a", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        if new:
+            w.writerow(["file", "level", "pose_ok", "both_hands", "body", "motion", "notes", "at"])
+        w.writerow([str(path.relative_to(samples_dir)), qc["level"], f"{qc['pose_ok']:.2f}",
+                    f"{qc['both']:.2f}", f"{qc['body']:.2f}", f"{qc['motion']:.2f}",
+                    qc["notes"], dt.datetime.now().isoformat(timespec="seconds")])
+
+
 def main() -> None:
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -159,6 +211,8 @@ def main() -> None:
     t_state = 0.0
     frames: list[np.ndarray] = []
     pose_miss_frames = 0
+    last_qc = None
+    qc_at = 0.0
     fps_t, fps_n, fps = time.monotonic(), 0, 0.0
 
     if not hasattr(mp, "solutions"):
@@ -209,8 +263,17 @@ def main() -> None:
                         print(f"[WARN] {row['term_id']} 只收到 {len(frames)} 帧，丢弃")
                     else:
                         p = save_sample(samples_dir, row, np.stack(frames), args.seconds)
+                        qc = grade(frames)
+                        save_qc(samples_dir, p, qc)
                         n = count_samples(samples_dir, row["term_id"])
-                        print(f"[OK] {row['term_id']} {row['zh']} → {p.name}  ({len(frames)} 帧，该词共 {n} 条)")
+                        tag = {"green": "✓ 绿", "yellow": "! 黄", "red": "✗ 红"}[qc["level"]]
+                        print(f"[QC {tag}] {row['term_id']} {row['zh']} → {p.name}  ({len(frames)} 帧，该词共 {n} 条)")
+                        print(f"     可见度 {qc['pose_ok']*100:.0f}%  双手 {qc['both']*100:.0f}%  "
+                              f"上身占画面 {qc['body']*100:.0f}%  动作幅度 {qc['motion']:.2f}")
+                        if qc["level"] != "green":
+                            print(f"     ⚠ {qc['notes']}")
+                        last_qc = qc
+                        qc_at = now
                     state = "idle"
 
             # ---- 画面上的字（OpenCV 画不了中文，用 gloss）----
@@ -232,6 +295,15 @@ def main() -> None:
             elif pose_miss_frames > 10:
                 cv2.putText(frame, "NO PERSON - step into frame", (12, h - 20),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+
+            # 录完 3 秒内把体检结果压在画面底部（OpenCV 写不了中文，这里只用英文+颜色）
+            if last_qc and now - qc_at < 3.0:
+                color = {"green": (80, 220, 80), "yellow": (60, 200, 255), "red": (80, 80, 255)}[last_qc["level"]]
+                cv2.rectangle(frame, (0, h - 56), (w, h), (18, 18, 18), -1)
+                cv2.putText(frame, f"QC {last_qc['level'].upper()}  pose {last_qc['pose_ok']*100:.0f}%  "
+                                   f"hands {last_qc['both']*100:.0f}%  body {last_qc['body']*100:.0f}%  "
+                                   f"move {last_qc['motion']:.2f}",
+                            (12, h - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
 
             fps_n += 1
             if now - fps_t >= 1.0:

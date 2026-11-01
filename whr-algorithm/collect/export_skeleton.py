@@ -175,12 +175,27 @@ def export_samples(index_csv, out_dir):
     print(f"共导出 {n} 个词")
 
 
+def _vocab_map():
+    """term_id → 中文名。清单里用中文名，词表里没有的（自己临时录的）就用编号。"""
+    path = os.path.join(REPO, "data", "scenarios", "course", "vocab.csv")
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            tid = (row.get("term_id") or "").strip()
+            if tid:
+                out[tid] = (row.get("zh") or "").strip()
+    return out
+
+
 def write_manifest(out_dir):
     """给播放器页面用的"动作清单"。
 
     页面不能读目录（浏览器不给），所以由导出脚本生成一份 manifest.json，
-    播放器一打开就能把所有动作列成按钮，不用去文件夹里翻。
+    播放器一打开就能把所有动作列进下拉框，不用去文件夹里翻。
     """
+    vm = _vocab_map()
     items = []
     for name in sorted(os.listdir(out_dir)):
         if not name.endswith(".json") or name == "manifest.json":
@@ -190,8 +205,11 @@ def write_manifest(out_dir):
             with open(path, encoding="utf-8") as fh:
                 d = json.load(fh)
             frames = d.get("frames") or []
+            tid = d.get("term_id") or name[:-5]
             items.append({
-                "term_id": d.get("term_id") or name[:-5],
+                "term_id": tid,
+                "zh": vm.get(tid, ""),
+                "named": tid in vm,
                 "gloss": d.get("gloss") or "",
                 "file": name,
                 "frames": len(frames),
@@ -207,7 +225,8 @@ def write_manifest(out_dir):
     dst = os.path.join(out_dir, "manifest.json")
     with open(dst, "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=2)
-    print(f"[OK] 清单 {len(items)} 个动作 -> {dst}")
+    named = sum(1 for x in items if x["named"])
+    print(f"[OK] 清单 {len(items)} 个动作（{named} 个有中文名）-> {dst}")
 
 
 def main():
