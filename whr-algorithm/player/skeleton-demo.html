@@ -45,6 +45,13 @@
     <label>速度
       <input type="range" id="speed" min="0.5" max="2" step="0.1" value="1" style="width:90px">
     </label>
+    <label>显示
+      <select id="style">
+        <option value="glow" selected>光点</option>
+        <option value="figure">人物</option>
+        <option value="skeleton">骨架</option>
+      </select>
+    </label>
     <label class="pick">看自己录的
       <input type="file" id="file" accept=".json,application/json">
     </label>
@@ -85,6 +92,10 @@
   btnPlay.onclick = () => { if (current) player.play({ loop: loopBox.checked, speed: Number(speedBox.value) }); };
   speedBox.oninput = () => { if (current && player.isPlaying) player.play({ loop: loopBox.checked, speed: Number(speedBox.value) }); };
   document.getElementById('stop').onclick = () => player.stop();
+  document.getElementById('style').onchange = (e) => {
+    player.setStyle(e.target.value);
+    if (current) player.play({ loop: loopBox.checked, speed: Number(speedBox.value) });
+  };
   document.querySelectorAll('[data-term]').forEach(b => {
     b.onclick = () => load(b.dataset.term);
   });

@@ -1,23 +1,32 @@
-// Node 自测：假 canvas + 严格 NaN 检查，跑一遍 player
+// Node 自测：假 canvas + 严格 NaN 检查，跑一遍 player 的三种风格
 const fs = require('fs');
 const path = require('path');
 
 const calls = [];
 let nanCount = 0;
-const ctx = new Proxy({}, {
-  get(_, prop) {
-    return (...args) => {
-      for (const a of args) {
-        if (typeof a === 'number' && !isFinite(a)) {
-          nanCount++;
-          if (nanCount <= 3) console.log('!! NaN arg in', prop, args);
-        }
+
+function makeCtx() {
+  const grad = { addColorStop() {} };
+  return new Proxy({}, {
+    get(_, prop) {
+      if (prop === 'createLinearGradient' || prop === 'createRadialGradient') {
+        return () => grad;
       }
-      calls.push(prop);
-    };
-  },
-  set() { return true; }
-});
+      return (...args) => {
+        for (const a of args) {
+          if (typeof a === 'number' && !isFinite(a)) {
+            nanCount++;
+            if (nanCount <= 3) console.log('!! NaN arg in', prop, args);
+          }
+        }
+        calls.push(prop);
+      };
+    },
+    set() { return true; }
+  });
+}
+
+const ctx = makeCtx();
 const canvas = {
   width: 560, height: 420,
   getContext: () => ctx,
@@ -37,14 +46,21 @@ global.fetch = async (url) => {
 require('./skeleton-player.js');
 
 (async () => {
-  for (const term of ['HELLO', 'THANKS', 'STOP']) {
-    const p = new window.SkeletonPlayer(canvas);
-    await p.load('./samples/' + term + '.json');
-    calls.length = 0;
-    p.play({ loop: true });
-    await new Promise(r => setTimeout(r, 300));
-    p.stop();
-    console.log(`${term}: ${p.frames.length} frames, ${calls.length} draw calls / 300ms, NaN=${nanCount}`);
+  for (const style of ['figure', 'skeleton', 'glow']) {
+    for (const term of ['HELLO', 'THANKS', 'STOP']) {
+      const p = new window.SkeletonPlayer(canvas, { style });
+      await p.load('./samples/' + term + '.json');
+      calls.length = 0;
+      p.play({ loop: true });
+      await new Promise(r => setTimeout(r, 220));
+      p.stop();
+      console.log(`[${style}] ${term}: ${p.frames.length} frames, ${calls.length} draw calls / 220ms, NaN=${nanCount}`);
+    }
   }
+  // 再单帧跑一遍，确认首帧也不炸
+  const p = new window.SkeletonPlayer(canvas, { style: 'figure' });
+  await p.load('./samples/HELLO.json');
+  p.setStyle('glow'); p.setStyle('figure');
+  console.log('单帧 + 切风格 OK，NaN=' + nanCount);
   process.exit(nanCount ? 2 : 0);
 })().catch(e => { console.error('EXCEPTION:', e); process.exit(1); });

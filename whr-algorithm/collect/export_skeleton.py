@@ -27,28 +27,46 @@ SAMPLES = os.path.join(HERE, "samples")
 OUT_DIR = os.path.join(os.path.dirname(HERE), "player", "samples")
 
 # 一个站姿（合成用）。坐标是任意单位，渲染器会自动缩放到画布。
+# 比例按真人来：肩宽 0.22、胯宽 0.18、身高 0.98（之前肩 0.30 太宽，画出来像个方盒子）。
 BASE_POSE = {
-    0: (0.50, 0.10),                       # 鼻
-    1: (0.48, 0.09), 4: (0.52, 0.09),      # 眼
-    7: (0.44, 0.11), 8: (0.56, 0.11),      # 耳
-    9: (0.47, 0.13), 10: (0.53, 0.13),     # 嘴
-    11: (0.35, 0.25), 12: (0.65, 0.25),    # 肩
-    13: (0.32, 0.44), 14: (0.68, 0.44),    # 肘
-    15: (0.32, 0.60), 16: (0.68, 0.60),    # 腕
-    23: (0.42, 0.62), 24: (0.58, 0.62),    # 胯
-    25: (0.42, 0.81), 26: (0.58, 0.81),    # 膝
-    27: (0.42, 1.00), 28: (0.58, 1.00),    # 踝
+    0: (0.500, 0.075),                      # 鼻
+    1: (0.487, 0.068), 4: (0.513, 0.068),   # 眼
+    7: (0.462, 0.078), 8: (0.538, 0.078),   # 耳
+    9: (0.487, 0.092), 10: (0.513, 0.092),  # 嘴
+    11: (0.390, 0.195), 12: (0.610, 0.195), # 肩（到下巴只留半个头，不然像长颈鹿）
+    13: (0.372, 0.355), 14: (0.628, 0.355), # 肘
+    15: (0.368, 0.505), 16: (0.632, 0.505), # 腕
+    23: (0.410, 0.495), 24: (0.590, 0.495), # 胯
+    25: (0.418, 0.735), 26: (0.582, 0.735), # 膝
+    27: (0.420, 0.945), 28: (0.580, 0.945), # 踝
 }
 
+# 一只手的标准形状（单位：腕到中指尖 = 1），按 MediaPipe 的 21 点顺序排好
+_HAND_LOCAL = [
+    (0.00, 0.00),                                             # 0 腕
+    (0.18, -0.20), (0.34, -0.30), (0.46, -0.36), (0.55, -0.40),   # 1-4 拇指
+    (0.56, 0.22), (0.78, 0.20), (0.92, 0.18), (1.00, 0.17),       # 5-8 食指
+    (0.58, 0.05), (0.83, 0.05), (1.00, 0.05), (1.10, 0.05),       # 9-12 中指
+    (0.56, -0.11), (0.79, -0.13), (0.94, -0.14), (1.02, -0.15),   # 13-16 无名指
+    (0.51, -0.26), (0.70, -0.30), (0.82, -0.32), (0.88, -0.33),   # 17-20 小指
+]
 
-def hand_points(wrist, angle_deg, spread_deg=52.0, length=0.15):
-    """从腕点生成 21 个手部关键点（示意结构，不是解剖学的手）。"""
-    pts = [(wrist[0], wrist[1])]                      # 0 = 腕（必须与姿态腕点重合）
-    for f in range(5):
-        a = math.radians(angle_deg + (f - 2) * (spread_deg / 4.0))
-        for j in range(1, 5):
-            r = length * (0.18 + 0.82 * j / 4.0)
-            pts.append((wrist[0] + math.cos(a) * r, wrist[1] + math.sin(a) * r))
+
+def hand_points(wrist, angle_deg, length=0.105, flip=False):
+    """从腕点生成 21 个手部关键点。
+
+    之前是"五根手指都从腕点扇形展开"，画出来像耙子；现在按真实结构：
+    腕 → 掌骨 → 四根手指各自的掌指关节 → 指节 → 指尖，拇指另起一列。
+    """
+    a = math.radians(angle_deg)
+    ca, sa = math.cos(a), math.sin(a)
+    pts = []
+    for lx, ly in _HAND_LOCAL:
+        if flip:
+            ly = -ly
+        x = lx * length
+        y = ly * length
+        pts.append((wrist[0] + x * ca - y * sa, wrist[1] + x * sa + y * ca))
     assert len(pts) == HAND_N
     return pts
 
@@ -70,8 +88,9 @@ def make_frame(pose_over=None, right=None, left=None):
     for h, spec in enumerate((left, right)):
         if not spec:
             continue
-        wrist, angle = spec
-        pts = hand_points(wrist, angle)
+        wrist, angle = spec[0], spec[1]
+        flip = spec[2] if len(spec) > 2 else (h == 0)   # 左手默认镜像，拇指朝另一侧
+        pts = hand_points(wrist, angle, flip=flip)
         base = POSE_LEN + h * HAND_LEN
         for i, (x, y) in enumerate(pts):
             f[base + i * 3 + 0] = x
@@ -88,11 +107,11 @@ def demo_words():
     frames = []
     for i in range(24):
         t = i / 23.0
-        elbow = (0.74, 0.34)
-        wrist = (0.80 + 0.05 * math.sin(t * math.pi * 4), 0.20 + 0.02 * math.sin(t * math.pi * 4))
+        elbow = (0.700, 0.280)
+        wrist = (0.755 + 0.050 * math.sin(t * math.pi * 4), 0.120 + 0.020 * math.sin(t * math.pi * 4))
         frames.append(make_frame(
             {14: elbow, 16: wrist},
-            right=(wrist, -70.0 + 25 * math.sin(t * math.pi * 4)),
+            right=(wrist, -78.0 + 22 * math.sin(t * math.pi * 4), True),
         ))
     out["HELLO"] = (15, frames)
 
@@ -100,11 +119,11 @@ def demo_words():
     frames = []
     for i in range(20):
         t = i / 19.0
-        y = 0.34 + 0.20 * t
-        lw, rw = (0.46, y), (0.54, y)
+        y = 0.280 + 0.190 * t
+        lw, rw = (0.450, y), (0.550, y)
         frames.append(make_frame(
-            {13: (0.40, 0.44), 15: lw, 14: (0.60, 0.44), 16: rw},
-            left=(lw, 250.0), right=(rw, -70.0),
+            {13: (0.392, 0.350), 15: lw, 14: (0.608, 0.350), 16: rw},
+            left=(lw, 250.0), right=(rw, -70.0, True),
         ))
     out["THANKS"] = (15, frames)
 
@@ -112,10 +131,10 @@ def demo_words():
     frames = []
     for i in range(18):
         t = i / 17.0
-        rw = (0.58, 0.42 + 0.01 * math.sin(t * math.pi * 2))
+        rw = (0.560, 0.330 + 0.012 * math.sin(t * math.pi * 2))
         frames.append(make_frame(
-            {14: (0.66, 0.40), 16: rw},
-            right=(rw, -80.0 + 6 * math.sin(t * math.pi * 2)),
+            {14: (0.660, 0.330), 16: rw},
+            right=(rw, -92.0 + 5 * math.sin(t * math.pi * 2), True),
         ))
     out["STOP"] = (15, frames)
 
