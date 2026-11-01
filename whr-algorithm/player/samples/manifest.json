@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-01T19:41:33",
+  "generated_at": "2026-11-01T20:07:14",
   "count": 12,
   "items": [
     {
       "term_id": "C001",
       "zh": "你好",
       "named": true,
-      "gloss": "START",
+      "gloss": "HELLO",
       "file": "C001.json",
       "frames": 89,
       "fps": 15
@@ -15,7 +15,7 @@
       "term_id": "C002",
       "zh": "谢谢",
       "named": true,
-      "gloss": "HELLO",
+      "gloss": "THANKS",
       "file": "C002.json",
       "frames": 89,
       "fps": 15
@@ -24,7 +24,7 @@
       "term_id": "C003",
       "zh": "感谢",
       "named": true,
-      "gloss": "ASK_PLEASE",
+      "gloss": "THANKS_VARIANT",
       "file": "C003.json",
       "frames": 89,
       "fps": 15
@@ -33,7 +33,7 @@
       "term_id": "C004",
       "zh": "对不起",
       "named": true,
-      "gloss": "WELCOME",
+      "gloss": "SORRY",
       "file": "C004.json",
       "frames": 89,
       "fps": 15
@@ -42,7 +42,7 @@
       "term_id": "C005",
       "zh": "没关系",
       "named": true,
-      "gloss": "THANKS_WORK",
+      "gloss": "NEVER_MIND",
       "file": "C005.json",
       "frames": 89,
       "fps": 15
@@ -51,7 +51,7 @@
       "term_id": "C006",
       "zh": "不客气",
       "named": true,
-      "gloss": "GOODBYE",
+      "gloss": "YOURE_WELCOME",
       "file": "C006.json",
       "frames": 88,
       "fps": 15
@@ -60,7 +60,7 @@
       "term_id": "C007",
       "zh": "不客气",
       "named": true,
-      "gloss": "THANKS",
+      "gloss": "YOURE_WELCOME_2",
       "file": "C007.json",
       "frames": 89,
       "fps": 15
@@ -69,7 +69,7 @@
       "term_id": "C008",
       "zh": "再见",
       "named": true,
-      "gloss": "YOURE_WELCOME",
+      "gloss": "GOODBYE",
       "file": "C008.json",
       "frames": 88,
       "fps": 15
@@ -78,7 +78,7 @@
       "term_id": "C009",
       "zh": "吃饭",
       "named": true,
-      "gloss": "SORRY",
+      "gloss": "EAT",
       "file": "C009.json",
       "frames": 89,
       "fps": 15
@@ -87,7 +87,7 @@
       "term_id": "C010",
       "zh": "喝水",
       "named": true,
-      "gloss": "NEVER_MIND",
+      "gloss": "DRINK",
       "file": "C010.json",
       "frames": 89,
       "fps": 15
@@ -96,7 +96,7 @@
       "term_id": "C011",
       "zh": "上课",
       "named": true,
-      "gloss": "WHY",
+      "gloss": "CLASS_START",
       "file": "C011.json",
       "frames": 89,
       "fps": 15
@@ -105,7 +105,7 @@
       "term_id": "C012",
       "zh": "下课",
       "named": true,
-      "gloss": "QUESTION",
+      "gloss": "CLASS_END",
       "file": "C012.json",
       "frames": 89,
       "fps": 15

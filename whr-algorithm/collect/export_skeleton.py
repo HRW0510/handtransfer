@@ -165,6 +165,7 @@ def clean_clip(arr, fmt="norm"):
 
 
 def export_samples(index_csv, out_dir, smooth=True):
+    vm = _vocab_map()
     os.makedirs(out_dir, exist_ok=True)
     if not os.path.exists(index_csv):
         print(f"没有 {index_csv}：还没录过任何动作，跳过导出（清单会写成 0 条）")
@@ -200,7 +201,12 @@ def export_samples(index_csv, out_dir, smooth=True):
         if smooth:
             arr = clean_clip(arr, fmt=row.get("fmt"))
         frames = arr.astype(float).tolist()
-        payload = {"term_id": term_id, "gloss": row.get("gloss", term_id), "fps": 15, "frames": frames}
+        # gloss 以词表为准：index.csv 是录制现场的日志，事后改词表（如 C001 START→HELLO）
+        # 不会自动同步回 index.csv，导出时必须拿权威词表覆盖，否则 JSON 和 manifest 会带着旧标签。
+        # 词表里 gloss 留空 = "收了词但没有可靠打法"，同样如实导出为空，不回退旧日志。
+        v = vm.get(term_id)
+        gloss = v["gloss"] if v is not None else row.get("gloss", term_id)
+        payload = {"term_id": term_id, "gloss": gloss, "fps": 15, "frames": frames}
         dst = os.path.join(out_dir, f"{term_id}.json")
         with open(dst, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
@@ -210,7 +216,10 @@ def export_samples(index_csv, out_dir, smooth=True):
 
 
 def _vocab_map():
-    """term_id → 中文名。清单里用中文名，词表里没有的（自己临时录的）就用编号。"""
+    """term_id → {"zh", "gloss"}。中文名和 gloss 都以词表为权威来源。
+
+    词表里没有的（自己临时录的演示动作）退回 JSON 里自带的标签。
+    """
     path = os.path.join(REPO, "data", "scenarios", "course", "vocab.csv")
     out = {}
     if not os.path.exists(path):
@@ -219,7 +228,10 @@ def _vocab_map():
         for row in csv.DictReader(fh):
             tid = (row.get("term_id") or "").strip()
             if tid:
-                out[tid] = (row.get("zh") or "").strip()
+                out[tid] = {
+                    "zh": (row.get("zh") or "").strip(),
+                    "gloss": (row.get("gloss") or "").strip(),
+                }
     return out
 
 
@@ -240,11 +252,12 @@ def write_manifest(out_dir):
                 d = json.load(fh)
             frames = d.get("frames") or []
             tid = d.get("term_id") or name[:-5]
+            v = vm.get(tid, {})
             items.append({
                 "term_id": tid,
-                "zh": vm.get(tid, ""),
+                "zh": v.get("zh", ""),
                 "named": tid in vm,
-                "gloss": d.get("gloss") or "",
+                "gloss": v.get("gloss") or d.get("gloss") or "",
                 "file": name,
                 "frames": len(frames),
                 "fps": d.get("fps", 15),
