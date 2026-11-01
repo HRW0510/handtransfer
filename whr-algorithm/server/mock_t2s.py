@@ -63,6 +63,8 @@ def load_vocab(scene: str) -> list[dict]:
     """读词表，按中文长度降序（最长匹配优先）。
 
     每项：{"zh", "gloss", "review"}；gloss 允许为空（= 收了词，但没有可靠打法）。
+    variant_of 非空的行是"同一中文词的第二种打法"：只进动作库，不参与文本匹配，
+    匹配永远选主打法（variant_of 为空的那条）；主打法不存在时才退回变体。
     """
     path = REPO / "data" / "scenarios" / scene / "vocab.csv"
     if not path.exists():
@@ -80,9 +82,34 @@ def load_vocab(scene: str) -> list[dict]:
                 "gloss": (row.get("gloss") or "").strip(),
                 "term_id": (row.get("term_id") or "").strip(),
                 "review": review if review in REVIEW_LEVELS else "L0",
+                "variant_of": (row.get("variant_of") or "").strip(),
             })
     rows.sort(key=lambda x: len(x["zh"]), reverse=True)
-    return rows
+    # 同一个中文词如果既有主打法又有变体（如 C006/C007 都是"不客气"），
+    # 匹配时只留主打法；这样命中哪条是词表声明的，不依赖行的先后顺序。
+    canonical: dict[str, dict] = {}
+    fallback: dict[str, dict] = {}
+    for r in rows:
+        target = canonical if not r["variant_of"] else fallback
+        target.setdefault(r["zh"], r)
+    out: list[dict] = []
+    seen: set[str] = set()
+    for r in rows:
+        pick = canonical.get(r["zh"]) or fallback[r["zh"]]
+        key = pick["term_id"] or pick["zh"]
+        if key not in seen:
+            seen.add(key)
+            out.append(pick)
+    return out
+
+
+def count_vocab(scene: str) -> int:
+    """health 的 signs_loaded 用：词表里有几条词条（变体也算一条，如实计数）。"""
+    path = REPO / "data" / "scenarios" / scene / "vocab.csv"
+    if not path.exists():
+        return 0
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        return sum(1 for row in csv.DictReader(fh) if (row.get("zh") or "").strip())
 
 
 def find_asset(scene: str, gloss: str, term_id: str = "") -> tuple[str, str] | None:
@@ -281,7 +308,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/v1/health":
             counts = {}
             for sc in SCENES:
-                counts[sc] = len(load_vocab(sc))
+                counts[sc] = count_vocab(sc)
             media = sum(1 for _ in MEDIA.rglob("*.mp4")) if MEDIA.exists() else 0
             # 只数真正能播的动作（顶层 *.json，排除 manifest）；_demo/ 是合成演示数据，不算
             skeleton = (sum(1 for p in SAMPLES.glob("*.json") if p.name != "manifest.json")

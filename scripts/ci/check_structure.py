@@ -136,7 +136,13 @@ def check_scenarios() -> None:
             continue
         gi = header.index("gloss")
         ri = header.index("review_status")
-        bad, bad_review = [], []
+        vi = header.index("variant_of") if "variant_of" in header else -1
+        ti = header.index("term_id") if "term_id" in header else -1
+        bad, bad_review, bad_variant = [], [], []
+        term_ids = set()
+        for row in rows[1:]:
+            if ti >= 0 and len(row) > ti and row[ti].strip():
+                term_ids.add(row[ti].strip())
         for row in rows[1:]:
             if len(row) <= gi:
                 continue
@@ -150,12 +156,20 @@ def check_scenarios() -> None:
                     bad_review.append(lv or "(空)")
             else:
                 bad_review.append("(空)")
+            if vi >= 0 and len(row) > vi:
+                ref = row[vi].strip()
+                # 变体必须指向同词表里真实存在的 term_id，且不能指向自己
+                if ref and (ref not in term_ids or ref == row[ti].strip()):
+                    bad_variant.append(ref)
         if bad:
             err(f"{vocab.relative_to(ROOT)} 的 gloss 必须是大写 ASCII 概念标签或留空，"
                 f"不像标签的有：{', '.join(bad[:5])}（拼音请放 pinyin 列）")
         if bad_review:
             err(f"{vocab.relative_to(ROOT)} 的 review_status 只能是 L0/L1/L2/L3，"
                 f"有问题的：{', '.join(bad_review[:5])}")
+        if bad_variant:
+            err(f"{vocab.relative_to(ROOT)} 的 variant_of 必须指向同词表里存在的"
+                f"其他 term_id，有问题的：{', '.join(bad_variant[:5])}")
         if len(rows) - 1 < 20:
             warn(f"{vocab.relative_to(ROOT)} 词条偏少（{len(rows) - 1} 条）")
 
