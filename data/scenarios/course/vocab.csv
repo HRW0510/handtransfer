@@ -1,7 +1,7 @@
 term_id,zh,gloss,pinyin,en,scene,category,priority,sign_video,notes,review_status,source
 C001,你好,HELLO,nihao,hello,course,greeting,1,,,L0,
 C002,谢谢,THANKS,xiexie,thanks,course,greeting,1,,,L0,
-C003,谢谢,THANKS_2,xiexie,thanks (2nd take),course,greeting,1,,,L0,
+C003,感谢,THANKS_VARIANT,ganxie,thank you (separate sign),course,greeting,1,,,L0,
 C004,对不起,SORRY,duibuqi,sorry,course,greeting,1,,,L0,
 C005,没关系,NEVER_MIND,meiguanxi,never mind,course,greeting,1,,,L0,
 C006,不客气,YOURE_WELCOME,bukeqi,you are welcome,course,greeting,1,,,L0,

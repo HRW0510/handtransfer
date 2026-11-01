@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-01T19:28:11",
+  "generated_at": "2026-11-01T19:30:02",
   "count": 12,
   "items": [
     {
@@ -22,7 +22,7 @@
     },
     {
       "term_id": "C003",
-      "zh": "谢谢",
+      "zh": "感谢",
       "named": true,
       "gloss": "ASK_PLEASE",
       "file": "C003.json",
