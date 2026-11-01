@@ -653,14 +653,18 @@ input[type=range]::-moz-range-thumb{
     countEl.textContent = '共 ' + items.length + ' 个动作（' + named + ' 个有中文名）';
   }
 
+  async function loadItem(it) {
+    if (it.data) { player.loadData(it.data); return; }
+    await player.load(it.url);
+  }
+
   async function pick(i) {
     const it = items[i];
     if (!it) return;
     player.stop();
     btnPlay.disabled = true;
     try {
-      if (it.data) player.loadData(it.data);
-      else await player.load(it.url);
+      await loadItem(it);
       current = i;
       title.textContent = (it.zh || it.id) + '　→　手语';
       btnPlay.disabled = false;
@@ -743,7 +747,7 @@ input[type=range]::-moz-range-thumb{
       const s = seg[k];
       if (!s.it) { await sleep(180); continue; }
       try {
-        await player.load(s.it.url);
+        await loadItem(s.it);
         await player.playOnce({ speed: Number(speedBox.value) });
       } catch (e) { console.warn('句子播放出错', e); }
       await sleep(120);          // 词与词之间留个气口；太快会糊成一串，太慢像卡住
@@ -758,7 +762,23 @@ input[type=range]::-moz-range-thumb{
   // 动作清单：export_skeleton.py 会写 samples/manifest.json，页面不能读目录，只能读这份清单
   // 目录可用 ?dir=samples_old 切换（看旧录制时用，避免把旧数据混进正式 samples）
   const DATA_DIR = new URLSearchParams(location.search).get('dir') || 'samples';
+
+  // 单文件版：build_standalone.py 会把数据和播放器一起塞进页面，file:// 双击即可，不需要起服务
+  function loadEmbedded() {
+    const emb = window.__EMBEDDED__;
+    if (!emb || !emb.manifest) return false;
+    items = (emb.manifest.items || []).map((x) => ({
+      id: x.term_id, zh: x.zh || '', named: !!x.named, frames: x.frames || 0,
+      data: emb.files[x.file] || null,
+      url: './' + DATA_DIR + '/' + x.file
+    }));
+    renderList();
+    if (items.length) pick(0);
+    return true;
+  }
+
   async function loadManifest() {
+    if (loadEmbedded()) return;
     try {
       const r = await fetch('./' + DATA_DIR + '/manifest.json', { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
