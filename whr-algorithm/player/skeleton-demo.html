@@ -679,14 +679,16 @@ input[type=range]::-moz-range-thumb{
   };
 
   // 动作清单：export_skeleton.py 会写 samples/manifest.json，页面不能读目录，只能读这份清单
+  // 目录可用 ?dir=samples_old 切换（看旧录制时用，避免把旧数据混进正式 samples）
+  const DATA_DIR = new URLSearchParams(location.search).get('dir') || 'samples';
   async function loadManifest() {
     try {
-      const r = await fetch('./samples/manifest.json', { cache: 'no-store' });
+      const r = await fetch('./' + DATA_DIR + '/manifest.json', { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const m = await r.json();
       items = (m.items || []).map((x) => ({
         id: x.term_id, zh: x.zh || '', named: !!x.named, frames: x.frames || 0,
-        url: './samples/' + x.file
+        url: './' + DATA_DIR + '/' + x.file
       }));
       renderList();
       if (items.length) pick(0);
