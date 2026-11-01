@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-11-01T17:50:44",
-  "count": 9,
+  "generated_at": "2026-11-01T19:28:11",
+  "count": 12,
   "items": [
     {
       "term_id": "C001",
-      "zh": "开始",
+      "zh": "你好",
       "named": true,
       "gloss": "START",
       "file": "C001.json",
@@ -13,73 +13,100 @@
     },
     {
       "term_id": "C002",
-      "zh": "你好",
+      "zh": "谢谢",
       "named": true,
-      "gloss": "NEXT",
+      "gloss": "HELLO",
       "file": "C002.json",
-      "frames": 88,
+      "frames": 89,
       "fps": 15
     },
     {
       "term_id": "C003",
-      "zh": "请问",
+      "zh": "谢谢",
       "named": true,
-      "gloss": "FINISH",
+      "gloss": "ASK_PLEASE",
       "file": "C003.json",
       "frames": 89,
       "fps": 15
     },
     {
       "term_id": "C004",
-      "zh": "欢迎",
+      "zh": "对不起",
       "named": true,
-      "gloss": "SUBMIT",
+      "gloss": "WELCOME",
       "file": "C004.json",
-      "frames": 88,
+      "frames": 89,
       "fps": 15
     },
     {
       "term_id": "C005",
-      "zh": "辛苦",
+      "zh": "没关系",
       "named": true,
-      "gloss": "BACK",
+      "gloss": "THANKS_WORK",
       "file": "C005.json",
       "frames": 89,
       "fps": 15
     },
     {
       "term_id": "C006",
-      "zh": "再见",
+      "zh": "不客气",
       "named": true,
-      "gloss": "ERROR",
+      "gloss": "GOODBYE",
       "file": "C006.json",
-      "frames": 89,
+      "frames": 88,
       "fps": 15
     },
     {
       "term_id": "C007",
-      "zh": "谢谢",
+      "zh": "再见",
       "named": true,
-      "gloss": "CORRECT",
+      "gloss": "THANKS",
       "file": "C007.json",
       "frames": 89,
       "fps": 15
     },
     {
       "term_id": "C008",
-      "zh": "不客气",
+      "zh": "吃饭",
       "named": true,
-      "gloss": "TIP",
+      "gloss": "YOURE_WELCOME",
       "file": "C008.json",
-      "frames": 89,
+      "frames": 88,
       "fps": 15
     },
     {
       "term_id": "C009",
-      "zh": "对不起",
+      "zh": "喝水",
       "named": true,
-      "gloss": "TODAY",
+      "gloss": "SORRY",
       "file": "C009.json",
+      "frames": 89,
+      "fps": 15
+    },
+    {
+      "term_id": "C010",
+      "zh": "上课",
+      "named": true,
+      "gloss": "NEVER_MIND",
+      "file": "C010.json",
+      "frames": 89,
+      "fps": 15
+    },
+    {
+      "term_id": "C011",
+      "zh": "下课",
+      "named": true,
+      "gloss": "WHY",
+      "file": "C011.json",
+      "frames": 89,
+      "fps": 15
+    },
+    {
+      "term_id": "C012",
+      "zh": "待定",
+      "named": true,
+      "gloss": "QUESTION",
+      "file": "C012.json",
       "frames": 89,
       "fps": 15
     }
