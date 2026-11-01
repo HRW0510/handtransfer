@@ -15,6 +15,7 @@ echo.
 echo   正在启动服务，等这行出现后再点链接：
 echo     [OK] 服务已启动 / listening on 127.0.0.1:8000
 echo.
+echo   主界面（手语演示）：http://127.0.0.1:8000/player/skeleton-demo.html
 echo   宿主接入演示：  http://127.0.0.1:8000/host-demo/
 echo   旧录制预览：    http://127.0.0.1:8000/player/skeleton-demo.html?dir=samples_old
 echo   接口自检：      http://127.0.0.1:8000/v1/health
