@@ -101,10 +101,17 @@ data/scenarios/<场景>/
 
 > 每周日 22:00 由吴浩然更新一次；状态只写"能跑 / 有骨架 / 没开始"，不写"进行中"。
 
-**2026-10-30 晚 本次更新**
+**2026-11-01 深夜 本次更新**
+
+- **演示不用再起服务了**：新增单文件离线版 `whr-algorithm/player/手语演示.html`（2 MB，数据+播放器全内嵌，双击即播、断网可用），打包脚本 `build_standalone.py`；删掉 `启动演示.bat`，文档 6 处同步改口径
+- **句子级播放**：演示页加「句子」输入框，输入「你好上课」按词切分（最长匹配）逐个播，当前词高亮；词间停顿 260→**120 ms**
+- 可视化结论写进文档：2D 半身关键点的天花板就是骨架，人物化试了三版全回退；要更好看只有「真人视频」或「3D」两条路
+- 播放器默认风格回到「骨架」，三种风格（骨架 / 人物 / 光点）仍可在页面切换
+
+**2026-10-30 晚**
 
 - 人员目录全部改 ASCII：`whr-algorithm` / `cjj-course` / `clj-pm` / `lxx-review` / `cxh-application`（ADR-009），并加 CI 规则防止再出现中文目录名
-- **清理仓库**：删掉 `hardware/`、`recognition/`、`card/`、`emergency/`、`window/` 五个作废或暂停的部分（ADR-010），受控文件 126 → 105
+- **清理仓库**（10-30）：删掉 `hardware/`、`recognition/`、`card/`、`emergency/`、`window/` 五个作废或暂停的部分（ADR-010），受控文件 126 → 105
 - **环境统一**：只留仓库根一个 `.venv`（speech + collect 共用，numpy 1.26 同时满足 mediapipe 与 faster-whisper），`setup_env.ps1` 同步
 - `whr-algorithm/collect/使用说明.md`：录制、退出、回看、导出的完整操作说明
 - 播放器演示页支持**直接选本地 JSON**，双击 html 也能看自己录的动作
@@ -137,7 +144,8 @@ data/scenarios/<场景>/
 |---|---|---|---|
 | `whr-algorithm/speech` | 吴浩然 | **能跑**：faster-whisper 环境 + 转写脚本，`--check` 通过 | 下模型，跑一段课程音频出 CER |
 | `whr-algorithm/server` | 吴浩然 | **能跑**：契约 v0.2，course 12 条动作实测 `status=full`，2ms，降级带原因 | 接进杰真实页面；pm 补录 |
-| `whr-algorithm/player` | 吴浩然 | **能跑**：骨架/视频双播放器 + 演示页，12 个动作全部能播 | 接进课程平台试播 |
+| **演示形态** | 吴浩然 | **能跑**：双击一个 html 就放，不需要 Python / 服务 / 网络 | 录三张截图进材料 |
+| `whr-algorithm/player` | 吴浩然 | **能跑**：骨架/视频双播放器 + **单文件离线演示页**（12 动作 + 句子级播放） | 接进课程平台试播 |
 | `whr-algorithm/host-demo` | 吴浩然 | **能跑**：模拟课程页 + 手语开关 + 降级提示 | 换成进杰的真实页面 |
 | `whr-algorithm/collect` | 吴浩然 | **能跑**：course 12 词录完（每词 3–4 条 + QC），raw 存储 + 平滑导出 | pm 场景补录 |
 | `cjj-course/terminal` | 进杰 | 没开始 | 按 `contracts/api.md` 调 T2S 接口 |

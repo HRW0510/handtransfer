@@ -46,7 +46,7 @@
 
 ## 渲染参考
 
-`whr-algorithm/player/skeleton-player.js`（Canvas 2D 火柴人）+ `skeleton-demo.html`。
+`whr-algorithm/player/skeleton-player.js`（Canvas 2D 骨架）+ 单文件演示页 `手语演示.html`。
 
 ## 未来（暂不做）
 

@@ -28,7 +28,7 @@
 ```powershell
 cd D:\handtransfer
 .\.venv\Scripts\python.exe .\whr-algorithm\server\mock_t2s.py --port 8000
-# 前端页面：http://127.0.0.1:8000/player/skeleton-demo.html
+# 看动画不用起服务：双击 whr-algorithm\player\手语演示.html
 ```
 
 打开 <http://127.0.0.1:8000/host-demo/> —— 左边是模拟课程页，右边是手语面板。

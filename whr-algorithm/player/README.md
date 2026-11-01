@@ -29,27 +29,34 @@
 </script>
 ```
 
-本地看效果（最省事）：
+看动画（唯一入口，不需要任何服务）：
+
+**双击 `whr-algorithm\player\手语演示.html`**
+
+那是一个**单文件离线版**：12 个动作的数据和播放器都已经内嵌进这个 html，断网、换电脑、发给同学，双击都能播。
+
+| 文件 | 是什么 | 什么时候碰 |
+|---|---|---|
+| `手语演示.html` | **打包产物**，给人看的 | 演示、截图、发人 |
+| `skeleton-demo.html` | **素材源**，改界面/加功能改这个 | 开发时 |
+| `build_standalone.py` | 打包脚本 | 改了源或重导数据之后 |
+
+重新打包（两条命令，在仓库根跑）：
 
 ```powershell
-cd D:\handtransfer
-# 看动画：直接双击 player\手语演示.html（不需要服务）
+.\venv\Scripts\python.exe .\whr-algorithm\collect\export_skeleton.py --samples
+.\venv\Scripts\python.exe .\whr-algorithm\player\build_standalone.py
 ```
-
-服务起在 `8000`（`sign-bridge-mock`，同时提供接口和静态文件），演示页地址是：
-
-**`http://127.0.0.1:8000/player/skeleton-demo.html`**
-
-> 注意路径里有 `player/`——静态文件是从**仓库根目录**起的，少写这一段就是 404。切到旧样本看：`.../player/skeleton-demo.html?dir=samples_old`
 
 演示页上的东西：
 
 - 动作下拉列表（中文名 + 编号，来自 `samples/manifest.json`）
-- 键盘：`空格` 播放 / `← →` 切动作
-- 速度滑块 0.5–2x
-- HUD 显示帧数、时长
+- **句子行**：输入「你好上课」→ 按词切分成 chips → 逐个播，当前词高亮
+- 键盘：`空格` 播放/暂停 / `← →` 切动作 / `S` 切风格
+- 速度滑块 0.5–2x、循环、风格（骨架 / 人物 / 光点）
+- HUD 显示帧数、时长、258 维 / 帧
 
-> `manifest.json` 由 `export_skeleton.py --samples` 生成。**每导出一个新动作，都要重跑一次导出**，列表才会更新。
+> 需要"宿主怎么嵌"而不是"自己怎么看"时，才起 `sign-bridge-mock`（`python .\whr-algorithm\server\mock_t2s.py --port 8000`），那是接口演示的路子。
 
 ---
 
