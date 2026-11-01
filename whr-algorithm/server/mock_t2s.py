@@ -376,10 +376,11 @@ def main():
     args = ap.parse_args()
 
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
-    print(f"sign-bridge mock 已启动： http://{args.host}:{args.port}")
-    print(f"  health  : http://{args.host}:{args.port}/v1/health")
-    print(f"  media   : {MEDIA}")
-    print("  Ctrl+C 停止")
+    print(f"[OK] 服务已启动 / listening on {args.host}:{args.port}", flush=True)
+    print(f"  宿主演示 : http://{args.host}:{args.port}/host-demo/", flush=True)
+    print(f"  播放器   : http://{args.host}:{args.port}/player/skeleton-demo.html", flush=True)
+    print(f"  接口自检 : http://{args.host}:{args.port}/v1/health", flush=True)
+    print("  Ctrl+C 停止", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
