@@ -79,3 +79,6 @@ whr-algorithm/collect/samples/
 
 # 旧录制（本地保留，不入库）
 whr-algorithm/collect/_samples_old_*/
+
+# 旧录制预览（临时，看完可删）
+whr-algorithm/player/samples_old/
