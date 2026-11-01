@@ -741,12 +741,12 @@ input[type=range]::-moz-range-thumb{
       if (!sayBusy) break;
       paintChips(seg, k);
       const s = seg[k];
-      if (!s.it) { await sleep(320); continue; }
+      if (!s.it) { await sleep(180); continue; }
       try {
         await player.load(s.it.url);
         await player.playOnce({ speed: Number(speedBox.value) });
       } catch (e) { console.warn('句子播放出错', e); }
-      await sleep(260);          // 词与词之间留个气口，不然连成一坨
+      await sleep(120);          // 词与词之间留个气口；太快会糊成一串，太慢像卡住
     }
     sayBusy = false;
     paintChips(seg, -1);
