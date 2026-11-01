@@ -76,7 +76,7 @@ cd D:\handtransfer
 .\.venv\Scripts\python.exe .\whr-algorithm\collect\export_skeleton.py --samples
 
 # 4 一键起服务 + 打开模拟宿主页（host-demo）
-.\whr-algorithm\启动演示.bat
+# 看动画：双击 whr-algorithm\player\手语演示.html（单文件，不用起服务）
 ```
 
 完整的命令清单（含手机视频那条路）：[`collect/命令清单.md`](collect/命令清单.md)

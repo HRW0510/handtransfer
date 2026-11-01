@@ -33,7 +33,7 @@
 
 ```powershell
 cd D:\handtransfer
-.\whr-algorithm\启动演示.bat
+# 看动画：直接双击 player\手语演示.html（不需要服务）
 ```
 
 服务起在 `8000`（`sign-bridge-mock`，同时提供接口和静态文件），演示页地址是：

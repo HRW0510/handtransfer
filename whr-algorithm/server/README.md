@@ -28,7 +28,7 @@
 ```powershell
 cd D:\handtransfer
 .\.venv\Scripts\python.exe .\whr-algorithm\server\mock_t2s.py --port 8000
-# 或者直接双击 whr-algorithm\启动演示.bat（自动开浏览器）
+# 前端页面：http://127.0.0.1:8000/player/skeleton-demo.html
 ```
 
 打开 <http://127.0.0.1:8000/host-demo/> —— 左边是模拟课程页，右边是手语面板。
