@@ -36,7 +36,11 @@ cd D:\handtransfer
 .\whr-algorithm\启动演示.bat
 ```
 
-会自动起 `http://127.0.0.1:8000/skeleton-demo.html`——**演示页会列出所有已导出的动作**，点一下就播。
+服务起在 `8000`（`sign-bridge-mock`，同时提供接口和静态文件），演示页地址是：
+
+**`http://127.0.0.1:8000/player/skeleton-demo.html`**
+
+> 注意路径里有 `player/`——静态文件是从**仓库根目录**起的，少写这一段就是 404。切到旧样本看：`.../player/skeleton-demo.html?dir=samples_old`
 
 演示页上的东西：
 
