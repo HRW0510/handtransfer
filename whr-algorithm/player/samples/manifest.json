@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-01T14:23:39",
-  "count": 4,
+  "generated_at": "2026-11-01T17:08:55",
+  "count": 12,
   "items": [
     {
       "term_id": "C001",
@@ -8,6 +8,78 @@
       "named": true,
       "gloss": "START",
       "file": "C001.json",
+      "frames": 89,
+      "fps": 15
+    },
+    {
+      "term_id": "C002",
+      "zh": "下一步",
+      "named": true,
+      "gloss": "NEXT",
+      "file": "C002.json",
+      "frames": 88,
+      "fps": 15
+    },
+    {
+      "term_id": "C003",
+      "zh": "完成",
+      "named": true,
+      "gloss": "FINISH",
+      "file": "C003.json",
+      "frames": 89,
+      "fps": 15
+    },
+    {
+      "term_id": "C004",
+      "zh": "提交",
+      "named": true,
+      "gloss": "SUBMIT",
+      "file": "C004.json",
+      "frames": 88,
+      "fps": 15
+    },
+    {
+      "term_id": "C005",
+      "zh": "返回",
+      "named": true,
+      "gloss": "BACK",
+      "file": "C005.json",
+      "frames": 89,
+      "fps": 15
+    },
+    {
+      "term_id": "C006",
+      "zh": "错误",
+      "named": true,
+      "gloss": "ERROR",
+      "file": "C006.json",
+      "frames": 89,
+      "fps": 15
+    },
+    {
+      "term_id": "C007",
+      "zh": "正确",
+      "named": true,
+      "gloss": "CORRECT",
+      "file": "C007.json",
+      "frames": 89,
+      "fps": 15
+    },
+    {
+      "term_id": "C008",
+      "zh": "提示",
+      "named": true,
+      "gloss": "TIP",
+      "file": "C008.json",
+      "frames": 89,
+      "fps": 15
+    },
+    {
+      "term_id": "C009",
+      "zh": "今天",
+      "named": true,
+      "gloss": "TODAY",
+      "file": "C009.json",
       "frames": 89,
       "fps": 15
     },
