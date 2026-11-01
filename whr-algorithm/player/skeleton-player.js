@@ -145,28 +145,27 @@
     }
 
     _computeBounds() {
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, seen = 0;
+      // 用分位数而不是 min/max：MediaPipe 偶尔会把某只手丢到画面角落，
+      // 一个离群点就能把整段动画缩成一个小点。取 5%~95% 的框，再留 6% 边。
+      const xs = [], ys = [];
       for (const f of this.frames) {
-        for (let i = 0; i < POSE_N; i++) {
+        // 只框上半身（脸/肩/手臂）：手语的信息全在这块，腿进来只会把画面压小
+        // 手不参与定框——MediaPipe 偶尔会把某只手丢到画面角落，一个假点就能把整个动画缩小一半
+        for (let i = 0; i <= 22; i++) {
           if (f[i * 4 + 3] <= 0.3) continue;
           const x = f[i * 4], y = f[i * 4 + 1];
           if (!isFinite(x) || !isFinite(y)) continue;
-          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-          minY = Math.min(minY, y); maxY = Math.max(maxY, y); seen++;
-        }
-        for (let h = 0; h < 2; h++) {
-          const base = POSE_LEN + h * HAND_LEN;
-          for (let i = 0; i < HAND_N; i++) {
-            const x = f[base + i * 3], y = f[base + i * 3 + 1];
-            if (!x && !y) continue;
-            minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-            minY = Math.min(minY, y); maxY = Math.max(maxY, y); seen++;
-          }
+          xs.push(x); ys.push(y);
         }
       }
-      if (!seen || !isFinite(minX)) return { minX: 0, maxX: 1, minY: 0, maxY: 1 };
-      const px = Math.max((maxX - minX) * 0.08, 1e-3);
-      const py = Math.max((maxY - minY) * 0.08, 1e-3);
+      if (xs.length < 8) return { minX: 0, maxX: 1, minY: 0, maxY: 1 };
+      xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+      const q = (arr, p) => arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * p)))];
+      let minX = q(xs, 0.05), maxX = q(xs, 0.95), minY = q(ys, 0.05), maxY = q(ys, 0.95);
+      if (!(maxX > minX)) { minX = xs[0]; maxX = xs[xs.length - 1] || minX + 1; }
+      if (!(maxY > minY)) { minY = ys[0]; maxY = ys[ys.length - 1] || minY + 1; }
+      const px = Math.max((maxX - minX) * 0.22, 1e-3);   // 留 22%：手势会伸到身体外侧
+      const py = Math.max((maxY - minY) * 0.22, 1e-3);
       return { minX: minX - px, maxX: maxX + px, minY: minY - py, maxY: maxY + py };
     }
 

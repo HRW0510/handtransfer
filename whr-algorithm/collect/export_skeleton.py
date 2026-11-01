@@ -175,6 +175,41 @@ def export_samples(index_csv, out_dir):
     print(f"共导出 {n} 个词")
 
 
+def write_manifest(out_dir):
+    """给播放器页面用的"动作清单"。
+
+    页面不能读目录（浏览器不给），所以由导出脚本生成一份 manifest.json，
+    播放器一打开就能把所有动作列成按钮，不用去文件夹里翻。
+    """
+    items = []
+    for name in sorted(os.listdir(out_dir)):
+        if not name.endswith(".json") or name == "manifest.json":
+            continue
+        path = os.path.join(out_dir, name)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                d = json.load(fh)
+            frames = d.get("frames") or []
+            items.append({
+                "term_id": d.get("term_id") or name[:-5],
+                "gloss": d.get("gloss") or "",
+                "file": name,
+                "frames": len(frames),
+                "fps": d.get("fps", 15),
+            })
+        except Exception as exc:                              # 坏文件不该让整份清单失败
+            print(f"[WARN] 跳过 {name}：{exc}")
+    manifest = {
+        "generated_at": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
+        "count": len(items),
+        "items": items,
+    }
+    dst = os.path.join(out_dir, "manifest.json")
+    with open(dst, "w", encoding="utf-8") as fh:
+        json.dump(manifest, fh, ensure_ascii=False, indent=2)
+    print(f"[OK] 清单 {len(items)} 个动作 -> {dst}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--demo", action="store_true", help="生成合成演示数据")
@@ -194,6 +229,9 @@ def main():
 
     if args.samples:
         export_samples(os.path.join(SAMPLES, "index.csv"), args.out)
+
+    if args.demo or args.samples:
+        write_manifest(args.out)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,14 @@
   .warn { color:#fbbf24; font-size:13px; border:1px solid #4a3a12; background:#1d1808;
           border-radius:8px; padding:8px 12px; max-width:640px; }
   code { color:var(--accent); }
+  .gallery { display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+             max-width:720px; max-height:168px; overflow-y:auto; padding:2px; }
+  .chip { background:#16213a; color:var(--fg); border:1px solid var(--line); border-radius:999px;
+          padding:6px 14px; font-size:13px; cursor:pointer; display:flex; gap:6px; align-items:center; }
+  .chip:hover { border-color:var(--accent); }
+  .chip.active { border-color:var(--accent); background:#16324a; }
+  .chip small { color:var(--dim); font-size:11px; }
+  .empty { color:var(--dim); font-size:13px; }
 </style>
 </head>
 <body>
@@ -35,12 +43,11 @@
 
   <canvas id="cv" width="560" height="420"></canvas>
 
+  <div class="gallery" id="gallery"><span class="empty">正在读动作清单…</span></div>
+
   <div class="bar">
     <button id="play">播放</button>
     <button id="stop">停止</button>
-    <button data-term="HELLO">HELLO（挥手）</button>
-    <button data-term="THANKS">THANKS（下压）</button>
-    <button data-term="STOP">STOP（停住）</button>
     <label><input type="checkbox" id="loop" checked> 循环</label>
     <label>速度
       <input type="range" id="speed" min="0.5" max="2" step="0.1" value="1" style="width:90px">
@@ -53,13 +60,14 @@
       </select>
     </label>
     <label class="pick">看自己录的
-      <input type="file" id="file" accept=".json,application/json">
+      <input type="file" id="file" accept=".json,application/json" multiple>
     </label>
   </div>
 
   <div class="warn">
-    ⚠️ 当前样本是<b>合成数据</b>，只证明"能形成动画"。真实手语要自己采集，
-    且火柴人没有表情与掌形，可懂度低——这是技术验证版，不是产品形态。
+    ⚠️ 上面清单里的 <b>HELLO / THANKS / STOP 是合成数据</b>（只证明链路通），
+    <b>C001 之类是你自己录的</b>——自己比划的不是规范手语，只能验证"能不能动起来"。
+    真实手语必须找母语手语的聋人录。这是技术验证版，不是产品形态。
   </div>
 
 <script src="./skeleton-player.js"></script>
@@ -70,62 +78,106 @@
   const title = document.getElementById('title');
   const loopBox = document.getElementById('loop');
   const speedBox = document.getElementById('speed');
-  let current = null;
+  const gallery = document.getElementById('gallery');
+  let current = null;          // 当前选中的动作下标
+  let items = [];              // { id, gloss, frames, url?, data? }
 
-  async function load(term) {
+  function opts() { return { loop: loopBox.checked, speed: Number(speedBox.value) }; }
+
+  function renderGallery() {
+    gallery.innerHTML = '';
+    if (!items.length) {
+      gallery.innerHTML = '<span class="empty">还没有动作。先录：<code>capture.py</code>，再导出：<code>export_skeleton.py --samples</code></span>';
+      return;
+    }
+    items.forEach((it, i) => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (i === current ? ' active' : '');
+      b.innerHTML = (it.gloss && it.gloss !== it.id ? it.gloss + ' · ' + it.id : it.id) +
+                    ' <small>' + it.frames + ' 帧</small>';
+      b.onclick = () => pick(i);
+      gallery.appendChild(b);
+    });
+  }
+
+  async function pick(i) {
+    const it = items[i];
+    if (!it) return;
     player.stop();
     btnPlay.disabled = true;
     try {
-      await player.load('./samples/' + term + '.json');
-      current = term;
-      title.textContent = '文字 → 手语骨架动画 · ' + player.termId + '（' + player.frames.length + ' 帧）';
+      if (it.data) player.loadData(it.data);
+      else await player.load(it.url);
+      current = i;
+      title.textContent = '文字 → 手语骨架动画 · ' + (it.gloss || it.id) + '（' + player.frames.length + ' 帧）';
       btnPlay.disabled = false;
-      player.play({ loop: loopBox.checked, speed: Number(speedBox.value) });       // 加载完直接播，不用再点一次
-      document.querySelectorAll('[data-term]').forEach(b =>
-        b.classList.toggle('active', b.dataset.term === term));
+      player.play(opts());
+      renderGallery();
     } catch (e) {
-      title.textContent = '加载失败：' + e.message;
+      title.textContent = '加载失败：' + e.message + '（' + (it.url || it.id) + '）';
       console.error(e);
     }
   }
 
-  btnPlay.onclick = () => { if (current) player.play({ loop: loopBox.checked, speed: Number(speedBox.value) }); };
-  speedBox.oninput = () => { if (current && player.isPlaying) player.play({ loop: loopBox.checked, speed: Number(speedBox.value) }); };
+  btnPlay.onclick = () => { if (current !== null) player.play(opts()); };
+  speedBox.oninput = () => { if (current !== null && player.isPlaying) player.play(opts()); };
   document.getElementById('stop').onclick = () => player.stop();
   document.getElementById('style').onchange = (e) => {
     player.setStyle(e.target.value);
-    if (current) player.play({ loop: loopBox.checked, speed: Number(speedBox.value) });
+    if (current !== null) player.play(opts());
   };
-  document.querySelectorAll('[data-term]').forEach(b => {
-    b.onclick = () => load(b.dataset.term);
-  });
 
-  // 选本地 JSON：FileReader 读字符串，file:// 下也能用（不需要起服务）
-  document.getElementById('file').onchange = async (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    player.stop();
-    btnPlay.disabled = true;
+  // 动作清单：export_skeleton.py 会写 samples/manifest.json，页面不能读目录，只能读这份清单
+  async function loadManifest() {
     try {
-      const data = JSON.parse(await f.text());
-      player.loadData(data);
-      current = player.termId || f.name;
-      title.textContent = '你自己录的 · ' + current + '（' + player.frames.length + ' 帧）';
-      btnPlay.disabled = false;
-      player.play({ loop: loopBox.checked, speed: Number(speedBox.value) });
-    } catch (err) {
-      title.textContent = '打不开这个文件：' + err.message;
-      console.error(err);
+      const r = await fetch('./samples/manifest.json', { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const m = await r.json();
+      items = (m.items || []).map((x) => ({
+        id: x.term_id, gloss: x.gloss || x.term_id, frames: x.frames || 0,
+        url: './samples/' + x.file
+      }));
+      renderGallery();
+      if (items.length) pick(0);
+    } catch (e) {
+      gallery.innerHTML = '<span class="empty">读不到动作清单（' + e.message + '）。' +
+        '先跑 <code>export_skeleton.py --samples</code> 生成 manifest.json；' +
+        '或者用下面「看自己录的」多选 JSON 直接看。</span>';
+      console.warn(e);
     }
+  }
+
+  // 选本地 JSON：可多选，一次把几个动作都加进清单（file:// 下也能用）
+  document.getElementById('file').onchange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const added = [];
+    for (const f of files) {
+      try {
+        const data = JSON.parse(await f.text());
+        added.push({
+          id: data.term_id || data.gloss || f.name.replace(/\.json$/i, ''),
+          gloss: data.gloss || data.term_id || '',
+          frames: (data.frames || []).length,
+          data
+        });
+      } catch (err) {
+        console.error('跳过 ' + f.name, err);
+      }
+    }
+    if (!added.length) return;
+    items = added;
+    current = null;
+    await pick(0);
   };
 
   if (location.protocol === 'file:') {
-    title.textContent = '双击也能用：点「看自己录的」选 JSON';
     document.querySelector('.sub').innerHTML =
-      '当前是 file:// 模式，内置的 3 个示例读不了（浏览器拦截本地 fetch）。' +
-      '<br>两个办法：① 点上面的「看自己录的」直接选 JSON；② 在本目录跑 <code>python -m http.server 8080</code> 再访问 <code>http://localhost:8080/skeleton-demo.html</code>。';
+      '当前是 <code>file://</code> 模式，浏览器不给读同目录文件，动作清单读不到。' +
+      '<br>两个办法：① 用下面「看自己录的」<b>多选</b> JSON 直接看；② 在本目录跑 <code>python -m http.server 8080</code>，开 <code>http://localhost:8080/skeleton-demo.html</code>，就能看到全部动作。';
+    loadManifest();          // 会失败并给出提示，不影响 file 按钮
   } else {
-    load('HELLO');
+    loadManifest();
   }
 </script>
 </body>
