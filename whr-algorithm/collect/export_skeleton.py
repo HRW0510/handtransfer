@@ -146,10 +146,24 @@ def read_npy(path):
     arr = np.load(path)
     if arr.ndim != 2 or arr.shape[1] != DIM:
         raise SystemExit(f"{path} 维度不对：{arr.shape}，应为 (帧数, {DIM})")
-    return arr.astype(float).tolist()
+    return np.asarray(arr, dtype=np.float32)
 
 
-def export_samples(index_csv, out_dir):
+def clean_clip(arr, fmt="norm"):
+    """把采集到的关键点洗一遍：补缺口 → 整段归一化 → One-Euro 平滑。
+
+    fmt="raw"：采集时存的是原始坐标，这里才归一化（推荐）
+    fmt="norm"：老数据在采集时已逐帧归一化，补不回来了，只能平滑
+    """
+    from skeleton import normalize_clip, repair_gaps, smooth_seq
+
+    arr = repair_gaps(arr)
+    if (fmt or "norm").lower() == "raw":
+        arr = normalize_clip(arr)
+    return smooth_seq(arr, fps=15.0)
+
+
+def export_samples(index_csv, out_dir, smooth=True):
     os.makedirs(out_dir, exist_ok=True)
     if not os.path.exists(index_csv):
         print(f"没有 {index_csv}：还没录过任何动作，跳过导出（清单会写成 0 条）")
@@ -175,13 +189,16 @@ def export_samples(index_csv, out_dir):
             print(f"[WARN] 跳过 {term_id}：找不到样本文件 {rel}（可能已被移走）")
             continue
         try:
-            frames = read_npy(path)
+            arr = read_npy(path)
         except SystemExit as exc:          # 维度不对
             print(f"[WARN] 跳过 {term_id}：{exc}")
             continue
         except Exception as exc:            # 文件损坏等
             print(f"[WARN] 跳过 {term_id}：{rel} 读不了（{exc}）")
             continue
+        if smooth:
+            arr = clean_clip(arr, fmt=row.get("fmt"))
+        frames = arr.astype(float).tolist()
         payload = {"term_id": term_id, "gloss": row.get("gloss", term_id), "fps": 15, "frames": frames}
         dst = os.path.join(out_dir, f"{term_id}.json")
         with open(dst, "w", encoding="utf-8") as fh:
@@ -250,6 +267,7 @@ def main():
     ap.add_argument("--demo", action="store_true", help="生成合成演示数据")
     ap.add_argument("--samples", action="store_true", help="从 collect/samples 导出")
     ap.add_argument("--out", default=OUT_DIR)
+    ap.add_argument("--no-smooth", action="store_true", help="不做平滑，导出原始关键点（调试用）")
     args = ap.parse_args()
 
     if args.demo:
@@ -263,7 +281,7 @@ def main():
         print("注意：这是合成数据，只用于验证渲染，不是真实手语。")
 
     if args.samples:
-        export_samples(os.path.join(SAMPLES, "index.csv"), args.out)
+        export_samples(os.path.join(SAMPLES, "index.csv"), args.out, smooth=not args.no_smooth)
 
     if args.demo or args.samples:
         write_manifest(args.out)

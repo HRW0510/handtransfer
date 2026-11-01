@@ -1,4 +1,4 @@
-"""采集脚本：摄像头 → 骨架关键点 → 存成 .npy 样本。
+﻿"""采集脚本：摄像头 → 骨架关键点 → 存成 .npy 样本。
 
 用法（在 D:\\handtransfer 下）：
 
@@ -35,7 +35,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from skeleton import VEC_DIM, normalize_seq, to_vector  # noqa: E402
+from skeleton import VEC_DIM, to_vector  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 VOCAB = ROOT / "data" / "scenarios" / "course" / "vocab.csv"
@@ -94,16 +94,16 @@ def save_sample(samples_dir: Path, row: dict[str, str], seq: np.ndarray, seconds
     ts = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     n = len(list(out_dir.glob("*.npy"))) + 1
     path = out_dir / f"{row['term_id']}-{ts}-{n:02d}.npy"
-    np.save(path, normalize_seq(seq).astype(np.float32))
+    np.save(path, seq.astype(np.float32))   # 存原始坐标，归一化留到导出时按整段做
 
     index = samples_dir / "index.csv"
     new_file = not index.exists()
     with index.open("a", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         if new_file:
-            w.writerow(["term_id", "gloss", "file", "frames", "seconds", "created_at"])
+            w.writerow(["term_id", "gloss", "file", "frames", "seconds", "created_at", "fmt"])
         w.writerow([row["term_id"], row["gloss"], str(path.relative_to(samples_dir)),
-                    len(seq), f"{seconds:.2f}", dt.datetime.now().isoformat(timespec="seconds")])
+                    len(seq), f"{seconds:.2f}", dt.datetime.now().isoformat(timespec="seconds"), "raw"])
     return path
 
 
