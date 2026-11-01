@@ -9,7 +9,7 @@
     .\\.venv\\Scripts\\python.exe .\\whr-algorithm\\collect\\capture.py --list
 
     # 从第 1 个词开始，逐个录
-    .\\.venv\\Scripts\\python.exe .\\whr-algorithm\\collect\\capture.py --word E001
+    .\\.venv\\Scripts\\python.exe .\\whr-algorithm\\collect\\capture.py --word C001
 
 按键：
     空格   录一条（1 秒倒计时，然后录 --seconds 秒）
@@ -40,6 +40,7 @@ from skeleton import VEC_DIM, normalize_seq, to_vector  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 VOCAB = ROOT / "data" / "scenarios" / "course" / "vocab.csv"
 DEFAULT_SAMPLES = Path(__file__).resolve().parent / "samples"
+TARGET_PER_WORD = 3  # 每个词先录 3 条；扩词表时改这里，--list 的提示会跟着变
 
 
 def load_vocab(vocab_path: Path = VOCAB) -> list[dict[str, str]]:
@@ -62,9 +63,9 @@ def print_list(vocab: list[dict[str, str]], samples_dir: Path) -> None:
     for i, row in enumerate(vocab, 1):
         n = count_samples(samples_dir, row["term_id"])
         total += n
-        flag = "" if n >= 20 else ("  <- 还差 %d 条" % (20 - n))
+        flag = "" if n >= TARGET_PER_WORD else ("  <- 还差 %d 条" % (TARGET_PER_WORD - n))
         print(f"{i:>3}. {row['term_id']}  {row['zh']:<6} {row['gloss']:<14} {n:>3} 条{flag}")
-    print(f"\n合计 {total} 条；目标 51 词 × 20 条 = 1020 条")
+    print(f"\n合计 {total} 条；目标 {len(vocab)} 词 × {TARGET_PER_WORD} 条 = {len(vocab) * TARGET_PER_WORD} 条")
 
 
 def ask_consent(samples_dir: Path, auto_yes: bool) -> None:
@@ -165,7 +166,7 @@ def main() -> None:
         pass
 
     ap = argparse.ArgumentParser(description="摄像头采集手语骨架样本")
-    ap.add_argument("--word", default=None, help="起始词条 term_id，如 E001")
+    ap.add_argument("--word", default=None, help="起始词条 term_id，如 C001")
     ap.add_argument("--camera", type=int, default=0, help="摄像头编号，默认 0")
     ap.add_argument("--seconds", type=float, default=3.0, help="每条录多久，默认 3 秒")
     ap.add_argument("--samples-dir", default=str(DEFAULT_SAMPLES), help="样本输出目录")
