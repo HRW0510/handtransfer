@@ -118,7 +118,7 @@ try {
   await student.getByText('实际发送：X-Development-User: student-010c', { exact: true }).waitFor();
   await teacher.getByText('实际发送：X-Development-User: teacher-010c', { exact: true }).waitFor();
   ensure(await teacher.getByLabel('虚构身份').count() === 0, 'Mock identity leaked into persistent toolbar');
-  await student.getByText('持久化开发环境 · 本机 PostgreSQL', { exact: true }).waitFor();
+  await student.getByText('持久化开发', { exact: true }).waitFor();
   await student.locator('.student-footer').getByText(/API 重启不等于数据丢失/).waitFor();
   await student.locator('.student-footer').getByText(/退出默认独立演示会清理其数据库，不承诺演示脚本跨次自动恢复/).waitFor();
   await teacher.locator('.teacher-notice').first().getByText(/数据来自本机 PostgreSQL 开发实例/).waitFor();
@@ -167,6 +167,7 @@ try {
   ensure(originalFeedback.ppt_page_id === owned.ids.page2 && originalFeedback.term_id === owned.ids.term && originalFeedback.term_version === 1, 'Frozen feedback context missing');
   await student.getByText('反馈已提交至本机 PostgreSQL 开发实例。', { exact: true }).waitFor();
   ensure(await student.getByText('反馈已提交至 Mock。', { exact: true }).count() === 0, 'Mock feedback success leaked');
+  await capture(student, 'feedback', 1280); await capture(student, 'feedback', 390);
   await button(student, '关闭反馈').click();
 
   await button(teacher, 'D 准备与修订').click(); await button(teacher, '课后修订').click();
@@ -195,7 +196,8 @@ try {
   evidence.replayDebug = { originalFeedback, replayBody };
   ensure(isDeepStrictEqual(replayBody, originalFeedback), 'Replay returned a different original JSON value');
   checks.push('owned API restart on same PostgreSQL preserves page recovery, resolved feedback and exact original idempotent replay');
-  await capture(teacher, 'C', 1280); await capture(student, 'A', 390);
+  await button(teacher, 'C 授课').click(); await teacher.getByText('冻结 PPT 原文', { exact: true }).waitFor();
+  await capture(teacher, 'C', 1280); await capture(teacher, 'C', 390); await capture(student, 'A', 390);
 
   ensure(errors.length === 0, errors.join('\n'));
   Object.assign(evidence, { checks, layouts, originalFeedback, resolved, replay: { status: replay.status, idempotencyReplayed: true, sameBody: true }, errors, cleanup: 'pending' });

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { classroomEnvironment, professionalReviewBoundary, type ClassroomController, type ClassroomView, type Commands, type Course, type Deck, type Feedback, type Lesson, type Quiz, type TermPack } from '../shared';
 import { permissions, quizKey, selectedVersion, TeacherOperations } from './operations';
+import { currentQuizVersion, QuizEditorSession } from './quiz-editor';
+import { QuizEditorPanel, QuizVersionStatus } from './QuizEditorPanel';
 import './teacher.css';
 
 interface Content { course: Course; lesson: Lesson; deck: Deck; pack: TermPack; quizzes: Quiz[] }
@@ -25,6 +27,7 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
   const [, redraw] = useState(0);
   const [operations] = useState(() => new TeacherOperations(controller, () => redraw(n => n + 1)));
   const [content, setContent] = useState<Content | null>(null);
+  const [quizEditor] = useState(() => new QuizEditorSession(controller, () => redraw(n => n + 1), refreshSavedQuizzes));
   const [contentError, setContentError] = useState('');
   const [load, setLoad] = useState(0);
   const [screen, setScreen] = useState<'C' | 'D'>('C');
@@ -41,10 +44,18 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
   const feedbackSeq = useRef(0);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    operations.activate();
+    operations.activate(); quizEditor.activate();
     const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => { clearInterval(timer); operations.dispose(); feedbackAbort.current?.abort(); };
-  }, [operations]);
+    return () => { clearInterval(timer); operations.dispose(); quizEditor.dispose(); feedbackAbort.current?.abort(); };
+  }, [operations, quizEditor]);
+  async function refreshSavedQuizzes(saved: Quiz, signal: AbortSignal) {
+    if (!api || !s || !operations.current()) throw new Error('教师课堂会话已切换，不能更新旧内容列表');
+    const result = await api.quizzes(cid, signal);
+    if (signal.aborted || !operations.current()) throw new DOMException('旧小测列表刷新已取消', 'AbortError');
+    if (result.items.some(q => q.lesson_id !== s.lesson_id) || !result.items.some(q => quizKey(q) === quizKey(saved))) throw new Error('保存后的小测列表未包含已核对版本');
+    setContent(old => old ? { ...old, quizzes: result.items } : old);
+    setSelection(quizKey(saved));
+  }
   useEffect(() => {
     if (!s || !api) return;
     const abort = new AbortController(), signal = abort.signal;
@@ -79,6 +90,8 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
   useEffect(() => { void readFeedback().catch(() => {}); }, [api, cid, !!s, tab]);
   const can = permissions(view, api?.user === 'teacher-demo', operations.busy || !!operations.retry);
   const chosen = selectedVersion(content?.quizzes ?? [], selection);
+  const chosenCurrentVersion = chosen ? currentQuizVersion(content?.quizzes ?? [], chosen.id) : 0;
+  const quizEditingEnabled = api?.mode === 'persistent-development' && api.user === 'teacher-demo' && !!content && can.ready && !!s;
   const pageIndex = content?.deck.items.findIndex(p => p.id === s?.current_ppt_page_id) ?? -1;
   const page = content?.deck.items[pageIndex];
   const preparePage = content?.deck.items.find(p => p.id === pageId);
@@ -115,7 +128,7 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
     {screen === 'D' && <main className="teacher-prepare"><nav className="teacher-tabs" aria-label="准备工作分区">{tabs.map((t, i) => <button key={t} aria-current={tab === i ? 'page' : undefined} onClick={() => setTab(i)}>{t}</button>)}</nav>
       {tab === 0 && <div className="teacher-prepare-grid"><aside className="teacher-panel"><h2>PPT 页面</h2><p>冻结 deck {content?.deck.deck_id} · v{content?.deck.deck_version}</p><button disabled>上传 PPT · 待接入</button><p className="teacher-muted">暂无上传 / 解析接口。</p>{content?.deck.items.map(p => <button className="teacher-page" aria-pressed={pageId === p.id} key={p.id} onClick={() => setPageId(p.id)}>第 {p.page_number} 页 · {p.text.slice(0, 30)}</button>)}</aside><section className="teacher-panel"><h2>第 {preparePage?.page_number ?? '—'} 页 · 冻结原文</h2><p className="teacher-pre">{preparePage?.text}</p><p className="teacher-muted">来源 {preparePage?.source_file_id} / {preparePage?.id} · deck v{preparePage?.deck_version}</p>{preparePage?.regions.map(r => <blockquote key={r.id}>{r.text}<small>{r.id} · {r.kind} · 坐标 {r.bbox.join(', ')}</small></blockquote>)}<h3>课堂准备状态</h3><p>课程：{content?.course.title}<br/>课次：{content?.lesson.title}<br/>已冻结术语：{content?.pack.entries.length ?? '—'} 个<br/>已保存小测：{content?.quizzes.length ?? '—'} 个</p><p className="teacher-notice">{content ? '冻结内容读取完成，可供课堂使用。' : '等待内容加载。'} 专业解释与手语审核见课程术语。</p><button disabled>新建 / 保存课程 · 待接入</button></section><aside className="teacher-panel"><h2>小测正确率分析</h2><p className="teacher-notice">未启用真实统计</p><p>当前提供发布、查看和跟练，无作答与评分接口。</p></aside></div>}
       {tab === 1 && <section className="teacher-panel"><h2>课程术语 · 冻结包</h2><p>{content?.pack.id} v{content?.pack.version} · 冻结于 {content?.pack.frozen_at}</p><div className="teacher-actions"><label>本地搜索 <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="术语 ID、原文或解释"/></label><label>专业审核 <select value={reviewFilter} onChange={e => setReviewFilter(e.target.value)}><option value="all">全部</option><option value="confirmed">已确认</option><option value="pending">待确认</option><option value="rejected">已拒绝</option></select></label><span>{termCards?.length ?? 0} 个术语</span></div><p className="teacher-notice">暂无术语 CRUD 接口；当前冻结历史只读，编辑与再次冻结待接入。</p>{termCards?.map(t => <article className="teacher-term" key={t.term_id}><h3>{t.term_id} v{t.term_version}</h3><p>专业审核：{reviews[t.explanation_review]} · 手语：{signs[t.sign_resource.status]} · 资源审核：{reviews[t.sign_resource.review]}</p><p>{t.explanation_review === 'confirmed' ? t.explanation : `待确认原文（非确定知识）：${t.explanation}`}</p>{t.sources.map((source, i) => <blockquote key={i}>“{source.quote}”<small>来源页 {source.ppt_page_id} · deck v{source.deck_version} · 区域 {source.region_id}</small></blockquote>)}<p className="teacher-muted">手语资源 {t.sign_resource.resource_id ?? '无'} · v{t.sign_resource.resource_version ?? '—'}</p><button disabled>编辑 · 无保存接口</button></article>)}{content && !termCards?.length && <p>当前筛选下无术语。</p>}</section>}
-      {tab === 2 && <section className="teacher-panel"><h2>小测准备 · 已保存版本</h2>{quizPicker}{content && !content.quizzes.length && <p>暂无已保存小测。</p>}{chosen && <><p>已选 {chosen.id} v{chosen.version} · 关联页 {chosen.ppt_page_ids.join('、')}</p><QuizContent quiz={chosen}/></>}<p className="teacher-notice">本页只读预览；新建、编辑、保存接口待接入。课堂发布请前往 C。</p><button disabled>新建 / 编辑 / 保存小测 · 待接入</button></section>}
+      {tab === 2 && <section className="teacher-panel"><h2>小测准备 · 已保存版本与编辑草稿</h2>{quizPicker}{content && !content.quizzes.length && <p>暂无已保存小测。</p>}<QuizVersionStatus chosen={chosen} currentVersion={chosenCurrentVersion} published={s?.active_quiz}/>{chosen && <><p>正在只读预览 {chosen.id} v{chosen.version} · 关联页 {chosen.ppt_page_ids.join('、') || '无'}</p><QuizContent quiz={chosen}/></>}<QuizEditorPanel editor={quizEditor} pages={content?.deck.items ?? []} lessonId={s?.lesson_id ?? ''} enabled={!!quizEditingEnabled} currentVersion={chosenCurrentVersion} published={s?.active_quiz} editId={chosen?.id ?? ''}/><p className="teacher-notice">保存只追加内容版本并更新 C/D 列表，不自动发布；历史版本保持只读。课堂发布请前往 C 明确选择具体版本。</p></section>}
       {tab === 3 && <section className="teacher-panel"><div className="teacher-panel-head"><h2>课后反馈 · {cid}</h2><button disabled={operations.busy} onClick={() => void readFeedback().catch(() => {})}>刷新反馈</button></div><p role={feedbackState.startsWith('读取失败') ? 'alert' : 'status'}>{feedbackState}</p>{feedbackState === environment.feedbackLoaded && !feedback.length && <p>本课堂暂无反馈。</p>}{feedback.map(f => <article className="teacher-feedback" key={f.id}><h3>{f.type === 'explanation_unclear' ? '解释不清楚' : f.type === 'sign_unclear' ? '手语不清楚' : '其他反馈'} · {f.status === 'resolved' ? '已处理' : '待处理'}</h3><p>{f.text}</p><small>课堂 {f.classroom_id} · {f.id} v{f.version} · {f.created_at}</small><p>页 {f.ppt_page_id ?? '未关联'}：{content?.deck.items.find(p => p.id === f.ppt_page_id)?.text ?? '无页原文'}</p><p>字幕 {f.caption_id ?? '未关联'} · 文本 v{f.caption_text_version ?? '—'}：{s?.captions.find(c => c.id === f.caption_id && c.text_version === f.caption_text_version)?.text ?? '当前快照无对应历史版本，保留版本定位'}</p><p>术语 {f.term_id ?? '未关联'} · v{f.term_version ?? '—'}</p>{f.status === 'resolved' && <p className="teacher-notice">实际处理说明：{f.resolution} · 处理人 {f.resolved_by}</p>}<label>处理说明（{f.id}）<textarea aria-label={`处理说明 ${f.id}`} value={drafts[f.id] ?? ''} onChange={e => setDrafts(old => ({ ...old, [f.id]: e.target.value }))} disabled={operations.busy} maxLength={2000}/></label><button className="teacher-primary" disabled={!can.ready || f.status !== 'open' || !drafts[f.id]?.trim() || feedbackState !== environment.feedbackLoaded} onClick={() => resolve(f)}>确认处理 {f.id}</button><small>失败或冲突保留输入；成功后重新 GET 核对状态。</small></article>)}</section>}
     </main>}
     {preview && <QuizPreview quiz={preview} close={() => setPreview(null)}/>}

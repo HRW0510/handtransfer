@@ -37,7 +37,7 @@ export function classroomEnvironment(mode: ClientMode | undefined): ClassroomEnv
     captionStream: 'Mock 文本流',
   };
   return {
-    badge: '持久化开发环境 · 本机 PostgreSQL',
+    badge: '持久化开发',
     studentFooter: '内容跟随教师现场进度 · 数据来自本机 PostgreSQL 开发实例 · API 重启不等于数据丢失；退出默认独立演示会清理其数据库，不承诺演示脚本跨次自动恢复 · 开发身份非生产登录 · 无实际媒体或 WebSocket',
     teacherNotice: '持久化开发 · 数据来自本机 PostgreSQL 开发实例 · API 重启不等于数据丢失；退出默认独立演示会清理其数据库，不承诺演示脚本跨次自动恢复 · 开发身份非生产登录 · PPT 为冻结文本占位，无实际媒体或 WebSocket。教师显示名接口待接入，当前显示教师 ID。',
     teacherFooter: '冻结课件与术语可追溯 · 数据存于本机 PostgreSQL 开发实例 · API 重启不清库；退出默认独立演示会清理其数据库，不承诺演示脚本跨次自动恢复 · 开发身份非生产登录 · 不提供实际媒体、WebSocket、评分、排名或证书',

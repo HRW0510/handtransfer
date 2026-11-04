@@ -13,6 +13,7 @@ export interface Sign { status: SignStatus; source_text_version: number; resourc
 export interface Caption extends Entity { classroom_id: string; ppt_page_id: string | null; text: string; text_version: number; term_refs: TermRef[]; sign: Sign }
 export interface TermPack extends Entity { classroom_id: string; lesson_id: string; frozen_at: string; entries: (TermRef & { explanation: string; explanation_review: 'pending' | 'confirmed' | 'rejected'; sign_resource: Omit<Sign, 'source_text_version' | 'error_code'> & { review: 'pending' | 'confirmed' }; sources: { ppt_page_id: string; deck_version: number; region_id: string; quote: string }[] })[] }
 export interface Quiz extends Entity { lesson_id: string; title: string; instruction: string; content: string; code: string; steps: { id: string; text: string }[]; ppt_page_ids: string[] }
+export type QuizContentBody = Pick<Quiz, 'title' | 'instruction' | 'content' | 'code' | 'steps' | 'ppt_page_ids'>;
 export interface Snapshot {
   classroom_id: string; course_id: string; lesson_id: string; status: Status;
   version: number; last_seq: number; server_time: string; started_at: string | null; ended_at: string | null;

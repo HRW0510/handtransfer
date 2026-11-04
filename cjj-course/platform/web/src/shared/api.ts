@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Commands, ControlResult, Course, Deck, Feedback, Lesson, List, MockUser, Quiz, TermPack } from './types.ts';
+import type { ApiErrorBody, Commands, ControlResult, Course, Deck, Feedback, Lesson, List, MockUser, Quiz, QuizContentBody, TermPack } from './types.ts';
 
 export type ClientMode = 'mock' | 'persistent-development';
 export type DevelopmentUser = 'teacher-010c' | 'student-010c';
@@ -78,6 +78,20 @@ export class ClassroomApi {
   events(cid: string, after: number, signal?: AbortSignal) { return this.read<unknown>(this.path(cid, `events?after_seq=${after}`), signal); }
   course(id: string, signal?: AbortSignal) { return this.read<Course>(`/courses/${encodeURIComponent(id)}`, signal); }
   lesson(id: string, signal?: AbortSignal) { return this.read<Lesson>(`/lessons/${encodeURIComponent(id)}`, signal); }
+  quiz(id: string, version?: number, signal?: AbortSignal) {
+    const suffix = version === undefined ? '' : `?version=${encodeURIComponent(version)}`;
+    return this.read<Quiz>(`/quizzes/${encodeURIComponent(id)}${suffix}`, signal);
+  }
+  private contentWrite(method: 'POST' | 'PATCH', path: string, body: QuizContentBody, version: number): WriteRequest {
+    return Object.freeze({ method, path, body: JSON.stringify(body), ifMatch: `"${version}"`, idempotencyKey: crypto.randomUUID(), user: this.user,
+      mode: this.mode, base: this.base, identity: this.identity, classroomId: this.classroomId });
+  }
+  prepareQuizCreate(lessonId: string, body: QuizContentBody, lessonVersion: number) {
+    return this.contentWrite('POST', `/lessons/${encodeURIComponent(lessonId)}/quizzes`, body, lessonVersion);
+  }
+  prepareQuizEdit(quizId: string, body: QuizContentBody, quizVersion: number) {
+    return this.contentWrite('PATCH', `/quizzes/${encodeURIComponent(quizId)}`, body, quizVersion);
+  }
   deck(cid: string, signal?: AbortSignal) { return this.read<Deck>(this.path(cid, 'deck'), signal); }
   termPack(cid: string, signal?: AbortSignal) { return this.read<TermPack>(this.path(cid, 'term-pack'), signal); }
   quizzes(cid: string, signal?: AbortSignal, options?: PageOptions) { return this.all<Quiz>(this.path(cid, 'quizzes'), signal, options); }
