@@ -1,4 +1,4 @@
-import { ApiError, NetworkError, type ClassroomController, type ClassroomView, type WriteRequest, type Quiz } from '../shared';
+import { ApiError, classroomEnvironment, NetworkError, type ClassroomController, type ClassroomView, type WriteRequest, type Quiz } from '../shared';
 
 export function permissions(view: ClassroomView, teacher: boolean, busy: boolean) {
   const s = view.snapshot;
@@ -34,7 +34,7 @@ export class TeacherOperations {
       if (!this.current()) return;
       this.message = '服务端已接受，正在核对最新数据…'; this.changed();
       await after?.();
-      if (this.current()) this.message = request.method === 'PATCH' ? '处理成功，已重新读取并验证。' : '操作已被 Mock 接受，课堂状态以同步快照为准。';
+      if (this.current()) this.message = request.method === 'PATCH' ? '处理成功，已重新读取并验证。' : classroomEnvironment(this.api?.mode).operationSuccess;
     } catch (error) {
       if (!this.current()) return;
       this.message = `操作失败：${(error as Error).message}`;

@@ -1,4 +1,4 @@
-import { ApiError, NetworkError, modeOf, type ClassroomView, type Snapshot, type TermPack, type WriteRequest } from '../shared';
+import { ApiError, classroomEnvironment, NetworkError, modeOf, type ClassroomView, type ClientMode, type Snapshot, type TermPack, type WriteRequest } from '../shared';
 
 export type Entry = TermPack['entries'][number];
 export const termLabel = (entry: Entry) => entry.sources.find(s => s.quote.trim())?.quote || entry.term_id;
@@ -36,7 +36,7 @@ export class FeedbackDraft {
   private state: FeedbackState = { text: '', message: '', busy: false, retry: null };
   private listeners = new Set<() => void>();
   private disposed = false;
-  constructor(private execute: (request: WriteRequest) => Promise<unknown>) {}
+  constructor(private execute: (request: WriteRequest) => Promise<unknown>, private mode: ClientMode | undefined = 'mock') {}
   getSnapshot = () => this.state;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   dispose() { this.disposed = true; }
@@ -45,7 +45,7 @@ export class FeedbackDraft {
   async send(request: WriteRequest) {
     if (this.state.busy || this.disposed) return;
     this.update({ busy: true, message: '', retry: null });
-    try { await this.execute(request); this.update({ text: '', message: '反馈已提交至 Mock。', busy: false, retry: null }); }
+    try { await this.execute(request); this.update({ text: '', message: classroomEnvironment(this.mode).feedbackSuccess, busy: false, retry: null }); }
     catch (e) { this.update({ busy: false, retry: e instanceof NetworkError ? request : null, message: e instanceof ApiError && e.status === 409 ? '反馈冲突，已请求刷新。请核对关联内容后重新提交；不会自动重发。' : (e as Error).message }); }
   }
 }
