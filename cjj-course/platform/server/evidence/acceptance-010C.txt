@@ -1,0 +1,43 @@
+010C acceptance — 2026-11-04 — final observed results
+Environment: Windows x64 / CPython 3.9.13 / PostgreSQL 16.6
+
+Command (cwd platform/server):
+.venv/Scripts/python.exe -m pytest -q -s --tb=short -x
+OWNED cluster=010c-5475aefac914492f99e5e45c47d8f0df host=127.0.0.1 port=62306
+DATABASE PostgreSQL 16.6, compiled by Visual C++ build 1942, 64-bit
+OWNED backend cycle=0 pid=55244 port=62640
+OWNED backend cycle=1 pid=29404 port=62640
+43 passed in 42.45s
+
+Command (cwd repository):
+platform/server/.venv/Scripts/python.exe -B platform/spec/validate_spec.py
+PASS JSON parse, 685 local refs, Draft2020-12 metaschema checks
+PASS 41 operationIds unique, path parameters, ACL/version annotations, body/response/error/header coverage
+PASS full OpenAPI specification validation
+PASS fixture 9 business events, 8 snapshots/transport snapshots, 13 entities; structural differences: 0
+PASS 5 negative event cases (missing usage, unknown event, bool seq, extra payload, bad timestamp)
+PASS 3 delivery scenarios and persistent conflict blocking/equal-cursor snapshot recovery using existing reducer
+The spec script's NOT RUN SQL statement describes that read-only script's scope.
+Real SQL/constraint/concurrency checks were performed by the separate pytest suite above.
+
+platform/server/.venv/Scripts/python.exe -m pip check
+No broken requirements found.
+
+Resource cleanup:
+Final successful pytest fixture stopped its owned PostgreSQL and deleted its run directory.
+Both owned backend processes were terminated and waited for by the process restart test.
+scripts/cleanup-owned.ps1 then removed the two abandoned initial startup directories:
+010c-cc3264eb02224074bf932340adc4ea3f (sandbox start failure, port 60033 reserved, no server)
+010c-d3801fe425e34bedb0828f52cb990dd5 (Windows pipe wait, PG PID 54508, port 54387; already stopped)
+Earlier successful isolated suites: 37 passed in 35.79s, 41 passed in 41.31s.
+Their clusters were also stopped and removed by fixtures:
+010c-c1f771edb3054c26bbe1881c63f4fb7f / port 51329
+010c-6173aae3ce1c45098ad69e8a68442638 / port 55104
+The latter process test used backend PIDs 39228 and 28668 on port 50564, both terminated.
+Final .test-runs directory inventory: empty. No global service installed or stopped.
+
+EDB portable archive SHA256 (locally calculated, not a separately verified vendor signature):
+6A1BFB6435B13D9563AE481445C70AC2A19846BD8A430B12903B408EEC300F9B
+Source: https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64-binaries.zip
+
+No production REST/WS, Cookie/CSRF, real identity, workers, backup restore or capacity acceptance claimed.

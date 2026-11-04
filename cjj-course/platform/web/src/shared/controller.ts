@@ -1,4 +1,4 @@
-import { ApiError, ClassroomApi, NetworkError, type WriteRequest } from './api';
+import { ApiError, ClassroomApi, NetworkError, type ClientMode, type WriteRequest } from './api';
 import { ClassroomConsumer } from './reducer';
 import type { MockUser, Snapshot } from './types';
 import { HttpPollingTransport, type ClassroomTransport } from './transport';
@@ -22,9 +22,9 @@ export class ClassroomController {
   getSnapshot = () => this.view;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private update(patch: Partial<ClassroomView>) { this.view = { ...this.view, ...patch }; this.listeners.forEach(fn => fn()); }
-  connect(cid: string, user: MockUser) {
+  connect(cid: string, user: MockUser, mode: ClientMode = 'mock') {
     this.disconnect();
-    this.classroomId = cid; this.api = new ClassroomApi(user); this.transport = this.factory(this.api);
+    this.classroomId = cid; this.api = new ClassroomApi(user, '/api/classroom/v1', fetch, mode, cid); this.transport = this.factory(this.api);
     this.consumer = undefined; this.abort = new AbortController(); this.failures = 0; this.busy = false; this.refreshNeeded = true;
     this.update({ snapshot: null, connection: 'syncing', error: null });
     void this.tick(this.view.generation);
@@ -80,7 +80,7 @@ export class ClassroomController {
   }
   /** Call again with the identical object after a network failure; never rebase on 409. */
   async execute(request: WriteRequest) {
-    if (!this.api || !this.abort || request.user !== this.api.user || (request.method === 'POST' && !request.path.startsWith(this.api.path(this.classroomId, '')))) throw new Error('课堂身份或课堂已切换，请重新操作');
+    if (!this.api || !this.abort || !this.api.owns(request) || (request.method === 'POST' && !request.path.startsWith(this.api.path(this.classroomId, '')))) throw new Error('课堂模式、身份或目标已切换，请重新操作');
     const generation = this.view.generation, api = this.api, signal = this.abort.signal;
     try {
       const result = await api.execute(request, signal);
