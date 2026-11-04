@@ -60,7 +60,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright')
 let owned: Awaited<ReturnType<typeof OwnedDemo.start>> | undefined;
 let vite: ViteDevServer | undefined, browser: any;
 const checks: string[] = [], errors: string[] = [], layouts: unknown[] = [];
-const evidence: any = { date: '2026-11-05', normalHttpIntercepted: false, networkFailureInjection: 'none; controlled owned API process restart only' };
+const evidence: any = { date: '2026-11-05', task: '047', normalHttpIntercepted: false, networkFailureInjection: 'none; controlled owned API process restart only' };
 try {
   owned = await OwnedDemo.start();
   const { root_url: api, classroom } = owned.ids;
@@ -93,7 +93,7 @@ try {
     const layout = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));
     ensure(layout.scrollWidth <= width, `${screen} ${width}: horizontal overflow`);
     layouts.push({ screen, ...layout });
-    await page.screenshot({ path: `${webRoot}/test-results/046-${screen}-${width}.png`, fullPage: true });
+    await page.screenshot({ path: `${webRoot}/test-results/047-${screen}-${width}.png`, fullPage: true });
   }
   await mkdir(`${webRoot}/test-results`, { recursive: true });
 
@@ -118,13 +118,22 @@ try {
   await student.getByText('实际发送：X-Development-User: student-010c', { exact: true }).waitFor();
   await teacher.getByText('实际发送：X-Development-User: teacher-010c', { exact: true }).waitFor();
   ensure(await teacher.getByLabel('虚构身份').count() === 0, 'Mock identity leaked into persistent toolbar');
-  checks.push('real UUID loads existing StudentClassroom/TeacherClassroom; toolbar shows actual X-Development-User identities');
+  await student.getByText('持久化开发环境 · 本机 PostgreSQL', { exact: true }).waitFor();
+  await student.locator('.student-footer').getByText(/API 重启不等于数据丢失/).waitFor();
+  await student.locator('.student-footer').getByText(/退出默认独立演示会清理其数据库，不承诺演示脚本跨次自动恢复/).waitFor();
+  await teacher.locator('.teacher-notice').first().getByText(/数据来自本机 PostgreSQL 开发实例/).waitFor();
+  await teacher.locator('.teacher-footer').getByText(/API 重启不清库；退出默认独立演示会清理其数据库/).waitFor();
+  ensure(await student.locator('.student-app').getByText(/Mock/).count() === 0, 'Mock copy leaked into persistent student page');
+  ensure(await teacher.locator('.teacher-app').getByText(/Mock/).count() === 0, 'Mock copy leaked into persistent teacher page');
+  checks.push('real UUID loads both roles; persistent environment, PostgreSQL restart/cleanup boundaries and no Mock copy are visible');
 
   const writeHeaders: any[] = [];
   teacher.on('request', (request: any) => {
     if (['POST', 'PATCH'].includes(request.method()) && request.url().includes('/api/classroom/v1/')) writeHeaders.push(request.headers());
   });
   await button(teacher, '开始课堂').click();
+  await teacher.getByText('操作已被持久化开发后端接受，课堂状态以同步快照为准。', { exact: true }).waitFor();
+  ensure(await teacher.getByText('操作已被 Mock 接受，课堂状态以同步快照为准。', { exact: true }).count() === 0, 'Mock operation success leaked');
   await button(teacher, '下一页').click();
   ensure((await snapshot()).current_ppt_page_id === owned.ids.page2, 'Page did not advance in PostgreSQL');
   await button(teacher, '发布小测').click();
@@ -156,10 +165,13 @@ try {
     },
   };
   ensure(originalFeedback.ppt_page_id === owned.ids.page2 && originalFeedback.term_id === owned.ids.term && originalFeedback.term_version === 1, 'Frozen feedback context missing');
+  await student.getByText('反馈已提交至本机 PostgreSQL 开发实例。', { exact: true }).waitFor();
+  ensure(await student.getByText('反馈已提交至 Mock。', { exact: true }).count() === 0, 'Mock feedback success leaked');
   await button(student, '关闭反馈').click();
 
   await button(teacher, 'D 准备与修订').click(); await button(teacher, '课后修订').click();
   await teacher.getByText(originalFeedback.text, { exact: true }).waitFor();
+  await teacher.getByText('已从本机 PostgreSQL 开发实例读取反馈', { exact: true }).waitFor();
   await teacher.getByLabel(`处理说明 ${originalFeedback.id}`, { exact: true }).fill('046 已核对冻结原文与术语，记录后续修订。');
   await button(teacher, `确认处理 ${originalFeedback.id}`).click();
   await teacher.getByText('处理成功，已重新读取并验证。', { exact: true }).waitFor();

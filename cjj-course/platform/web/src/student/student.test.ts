@@ -1,6 +1,9 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import fixture from '../../../docs/fixtures/classroom-v0.1.json';
-import { ApiError, ClassroomApi, NetworkError, type ClassroomView, type Snapshot } from '../shared';
+import { ApiError, ClassroomApi, classroomEnvironment, NetworkError, type ClassroomController, type ClassroomView, type ClientMode, type Snapshot } from '../shared';
+import { StudentClassroom } from './StudentClassroom';
 import { constrain, dragged, elapsed, explanation, FeedbackDraft, gesture, practiceKey, studentMode, termLabel, toggleStep, type Entry } from './logic';
 const scene = (id: string) => structuredClone(fixture.scenes.find(s => s.id === id)!.snapshot) as Snapshot;
 const view = (id: string): ClassroomView => ({ snapshot: scene(id), connection: 'connected', error: null, generation: 1 });
@@ -53,5 +56,39 @@ describe('student behavior', () => {
     const draft = new FeedbackDraft(() => new Promise(r => { resolve = r; })); draft.edit('old');
     const sent = draft.send(new ClassroomApi('student-demo').prepare('class-demo', 'feedback', { type: 'other', text: 'old' }, 1));
     draft.dispose(); resolve({}); await sent; expect(draft.getSnapshot().text).toBe('old'); expect(draft.getSnapshot().message).toBe('');
+  });
+});
+
+describe('student environment copy', () => {
+  function renderEnvironment(mode?: ClientMode) {
+    const current: ClassroomView = { snapshot: null, connection: 'waiting', error: null, generation: 0 };
+    const controller = {
+      api: mode ? new ClassroomApi('student-demo', '/api/classroom/v1', fetch, mode) : undefined,
+      classroomId: '', getSnapshot: () => current, subscribe: () => () => {}, refresh: vi.fn(), execute: vi.fn(),
+    } as unknown as ClassroomController;
+    return renderToStaticMarkup(createElement(StudentClassroom, { controller }));
+  }
+  it.each(['mock', 'persistent-development'] as const)('renders the actual %s environment and storage footer', mode => {
+    const copy = classroomEnvironment(mode), html = renderEnvironment(mode);
+    expect(html).toContain(copy.badge); expect(html).toContain(copy.studentFooter);
+    expect(html).toContain(mode === 'mock' ? '虚构身份非生产登录' : '本机 PostgreSQL 开发实例');
+    if (mode === 'persistent-development') {
+      expect(html).toContain('API 重启不等于数据丢失'); expect(html).toContain('退出默认独立演示会清理其数据库');
+      expect(html).toContain('不承诺演示脚本跨次自动恢复'); expect(html).not.toContain('Mock 演示环境');
+    } else expect(html).toContain('本地 Mock 内存数据，重启后清空');
+  });
+  it('renders waiting copy without guessing an environment when the API is disconnected', () => {
+    const html = renderEnvironment();
+    expect(html).toContain('等待连接'); expect(html).toContain('尚未确定数据存储环境');
+    expect(html).not.toContain('Mock 演示环境'); expect(html).not.toContain('PostgreSQL');
+  });
+  it.each(['mock', 'persistent-development'] as const)('shows feedback success only after the %s write resolves', async mode => {
+    const execute = vi.fn(async () => ({}));
+    const api = new ClassroomApi('student-demo', '/api/classroom/v1', fetch, mode);
+    const draft = new FeedbackDraft(execute, mode); draft.edit('context');
+    expect(draft.getSnapshot().message).toBe('');
+    await draft.send(api.prepare('class-demo', 'feedback', { type: 'other', text: 'context' }, 1));
+    expect(execute).toHaveBeenCalledTimes(1); expect(draft.getSnapshot().message).toBe(classroomEnvironment(mode).feedbackSuccess);
+    expect(draft.getSnapshot().message).toBe(mode === 'mock' ? '反馈已提交至 Mock。' : '反馈已提交至本机 PostgreSQL 开发实例。');
   });
 });
