@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D · 教师课前准备与课后修订 — 手语课程平台</title>
+<link rel="stylesheet" href="prototype.css">
+<link rel="stylesheet" href="classroom.css">
+</head>
+<body class="classroom-page">
+<div class="classroom-app">
+  <header class="classroom-topbar">
+    <a class="brand" href="teacher-d-prepare.html">手语课程平台</a><span class="class-divider"></span>
+    <div class="course-identity"><strong id="dCourseTop">软件测试基础</strong><span>课前准备与课后修订工作台</span></div>
+    <span class="soft-chip">课程术语包 · 草稿</span>
+    <div class="top-spacer"></div>
+    <nav class="demo-nav" aria-label="教师页面切换"><a href="teacher-c-live.html">C</a><a class="active" href="teacher-d-prepare.html">D</a></nav>
+    <div class="avatar">陈</div>
+  </header>
+  <main class="d-shell">
+    <nav class="d-tabs" aria-label="准备工作分区">
+      <button class="d-tab active" data-tab="slides">课件与课堂</button>
+      <button class="d-tab" data-tab="terms">课程术语</button>
+      <button class="d-tab" data-tab="quiz">小测准备</button>
+      <button class="d-tab" data-tab="review">课后修订 <span class="status-chip">3</span></button>
+    </nav>
+
+    <section class="d-tab-panel" id="tab-slides">
+      <div class="d-grid">
+        <aside class="d-column panel">
+          <div class="panel-head"><h2>PPT 页面</h2><span class="soft-chip">24 页</span></div>
+          <label class="field-label" for="importLessonSelect">导入到课程 / 课次</label>
+          <select class="select-input" id="importLessonSelect" style="margin-bottom:8px"></select>
+          <input id="pptFiles" type="file" accept=".ppt,.pptx" multiple hidden>
+          <button class="primary-btn" id="mockImport" style="width:100%;margin-bottom:10px">批量导入课程 PPT</button>
+          <div class="muted import-help">可一次选择今天多门课的 PPT，候选术语将按课次分类（原型模拟预测）。</div>
+          <div id="importSummary" class="import-summary"></div>
+          <div id="pageList" style="margin-top:12px"></div>
+        </aside>
+        <section class="d-column panel">
+          <div class="panel-head"><h2 id="extractTitle">第 12 页 · 页级内容提取</h2><span class="status-chip">解析完成</span></div>
+          <div class="notice" style="margin-bottom:12px">原型展示页级解析结果。实际系统需从 PPT 提取文本，再预测候选术语；教师始终保留专业解释权。</div>
+          <div class="extracted-text" id="extractedText">复现步骤按顺序写，每一步只做一件事。
+缺陷记录需要包含测试环境、操作过程、实际结果与预期结果。
+复现步骤的目标，是让另一位同学能够重复操作并看到同一个缺陷。</div>
+          <label class="field-label">本页候选术语 <span class="muted">（点击术语打开编辑面板）</span></label>
+          <div class="candidate-list" id="candidateList"></div>
+          <div class="panel-head" style="margin-top:24px"><h3>本次课堂信息</h3><small>保存后同步到 A / B / C</small></div>
+          <div class="form-grid">
+            <div><label class="field-label" for="courseTitleInput">课程名称</label><input class="text-input" id="courseTitleInput"></div>
+            <div><label class="field-label" for="teacherInput">授课教师</label><input class="text-input" id="teacherInput"></div>
+            <div><label class="field-label" for="lessonTitleInput">本节课主题</label><input class="text-input" id="lessonTitleInput"></div>
+            <div><label class="field-label" for="minutesInput">计划时长（分钟）</label><input class="text-input" id="minutesInput" type="number" min="1" max="300"></div>
+          </div>
+          <button class="primary-btn" id="saveCourse" style="margin-top:14px">保存课程信息</button>
+        </section>
+        <aside class="d-column panel analytics-panel">
+          <div class="panel-head"><h3>小测正确率分析</h3><span class="soft-chip">提交后汇总</span></div>
+          <select class="select-input" id="analyticsQuiz" aria-label="选择要分析的小测">
+            <option value="quiz-repro">写出可复现的缺陷记录</option>
+            <option value="quiz-boundary">找出输入边界</option>
+          </select>
+          <div class="analytics-stats">
+            <div><span>总体正确率</span><strong id="analyticsAverage">—</strong></div>
+            <div><span>提交人数</span><strong id="analyticsStudents">—</strong></div>
+            <div><span>需重点讲解</span><strong id="analyticsAttention">—</strong></div>
+          </div>
+          <div class="analytics-chart">
+            <div class="analytics-chart-title">各题正确率</div>
+            <div class="analytics-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+            <div id="analyticsBars"></div>
+          </div>
+          <table class="analytics-table"><thead><tr><th>题目</th><th>答对 / 提交</th><th>正确率</th></tr></thead><tbody id="analyticsTable"></tbody></table>
+          <p class="muted analytics-note">原型展示已提交小测的汇总示例；正确率按答对人数 ÷ 提交人数计算。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="d-tab-panel" id="tab-terms" hidden>
+      <div class="panel" style="padding:16px;min-height:100%">
+        <div class="panel-head"><div><h2>课程术语库</h2><small>按今天的课程与课次分类，导入 PPT 后候选术语自动归入对应分类</small></div><div class="readiness"><span class="muted" id="termReadiness" style="font-size:12px">准备度 4 / 6</span><div class="readiness-track"><i id="termReadinessBar" style="width:67%"></i></div><button class="primary-btn" id="freezeTerms">冻结课堂术语包</button></div></div>
+        <div class="term-filters">
+          <label>课程筛选<select class="select-input" id="termCourseFilter"><option value="all">全部课程</option></select></label>
+          <label>课次筛选<select class="select-input" id="termLessonFilter"><option value="all">今天全部课次</option></select></label>
+          <span class="soft-chip" id="termFilterCount"></span>
+        </div>
+        <div class="warning-notice" style="margin-bottom:12px">手语资源覆盖与专业解释确认是不同状态；有资源不等于学习者已经理解。</div>
+        <table class="term-table"><thead><tr><th>术语</th><th>别名归并</th><th>专业解释</th><th>确认状态</th><th>手语资源</th><th>来源</th><th>操作</th></tr></thead><tbody id="termTableBody"></tbody></table>
+      </div>
+    </section>
+
+    <section class="d-tab-panel" id="tab-quiz" hidden>
+      <div class="quiz-editor">
+        <section class="d-column panel">
+          <div class="panel-head"><h2>小测内容编辑</h2><select class="select-input" id="dQuizSelect" style="width:220px" aria-label="选择要准备的小测"></select></div>
+          <label class="field-label" for="dQuizTitle">标题</label><input class="text-input" id="dQuizTitle">
+          <label class="field-label" for="dQuizSubtitle">说明</label><input class="text-input" id="dQuizSubtitle">
+          <label class="field-label" for="dQuizContent">教师发布内容</label><textarea class="text-area" id="dQuizContent"></textarea>
+          <label class="field-label" for="dQuizCode">示例 / 代码 / 补充材料</label><textarea class="text-area" id="dQuizCode" style="min-height:120px"></textarea>
+          <label class="field-label" for="dQuizSteps">跟练步骤（每行一步）</label><textarea class="text-area" id="dQuizSteps" style="min-height:120px"></textarea>
+          <button class="primary-btn" id="saveQuiz">保存小测</button>
+          <span class="muted" style="font-size:11px;margin-left:10px">保存后 C 可发布，B 会读取新内容</span>
+        </section>
+        <section class="d-column panel">
+          <div class="panel-head"><h2><a class="action-link" href="student-b-quiz.html?preview=1&amp;from=d">学生 B 页布局预览</a></h2></div>
+          <a class="quiz-preview-mini" href="student-b-quiz.html?preview=1&amp;from=d" aria-label="打开学生 B 页预览"><div class="left" id="previewSteps"></div><div class="right"><h3 id="previewTitle" style="font-size:15px;line-height:1.6"></h3><p id="previewContent" class="muted" style="font-size:12px;line-height:1.8;margin-top:12px"></p><pre id="previewCode" style="white-space:pre-wrap;background:#17202D;color:#D9E5F5;padding:12px;border-radius:8px;font:11px/1.7 Consolas,monospace;margin-top:14px"></pre></div></a>
+          <div class="notice" style="margin-top:16px">教师可在 C 页选择这份小测并发布。B 页不提交答案，课件页右侧分析使用汇总示例数据。</div>
+        </section>
+      </div>
+    </section>
+
+    <section class="d-tab-panel" id="tab-review" hidden>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:100%">
+        <section class="d-column panel"><div class="panel-head"><h2>课堂新术语回流</h2><span class="soft-chip">2 条待处理</span></div><p class="muted" style="font-size:12px;line-height:1.7;margin-bottom:14px">来自实时字幕中未覆盖的词和教师课堂标记，不直接自动发布。</p><div id="reviewTerms"></div></section>
+        <section class="d-column panel"><div class="panel-head"><h2>学生课堂反馈</h2><span class="soft-chip">示例数据</span></div><div class="feedback-item"><h3>这一段没有理解 · 第 12 页</h3><p>“复现步骤的第二步，我不知道要具体写什么。”</p><div class="muted" style="font-size:11px;margin:8px 0">关联术语：复现步骤</div><button class="secondary-btn review-resolve">标记已处理</button></div><div class="feedback-item"><h3>术语解释不清楚 · 第 12 页</h3><p>“实际结果和预期结果的区别能再给一个例子吗？”</p><div class="muted" style="font-size:11px;margin:8px 0">建议：补充成对示例，下次课前确认</div><button class="secondary-btn review-resolve">标记已处理</button></div><div class="feedback-item"><h3>手语显示异常 · 第 10 页</h3><p>“手语画面曾经短暂消失，字幕后半句还在。”</p><div class="warning-notice" style="margin:8px 0">只记录资源异常，需要与技术成员核对，不推断学习效果。</div><button class="secondary-btn review-resolve">标记已处理</button></div></section>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="demo-modal" id="termEditorModal" hidden>
+  <section class="demo-modal-card" role="dialog" aria-modal="true" aria-labelledby="editorTermName">
+    <div class="demo-modal-head"><div><div class="term-editor-title"><h3 id="editorTermName">复现步骤</h3><span class="term-status" id="editorTermStatus">已确认</span></div><div class="muted" id="editorLesson" style="font-size:11px;margin-top:5px"></div></div><button class="icon-btn" id="closeTermEditor" aria-label="关闭术语编辑">×</button></div>
+    <div class="muted" id="editorTermEn" style="font-size:11px">Reproduction steps</div>
+    <label class="field-label" for="aliasInput">别名 / 同义表达</label><input class="text-input" id="aliasInput" value="复现过程、操作步骤">
+    <label class="field-label" for="explanationInput">面向学习者的专业解释</label><textarea class="text-area" id="explanationInput" style="min-height:140px">让别人从相同起点开始，按照记录依次操作，就能再次看到同一个问题。每一步只写一个动作。</textarea>
+    <label class="field-label" for="signResourceInput">手语资源状态</label><select class="select-input" id="signResourceInput"><option>已有已确认资源</option><option>当前术语库未覆盖</option><option>资源待确认</option></select>
+    <div class="warning-notice" style="margin-top:12px">“未覆盖”只表示当前资源情况，不断言术语无法用手语表达。</div>
+    <button class="primary-btn" id="confirmTerm" style="width:100%;margin-top:14px">确认解释并加入课程术语</button>
+  </section>
+</div>
+<div class="demo-toast" id="toast"></div>
+<script src="live-store.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const Demo = window.ClassroomDemo;
+  const pages = [
+    { no: 10, title: "缺陷与实际结果", text: "缺陷是软件的实际表现与预期要求不一致。\n记录实际结果时，应描述真实观察到的现象，而不是推测原因。", terms: ["bug", "actual"] },
+    { no: 11, title: "预期结果与测试环境", text: "预期结果来自需求或设计。\n测试环境包括浏览器、设备、软件版本与必要配置。", terms: ["expected", "env"] },
+    { no: 12, title: "用例与复现步骤", text: "复现步骤按顺序写，每一步只做一件事。\n缺陷记录需要包含测试环境、操作过程、实际结果与预期结果。\n复现步骤的目标，是让另一位同学能够重复操作并看到同一个缺陷。", terms: ["repro", "bug", "env", "expected"] },
+    { no: 13, title: "常见遗漏", text: "常见遗漏包括：没有写测试环境、把多个动作合在一步、没有区分实际结果与预期结果。", terms: ["env", "actual", "expected"] }
+  ];
+  const lessonCatalog = [
+    { id: "lesson-1", course: "software", courseName: "软件测试基础", lesson: "用例与复现步骤", label: "今天 · 第一节" },
+    { id: "lesson-2", course: "database", courseName: "数据库原理", lesson: "事务与并发控制", label: "今天 · 第二节" },
+    { id: "lesson-3", course: "network", courseName: "计算机网络", lesson: "可靠数据传输", label: "今天 · 第三节" }
+  ];
+  const terms = [
+    { id: "repro", lessonId: "lesson-1", name: "复现步骤", en: "Reproduction steps", alias: "复现过程、操作步骤", explanation: "让别人从相同起点开始，按照记录依次操作，就能再次看到同一个问题。每一步只写一个动作。", resource: "已有已确认资源", status: "已确认", source: "PPT 第 12 页" },
+    { id: "bug", lessonId: "lesson-1", name: "缺陷", en: "Bug / Defect", alias: "Bug、软件缺陷", explanation: "软件的实际表现与预期要求不一致。记录时要写清实际结果和预期结果。", resource: "已有已确认资源", status: "已确认", source: "PPT 第 10 页" },
+    { id: "expected", lessonId: "lesson-1", name: "预期结果", en: "Expected result", alias: "期望结果", explanation: "根据需求或设计，执行某一步后本来应该出现的结果。", resource: "已有已确认资源", status: "已确认", source: "PPT 第 11 页" },
+    { id: "actual", lessonId: "lesson-1", name: "实际结果", en: "Actual result", alias: "真实结果", explanation: "真实执行操作后观察到的结果，不等同于我们认为它应该是什么。", resource: "已有已确认资源", status: "已确认", source: "PPT 第 10 页" },
+    { id: "env", lessonId: "lesson-1", name: "测试环境", en: "Test environment", alias: "运行环境", explanation: "执行测试时使用的软件、浏览器、设备及配置组合。", resource: "资源待确认", status: "解释待确认", source: "PPT 第 11 页" },
+    { id: "regression", lessonId: "lesson-1", name: "回归测试", en: "Regression testing", alias: "回归验证", explanation: "修改软件后重新检查相关功能，确认原有能力没有因修改而出现新的问题。", resource: "当前术语库未覆盖", status: "资源待补充", source: "课后字幕回流" },
+    { id: "transaction", lessonId: "lesson-2", name: "事务", en: "Transaction", alias: "数据库事务", explanation: "一组作为一个整体执行的数据库操作，需要满足一致性要求。", resource: "已有已确认资源", status: "已确认", source: "数据库原理 PPT 第 8 页" },
+    { id: "isolation", lessonId: "lesson-2", name: "隔离级别", en: "Isolation level", alias: "事务隔离", explanation: "并发事务之间相互隔离的程度，不同级别对应不同的并发现象。", resource: "资源待确认", status: "解释待确认", source: "数据库原理 PPT 第 15 页" },
+    { id: "rollback", lessonId: "lesson-2", name: "回滚", en: "Rollback", alias: "事务撤销", explanation: "撤销事务已经执行的操作，使数据恢复到事务开始前的状态。", resource: "已有已确认资源", status: "已确认", source: "数据库原理 PPT 第 11 页" },
+    { id: "retransmit", lessonId: "lesson-3", name: "超时重传", en: "Timeout retransmission", alias: "重传机制", explanation: "发送方在等待确认超过设定时间后，重新发送尚未确认的数据。", resource: "已有已确认资源", status: "已确认", source: "计算机网络 PPT 第 18 页" },
+    { id: "window", lessonId: "lesson-3", name: "滑动窗口", en: "Sliding window", alias: "发送窗口", explanation: "允许发送方在未收到全部确认时连续发送一定数量数据的机制。", resource: "资源待确认", status: "解释待确认", source: "计算机网络 PPT 第 22 页" },
+    { id: "ack", lessonId: "lesson-3", name: "确认应答", en: "Acknowledgement", alias: "ACK", explanation: "接收方向发送方反馈数据接收情况的信息。", resource: "已有已确认资源", status: "已确认", source: "计算机网络 PPT 第 16 页" }
+  ];
+  const predictionBank = {
+    "lesson-1": ["等价类划分", "边界值", "断言"],
+    "lesson-2": ["原子性", "脏读", "死锁"],
+    "lesson-3": ["三次握手", "拥塞控制", "校验和"]
+  };
+  const analyticsData = {
+    "quiz-repro": { students: 28, questions: [{ name: "第 1 题 · 信息完整性", correct: 26 }, { name: "第 2 题 · 操作顺序", correct: 23 }, { name: "第 3 题 · 实际与预期", correct: 19 }, { name: "第 4 题 · 可复现检查", correct: 21 }] },
+    "quiz-boundary": { students: 25, questions: [{ name: "第 1 题 · 最小边界", correct: 23 }, { name: "第 2 题 · 最大边界", correct: 21 }, { name: "第 3 题 · 越界取值", correct: 17 }, { name: "第 4 题 · 检查目的", correct: 20 }] }
+  };
+  let currentPage = 12;
+  let currentTerm = "repro";
+  let currentQuiz = "quiz-repro";
+
+  function toast(text) { $("toast").textContent = text; $("toast").classList.add("show"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("show"), 2200); }
+  function escapeHtml(value) { const div = document.createElement("div"); div.textContent = String(value); return div.innerHTML; }
+  const lessonFor = id => lessonCatalog.find(lesson => lesson.id === id) || lessonCatalog[0];
+  function fillLessonControls() {
+    $("importLessonSelect").innerHTML = '<option value="auto">按文件名与顺序自动分配</option>' + lessonCatalog.map(lesson => `<option value="${lesson.id}">${lesson.label} · ${lesson.courseName}</option>`).join("");
+    $("termCourseFilter").innerHTML += lessonCatalog.map(lesson => `<option value="${lesson.course}">${lesson.courseName}</option>`).join("");
+    $("termLessonFilter").innerHTML += lessonCatalog.map(lesson => `<option value="${lesson.id}">${lesson.label} · ${lesson.courseName}</option>`).join("");
+  }
+  function renderAnalytics() {
+    const data = analyticsData[$("analyticsQuiz").value];
+    const totalCorrect = data.questions.reduce((sum, question) => sum + question.correct, 0);
+    const average = Math.round(totalCorrect / (data.students * data.questions.length) * 100);
+    const attention = data.questions.filter(question => question.correct / data.students < .75).length;
+    const lowestCorrect = Math.min(...data.questions.map(question => question.correct));
+    $("analyticsAverage").textContent = `${average}%`;
+    $("analyticsStudents").textContent = `${data.students} 人`;
+    $("analyticsAttention").textContent = `${attention} 题`;
+    $("analyticsBars").innerHTML = data.questions.map(question => {
+      const rate = Math.round(question.correct / data.students * 100);
+      const name = escapeHtml(question.name);
+      return `<div class="analytics-bar-row"><span class="analytics-bar-label">${name}</span><div class="analytics-bar-hit" tabindex="0" role="img" aria-label="${name}，答对 ${question.correct} 人，正确率 ${rate}%" data-tooltip="${name} · ${question.correct}/${data.students} 人答对"><div class="analytics-bar-track"><i style="width:${rate}%"></i></div></div><strong>${question.correct === lowestCorrect ? `${rate}%` : ""}</strong></div>`;
+    }).join("");
+    $("analyticsTable").innerHTML = data.questions.map(question => {
+      const rate = Math.round(question.correct / data.students * 100);
+      return `<tr><td>${escapeHtml(question.name)}</td><td>${question.correct} / ${data.students}</td><td>${rate}%</td></tr>`;
+    }).join("");
+  }
+  function switchTab(name) {
+    document.querySelectorAll(".d-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === name));
+    document.querySelectorAll(".d-tab-panel").forEach(panel => { panel.hidden = panel.id !== `tab-${name}`; });
+  }
+  function renderPages() {
+    $("pageList").innerHTML = pages.map(page => `<button class="ppt-page-button ${page.no === currentPage ? "active" : ""}" data-page="${page.no}"><div class="page-no">第 ${page.no} 页</div><div class="page-title">${page.title}</div></button>`).join("");
+    document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => { currentPage = Number(button.dataset.page); renderPages(); }));
+    const page = pages.find(item => item.no === currentPage);
+    $("extractTitle").textContent = `第 ${page.no} 页 · 页级内容提取`;
+    $("extractedText").textContent = page.text;
+    $("candidateList").innerHTML = page.terms.map(id => { const term = terms.find(item => item.id === id); return `<button class="candidate-chip" data-candidate="${id}">${term.name}${term.status === "已确认" ? " ✓" : ""}</button>`; }).join("");
+    document.querySelectorAll("[data-candidate]").forEach(button => button.addEventListener("click", () => openTermEditor(button.dataset.candidate)));
+  }
+  function selectTerm(id) {
+    currentTerm = id;
+    const term = terms.find(item => item.id === id);
+    $("editorTermName").textContent = term.name;
+    $("editorTermEn").textContent = term.en;
+    const lesson = lessonFor(term.lessonId);
+    $("editorLesson").textContent = `${lesson.label} · ${lesson.courseName} · ${lesson.lesson}`;
+    $("editorTermStatus").textContent = term.status;
+    $("editorTermStatus").className = `term-status ${term.status === "已确认" ? "" : "pending"}`;
+    $("aliasInput").value = term.alias;
+    $("explanationInput").value = term.explanation;
+    $("signResourceInput").value = term.resource;
+  }
+  function openTermEditor(id) {
+    selectTerm(id);
+    $("termEditorModal").hidden = false;
+    $("aliasInput").focus();
+  }
+  function renderTermTable() {
+    const course = $("termCourseFilter").value;
+    const lessonId = $("termLessonFilter").value;
+    const filtered = terms.filter(term => {
+      const lesson = lessonFor(term.lessonId);
+      return (course === "all" || lesson.course === course) && (lessonId === "all" || term.lessonId === lessonId);
+    });
+    let previousLesson = "";
+    $("termTableBody").innerHTML = filtered.map(term => {
+      const lesson = lessonFor(term.lessonId);
+      const group = previousLesson === term.lessonId ? "" : `<tr class="term-group-row"><td colspan="7"><strong>${lesson.label} · ${lesson.courseName}</strong><span>${lesson.lesson}</span></td></tr>`;
+      previousLesson = term.lessonId;
+      return group + `<tr><td><b>${escapeHtml(term.name)}</b><div class="muted" style="font-size:10px;margin-top:3px">${escapeHtml(term.en)}</div></td><td>${escapeHtml(term.alias)}</td><td>${escapeHtml(term.explanation)}</td><td><span class="term-status ${term.status === "已确认" ? "" : "pending"}">${escapeHtml(term.status)}</span></td><td><span class="term-status ${term.resource === "已有已确认资源" ? "" : "missing"}">${escapeHtml(term.resource)}</span></td><td>${escapeHtml(term.source)}</td><td><button class="ghost-btn edit-term" data-edit-term="${escapeHtml(term.id)}" style="padding:4px 8px;font-size:11px">编辑</button></td></tr>`;
+    }).join("") || '<tr><td colspan="7" class="muted" style="padding:24px;text-align:center">当前筛选条件下暂无术语</td></tr>';
+    $("termFilterCount").textContent = `${filtered.length} 个术语 · ${new Set(filtered.map(term => term.lessonId)).size} 个课次`;
+    const confirmed = filtered.filter(term => term.status === "已确认").length;
+    $("termReadiness").textContent = `准备度 ${confirmed} / ${filtered.length}`;
+    $("termReadinessBar").style.width = filtered.length ? `${Math.round(confirmed / filtered.length * 100)}%` : "0%";
+    document.querySelectorAll("[data-edit-term]").forEach(button => button.addEventListener("click", () => openTermEditor(button.dataset.editTerm)));
+  }
+  function fillCourse(state) {
+    $("dCourseTop").textContent = state.courseTitle;
+    if (document.activeElement !== $("courseTitleInput")) $("courseTitleInput").value = state.courseTitle;
+    if (document.activeElement !== $("teacherInput")) $("teacherInput").value = state.teacher;
+    if (document.activeElement !== $("lessonTitleInput")) $("lessonTitleInput").value = state.lessonTitle;
+    if (document.activeElement !== $("minutesInput")) $("minutesInput").value = state.plannedMinutes;
+  }
+  function fillQuizList() {
+    const selected = currentQuiz;
+    $("dQuizSelect").innerHTML = Demo.listQuizzes().map(quiz => `<option value="${quiz.id}">${escapeHtml(quiz.title)}</option>`).join("");
+    $("dQuizSelect").value = selected;
+  }
+  function loadQuiz() {
+    const quiz = Demo.getQuiz(currentQuiz);
+    $("dQuizTitle").value = quiz.title;
+    $("dQuizSubtitle").value = quiz.subtitle;
+    $("dQuizContent").value = quiz.content;
+    $("dQuizCode").value = quiz.code;
+    $("dQuizSteps").value = quiz.steps.join("\n");
+    updateQuizPreview();
+  }
+  function updateQuizPreview() {
+    $("previewTitle").textContent = $("dQuizTitle").value;
+    $("previewContent").textContent = $("dQuizContent").value;
+    $("previewCode").textContent = $("dQuizCode").value;
+    $("previewSteps").innerHTML = $("dQuizSteps").value.split("\n").filter(line => line.trim()).map((line, index) => `<div class="preview-step"><b>${index + 1}.</b> ${escapeHtml(line)}</div>`).join("");
+  }
+  document.querySelectorAll(".d-tab").forEach(tab => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
+  [$("termCourseFilter"), $("termLessonFilter")].forEach(select => select.addEventListener("change", renderTermTable));
+  $("analyticsQuiz").addEventListener("change", renderAnalytics);
+  $("closeTermEditor").addEventListener("click", () => { $("termEditorModal").hidden = true; });
+  $("termEditorModal").addEventListener("click", event => { if (event.target === $("termEditorModal")) $("termEditorModal").hidden = true; });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") $("termEditorModal").hidden = true; });
+  $("confirmTerm").addEventListener("click", () => {
+    const term = terms.find(item => item.id === currentTerm);
+    term.alias = $("aliasInput").value.trim();
+    term.explanation = $("explanationInput").value.trim();
+    term.resource = $("signResourceInput").value;
+    term.status = "已确认";
+    selectTerm(currentTerm);
+    renderTermTable();
+    renderPages();
+    $("termEditorModal").hidden = true;
+    toast(`“${term.name}”已确认并加入课程术语（原型数据）`);
+  });
+  $("saveCourse").addEventListener("click", () => {
+    const title = $("courseTitleInput").value.trim();
+    const teacher = $("teacherInput").value.trim();
+    const lesson = $("lessonTitleInput").value.trim();
+    const minutes = Number($("minutesInput").value);
+    if (!title || !teacher || !lesson || !Number.isFinite(minutes) || minutes < 1 || minutes > 300) { toast("请完整填写课程信息，时长需为 1–300 分钟"); return; }
+    Demo.write({ courseTitle: title, teacher, lessonTitle: lesson, plannedMinutes: Math.round(minutes) });
+    toast("课程信息已保存，并同步到 A / B / C 页面");
+  });
+  $("dQuizSelect").addEventListener("change", () => { currentQuiz = $("dQuizSelect").value; loadQuiz(); });
+  ["dQuizTitle", "dQuizContent", "dQuizCode", "dQuizSteps"].forEach(id => $(id).addEventListener("input", updateQuizPreview));
+  $("saveQuiz").addEventListener("click", () => {
+    const steps = $("dQuizSteps").value.split("\n").map(line => line.trim()).filter(Boolean);
+    if (!$("dQuizTitle").value.trim() || !$("dQuizContent").value.trim() || !steps.length) { toast("标题、发布内容和至少一个跟练步骤不能为空"); return; }
+    Demo.saveQuiz({ id: currentQuiz, title: $("dQuizTitle").value.trim(), subtitle: $("dQuizSubtitle").value.trim(), content: $("dQuizContent").value.trim(), code: $("dQuizCode").value, steps });
+    fillQuizList();
+    toast("小测已保存；C 页可发布，B 页会读取最新内容");
+  });
+  $("mockImport").addEventListener("click", () => $("pptFiles").click());
+  $("pptFiles").addEventListener("change", event => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const selectedLesson = $("importLessonSelect").value;
+    let addedTotal = 0;
+    const results = files.map((file, index) => {
+      let lesson;
+      if (selectedLesson === "auto") {
+        if (/数据库|事务/i.test(file.name)) lesson = lessonCatalog[1];
+        else if (/网络|传输/i.test(file.name)) lesson = lessonCatalog[2];
+        else if (/软件|测试/i.test(file.name)) lesson = lessonCatalog[0];
+        else lesson = lessonCatalog[index % lessonCatalog.length];
+      } else lesson = lessonFor(selectedLesson);
+      let added = 0;
+      predictionBank[lesson.id].forEach((name, termIndex) => {
+        if (terms.some(term => term.lessonId === lesson.id && term.name === name)) return;
+        terms.push({
+          id: `imported-${Date.now()}-${index}-${termIndex}`, lessonId: lesson.id,
+          name, en: "待教师补充", alias: "", explanation: "待教师根据课件内容确认专业解释。",
+          resource: "资源待确认", status: "解释待确认", source: `${file.name} · 模拟预测`
+        });
+        added++;
+      });
+      addedTotal += added;
+      return { fileName: file.name, lesson, added };
+    });
+    $("importSummary").innerHTML = results.map(result => `<div class="import-result"><strong>${escapeHtml(result.fileName)}</strong><span>${result.lesson.label} · ${result.lesson.courseName}</span><small>新增 ${result.added} 个候选术语</small></div>`).join("");
+    renderTermTable();
+    toast(`已接收 ${files.length} 份 PPT，模拟预测并分类新增 ${addedTotal} 个候选术语`);
+    event.target.value = "";
+  });
+  $("freezeTerms").addEventListener("click", event => { event.currentTarget.textContent = "已冻结 · 查看清单"; event.currentTarget.className = "secondary-btn"; toast("课堂术语包已冻结（模拟），后续修订不直接影响进行中的课堂"); });
+  $("reviewTerms").innerHTML = [{ name: "缺陷单", en: "Issue / Ticket", text: "实时字幕中出现 3 次，可与“缺陷记录”归并，需教师确认。" }, { name: "回归测试", en: "Regression testing", text: "课后字幕新增候选；当前术语库未覆盖，解释与资源均待处理。" }].map(item => `<div class="review-item"><h3>${item.name} <span class="muted" style="font-size:11px">${item.en}</span></h3><p>${item.text}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="primary-btn review-resolve">加入候选并处理</button><button class="ghost-btn review-resolve">暂不归并</button></div></div>`).join("");
+  document.querySelectorAll(".review-resolve").forEach(button => button.addEventListener("click", () => { const item = button.closest(".review-item, .feedback-item"); item.style.opacity = ".55"; item.querySelectorAll("button").forEach(control => control.disabled = true); toast("已记录处理结果（原型示例）"); }));
+  renderPages();
+  selectTerm("repro");
+  fillLessonControls();
+  renderTermTable();
+  renderAnalytics();
+  fillQuizList();
+  loadQuiz();
+  fillCourse(Demo.read());
+  Demo.subscribe(fillCourse);
+  if (["slides", "terms", "quiz", "review"].includes(location.hash.slice(1))) switchTab(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

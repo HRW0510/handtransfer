@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B · 学生课堂跟练页 — 手语课程平台</title>
+<link rel="stylesheet" href="prototype.css">
+<link rel="stylesheet" href="classroom.css">
+</head>
+<body class="classroom-page">
+<div class="classroom-app">
+  <header class="classroom-topbar">
+    <a class="brand" href="player-interactive.html">手语课程平台</a><span class="class-divider"></span>
+    <div class="course-identity"><strong id="bCourse">软件测试基础</strong><span id="bLesson">用例与复现步骤</span></div>
+    <span class="status-chip" id="bRoleStatus">课堂小测中</span>
+    <div class="top-spacer"></div>
+    <nav class="demo-nav" id="bPageNav" aria-label="学生页面切换"><a href="player-interactive.html">A</a><a class="active" href="student-b-quiz.html?preview=1">B</a></nav>
+    <div class="avatar" id="bAvatar">学</div>
+  </header>
+  <section class="class-subbar">
+    <div class="meta-item">授课教师 <b id="bTeacher">陈老师</b></div>
+    <div class="meta-item">课堂已进行 <em id="bElapsed">06:33</em></div>
+    <div class="top-spacer"></div><span class="soft-chip" id="bModeHint">教师结束后自动返回现场学习页</span>
+  </section>
+  <div class="quiz-banner"><strong id="bQuizTitle">课堂小测</strong><span id="bQuizSubtitle">跟随左侧步骤完成课堂练习</span><div class="top-spacer"></div><a class="secondary-btn" id="returnToPrepare" href="teacher-d-prepare.html#quiz" hidden>← 返回 D 页小测准备</a><span class="live-chip" id="bFollowStatus">跟随教师</span></div>
+  <main class="b-layout">
+    <aside class="practice-steps panel">
+      <div class="panel-head"><h2>跟练步骤</h2><span class="soft-chip" id="stepProgress">1 / 4</span></div>
+      <p class="sub">按顺序查看。完成后可勾选，记录只保留在当前页面。</p>
+      <div id="bSteps"></div>
+      <button class="ghost-btn" id="resetSteps" style="width:100%;margin-top:5px">重置跟练勾选</button>
+      <div class="notice" style="margin-top:16px">本原型不提交答案、不判分；重点是展示课堂跟练的信息布局。</div>
+    </aside>
+    <section class="quiz-content panel">
+      <div class="quiz-content-inner">
+        <div class="panel-head"><h2>教师发布的内容</h2></div>
+        <p class="sub">内容由教师在 C 页选择并发布，也可提前在 D 页修订。</p>
+        <div class="quiz-question" id="bQuestion"></div>
+        <pre class="quiz-code" id="bCode"></pre>
+        <div class="quiz-bottom-note"><span>如需帮助，可先回到左侧核对跟练步骤。</span><button class="secondary-btn" id="nextStep">下一步</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="demo-toast" id="toast"></div>
+<script src="live-store.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const Demo = window.ClassroomDemo;
+  const params = new URLSearchParams(location.search);
+  const preview = params.get("preview") === "1";
+  const teacherPreview = preview && params.get("from") === "d";
+  if (teacherPreview) {
+    $("returnToPrepare").hidden = false;
+    $("bRoleStatus").textContent = "学生页预览";
+    $("bModeHint").textContent = "教师预览模式，可返回 D 页继续编辑";
+    $("bFollowStatus").textContent = "教师预览";
+    $("bAvatar").textContent = "陈";
+    $("bPageNav").setAttribute("aria-label", "教师页面切换");
+    $("bPageNav").innerHTML = '<a href="teacher-c-live.html">C</a><a class="active" href="teacher-d-prepare.html#quiz">D</a>';
+  }
+  let currentQuizId = "";
+  let currentStep = 0;
+  let completed = new Set();
+  let steps = [];
+
+  function toast(text) { $("toast").textContent = text; $("toast").classList.add("show"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("show"), 2000); }
+  function renderSteps() {
+    $("bSteps").innerHTML = steps.map((step, index) => `<button class="practice-step ${index === currentStep ? "current" : ""} ${completed.has(index) ? "done" : ""}" data-step="${index}" aria-pressed="${completed.has(index)}"><span class="step-number">${completed.has(index) ? "✓" : index + 1}</span><p>${step}</p></button>`).join("");
+    document.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => {
+      const index = Number(button.dataset.step);
+      currentStep = index;
+      if (completed.has(index)) completed.delete(index); else completed.add(index);
+      renderSteps();
+    }));
+    $("stepProgress").textContent = `${Math.min(currentStep + 1, steps.length)} / ${steps.length}`;
+    $("nextStep").textContent = currentStep === steps.length - 1 ? "回到第一步" : "下一步";
+  }
+  function render(state) {
+    $("bCourse").textContent = state.courseTitle;
+    $("bLesson").textContent = state.lessonTitle;
+    $("bTeacher").textContent = state.teacher;
+    $("bElapsed").textContent = Demo.formatTime(Demo.elapsedSeconds(state));
+    if (!state.activeQuiz && !preview) { window.location.replace("player-interactive.html"); return; }
+    const quiz = Demo.getQuiz(state.activeQuiz || "quiz-repro");
+    if (quiz.id !== currentQuizId) {
+      currentQuizId = quiz.id;
+      currentStep = 0;
+      completed = new Set();
+      steps = quiz.steps;
+      $("bQuizTitle").textContent = quiz.title;
+      $("bQuizSubtitle").textContent = quiz.subtitle;
+      $("bQuestion").textContent = quiz.content;
+      $("bCode").textContent = quiz.code;
+      renderSteps();
+    }
+  }
+  $("nextStep").addEventListener("click", () => {
+    completed.add(currentStep);
+    currentStep = currentStep === steps.length - 1 ? 0 : currentStep + 1;
+    renderSteps();
+    if (currentStep === 0) toast("已回到第一步，可再次核对");
+  });
+  $("resetSteps").addEventListener("click", () => { currentStep = 0; completed = new Set(); renderSteps(); toast("跟练勾选已重置"); });
+  Demo.subscribe(render);
+  setInterval(() => { $("bElapsed").textContent = Demo.formatTime(Demo.elapsedSeconds()); }, 1000);
+})();
+</script>
+</body>
+</html>

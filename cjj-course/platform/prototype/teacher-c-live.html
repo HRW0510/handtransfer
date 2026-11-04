@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C · 教师实时授课控制台 — 手语课程平台</title>
+<link rel="stylesheet" href="prototype.css">
+<link rel="stylesheet" href="classroom.css">
+</head>
+<body class="classroom-page">
+<div class="classroom-app">
+  <header class="classroom-topbar">
+    <a class="brand" href="teacher-c-live.html">手语课程平台</a><span class="class-divider"></span>
+    <div class="course-identity"><strong id="cCourse">软件测试基础</strong><span>教师实时授课控制台</span></div>
+    <span class="live-chip" id="cStatus">课堂进行中</span>
+    <div class="top-spacer"></div>
+    <nav class="demo-nav" aria-label="教师页面切换"><a class="active" href="teacher-c-live.html">C</a><a href="teacher-d-prepare.html">D</a></nav>
+    <div class="avatar">陈</div>
+  </header>
+  <section class="class-subbar">
+    <div class="meta-item">授课教师 <b id="cTeacher">陈老师</b></div>
+    <div class="meta-item">计划时长 <b id="cDuration">45 分钟</b></div>
+    <div class="meta-item">已进行 <em id="cElapsed">06:33</em></div>
+    <div class="top-spacer"></div>
+    <button class="ghost-btn" id="cReconnect">模拟异常重连</button>
+    <button class="primary-btn" id="startClass">开始上课</button>
+    <button class="danger-btn" id="endClass">结束上课</button>
+  </section>
+
+  <main class="c-workspace">
+    <section class="c-ppt panel">
+      <div class="panel-head"><h2>当前课件 <small id="cPageLabel">第 12 / 24 页</small></h2><span class="soft-chip">讲台 PPT 同步</span></div>
+      <div class="c-ppt-preview">
+        <span class="muted" id="cLesson">用例与复现步骤</span>
+        <h2>怎样写出可复现的缺陷记录？</h2>
+        <p>本页提取文本：复现步骤按顺序写，每一步只做一件事。缺陷记录应包含实际结果与预期结果。</p>
+        <div class="ppt-mini-code">标题：提交后缺少成功提示
+操作：打开表单 → 填写必填项 → 点击提交
+实际结果：页面没有任何反馈
+预期结果：显示明确的提交结果</div>
+        <div class="top-spacer"></div><span style="font-size:11px;color:#7F91AA">原型画面 · 不执行真实 PPT 文件解析</span>
+      </div>
+      <div class="c-ppt-footer"><button class="ghost-btn" id="prevPage">上一页</button><span>下一页摘要：常见遗漏——环境、操作顺序和预期结果</span><button class="ghost-btn" id="nextPage">下一页</button></div>
+    </section>
+
+    <section class="c-captions panel">
+      <div class="panel-head"><h2>实时字幕与术语</h2><span class="live-chip" id="captionStatus">识别中</span></div>
+      <div class="caption-stream">
+        <div class="caption-row"><div class="caption-meta"><span>06:12</span><span>术语已匹配</span></div><p>我们先看一条完整的<span class="inline-term">缺陷</span>记录，标题要让别人快速知道问题。</p></div>
+        <div class="caption-row"><div class="caption-meta"><span>06:21</span><span>术语已匹配</span></div><p>接着写<span class="inline-term">测试环境</span>，同样的操作在不同浏览器里可能表现不同。</p></div>
+        <div class="caption-row current"><div class="caption-meta"><span>06:33 · 当前</span><span>已同步学生端</span></div><p>写缺陷记录时，<span class="inline-term">复现步骤</span>要按顺序写，每一步只做一件事，方便别人验证这个<span class="inline-term">缺陷</span>。</p></div>
+      </div>
+      <div class="notice" style="margin-top:12px">C 页只提示资源异常，不临时编造专业解释或手语。详细修订在 D 页完成。</div>
+    </section>
+
+    <section class="c-actions panel">
+      <div>
+        <div class="panel-head"><h3>课堂术语提示</h3></div>
+        <div class="term-alerts"><span class="term-alert">测试环境：解释待确认</span><span class="term-alert">回归测试：当前缺少已确认手语资源</span></div>
+      </div>
+      <div>
+        <div class="panel-head"><h3><a class="action-link" href="teacher-d-prepare.html#quiz">发布课堂小测</a></h3><small>发布后学生 A 自动进入 B</small></div>
+        <div id="quizIdle">
+          <div class="quiz-picker"><select class="select-input" id="quizSelect" aria-label="选择小测"></select><button class="primary-btn" id="publishQuiz">发布小测</button></div>
+        </div>
+        <div class="active-quiz-bar" id="quizActive" hidden><div><strong id="activeQuizTitle"></strong><div class="muted" style="font-size:11px;margin-top:4px">学生端正在显示课堂跟练页</div></div><button class="danger-btn" id="closeQuiz">结束小测</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="demo-toast" id="toast"></div>
+<script src="live-store.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const Demo = window.ClassroomDemo;
+  let previousQuiz = null;
+  function toast(text) { $("toast").textContent = text; $("toast").classList.add("show"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("show"), 2200); }
+  function fillQuizzes() { $("quizSelect").innerHTML = Demo.listQuizzes().map(quiz => `<option value="${quiz.id}">${quiz.title}</option>`).join(""); }
+  function render(state) {
+    $("cCourse").textContent = state.courseTitle;
+    $("cTeacher").textContent = state.teacher;
+    $("cDuration").textContent = `${state.plannedMinutes} 分钟`;
+    $("cElapsed").textContent = Demo.formatTime(Demo.elapsedSeconds(state));
+    $("cLesson").textContent = state.lessonTitle;
+    $("cPageLabel").textContent = `第 ${state.currentPage} / 24 页`;
+    const live = state.status === "live";
+    $("cStatus").textContent = live ? "课堂进行中" : "课堂已结束";
+    $("cStatus").classList.toggle("ended", !live);
+    $("captionStatus").textContent = live ? "识别中" : "已停止";
+    $("startClass").disabled = live;
+    $("endClass").disabled = !live;
+    $("publishQuiz").disabled = !live;
+    $("quizIdle").hidden = Boolean(state.activeQuiz);
+    $("quizActive").hidden = !state.activeQuiz;
+    if (state.activeQuiz) {
+      $("activeQuizTitle").textContent = Demo.getQuiz(state.activeQuiz).title;
+      if (previousQuiz !== state.activeQuiz) fillQuizzes();
+    }
+    previousQuiz = state.activeQuiz;
+  }
+  $("startClass").addEventListener("click", () => { Demo.startClass(); toast("课堂已开始，计时和学生端状态已更新"); });
+  $("endClass").addEventListener("click", () => { Demo.endClass(); toast("课堂已结束，活动小测已同步关闭"); });
+  $("publishQuiz").addEventListener("click", () => { Demo.publishQuiz($("quizSelect").value); toast("小测已发布：学生端 A 正在切换到 B"); });
+  $("closeQuiz").addEventListener("click", () => { Demo.closeQuiz(); toast("小测已结束：学生端返回 A"); });
+  $("prevPage").addEventListener("click", () => { const state = Demo.read(); Demo.write({ currentPage: Math.max(1, state.currentPage - 1) }); });
+  $("nextPage").addEventListener("click", () => { const state = Demo.read(); Demo.write({ currentPage: Math.min(24, state.currentPage + 1) }); });
+  $("cReconnect").addEventListener("click", () => { $("cReconnect").disabled = true; $("cReconnect").textContent = "正在恢复课堂状态…"; setTimeout(() => { $("cReconnect").disabled = false; $("cReconnect").textContent = "模拟异常重连"; render(Demo.read()); toast("已恢复：当前课件、字幕与小测状态一致"); }, 800); });
+  fillQuizzes();
+  Demo.subscribe(render);
+  setInterval(() => { $("cElapsed").textContent = Demo.formatTime(Demo.elapsedSeconds()); }, 1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A · 学生现场学习页 — 手语课程平台</title>
+<link rel="stylesheet" href="prototype.css">
+<link rel="stylesheet" href="classroom.css">
+</head>
+<body class="classroom-page">
+<div class="classroom-app">
+  <header class="classroom-topbar">
+    <a class="brand" href="player-interactive.html">手语课程平台</a>
+    <span class="class-divider"></span>
+    <div class="course-identity"><strong id="aCourse">软件测试基础</strong><span id="aLesson">用例与复现步骤</span></div>
+    <span class="live-chip" id="aStatus">课堂进行中</span>
+    <div class="top-spacer"></div>
+    <nav class="demo-nav" aria-label="学生页面切换"><a class="active" href="player-interactive.html">A</a><a href="student-b-quiz.html?preview=1">B</a></nav>
+    <div class="avatar" aria-label="学生">学</div>
+  </header>
+  <section class="class-subbar" aria-label="本节课信息">
+    <div class="meta-item">授课教师 <b id="aTeacher">陈老师</b></div>
+    <div class="meta-item">计划时长 <b id="aDuration">45 分钟</b></div>
+    <div class="meta-item">已进行 <em id="aElapsed">06:33</em></div>
+    <div class="meta-item">当前课件 <b id="aPage">第 12 页</b></div>
+    <div class="top-spacer"></div>
+    <span class="soft-chip">实时课堂 · 内容跟随教师进度</span>
+  </section>
+
+  <main class="a-layout">
+    <aside class="a-terms">
+      <div class="terms-live-head"><h2>本节课术语</h2><span class="live-chip" id="aTermsLive">直播同步中</span></div>
+      <p class="section-desc">术语随教师现场讲解持续出现，点击可查看教师确认的解释。</p>
+      <div id="aTerms" aria-live="polite"></div>
+      <div class="notice" style="margin-top:16px">实时字幕中带下划线的术语也可以点击。</div>
+    </aside>
+
+    <section class="a-center">
+      <div class="live-player" id="livePlayer">
+        <div class="live-screen" id="screen" data-primary="video">
+          <section class="lecture-pane" id="lecturePane" aria-label="教师现场课件画面">
+            <div class="ppt-slide">
+              <div class="ppt-slide-head"><b id="slideLesson">用例与复现步骤</b><span>·</span><span id="slidePage">12 / 24</span></div>
+              <div class="ppt-slide-body">
+                <div>
+                  <h1>怎样写出可复现的缺陷记录？</h1>
+                  <p>按照固定顺序描述操作，让另一位同学能够重复执行，并得到相同结果。</p>
+                  <div class="ppt-code"><span class="code-comment">// 缺陷记录示例</span>
+<span class="code-key">标题：</span>提交后缺少成功提示
+<span class="code-key">复现步骤：</span>
+  1. 打开缺陷表单
+  2. 填写必填项
+  3. 点击“提交”
+<span class="code-key">实际结果：</span>页面没有任何反馈
+<span class="code-key">预期结果：</span>显示提交结果</div>
+                </div>
+                <div class="ppt-side"><h3>示例：缺陷记录表单</h3><div class="mock-field"></div><div class="mock-field"></div><div class="mock-field tall"></div><button class="primary-btn" style="width:100%;margin-top:6px">提交</button></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="sign-pane" id="signPane" role="button" tabindex="0" aria-label="点击将手语画面切换为主画面">
+            <span class="pip-hint" id="signHint">点击放大手语</span>
+            <svg class="sign-figure" viewBox="0 0 260 200" aria-hidden="true">
+              <circle cx="130" cy="43" r="25" fill="#F0BE99"/>
+              <path d="M105 40 Q103 8 132 13 Q158 14 155 44 Q143 27 105 40" fill="#2E3440"/>
+              <circle cx="121" cy="43" r="2" fill="#273248"/><circle cx="139" cy="43" r="2" fill="#273248"/>
+              <path d="M123 54 Q130 59 138 53" fill="none" stroke="#9D654A" stroke-width="2"/>
+              <path d="M91 102 Q98 67 130 69 Q164 68 174 104 L184 200 L74 200 Z" fill="#356AC3"/>
+              <path d="M101 89 Q74 98 61 122 L39 100 Q29 90 38 80 Q45 75 55 85 L67 94 Q78 68 103 64" fill="#356AC3"/>
+              <path d="M158 85 Q187 82 196 55 L191 31 Q188 20 198 19 Q207 21 211 35 L218 62 Q214 99 173 111" fill="#356AC3"/>
+              <path d="M38 80 Q27 65 33 59 Q42 54 52 74 L59 88" fill="#F0BE99"/>
+              <path d="M197 23 Q198 5 207 8 Q214 12 211 34" fill="#F0BE99"/>
+              <path d="M111 75 L130 98 L149 75" fill="#EAF1FF"/>
+            </svg>
+            <span class="sign-tag">实时手语 · 当前内容</span>
+          </section>
+
+          <div class="live-caption" id="liveCaption">写缺陷记录时，<button class="caption-term" data-term="repro">复现步骤</button>要按顺序写，每一步只做一件事，方便别人验证这个<button class="caption-term" data-term="bug">缺陷</button>。</div>
+          <div class="term-popover" id="termPopover" hidden>
+            <div class="popover-head"><div><h3 id="popoverName"></h3><div class="popover-en" id="popoverEn"></div></div><button class="icon-btn" id="closePopover" aria-label="关闭术语解释">×</button></div>
+            <p id="popoverText"></p><small>解释来源：本节课术语包 · 教师已确认</small>
+          </div>
+        </div>
+        <div class="live-controls">
+          <span class="connection"><i></i><span id="connectionText">实时连接正常</span></span>
+          <button class="ghost-btn" id="reconnectBtn" style="padding:4px 9px;font-size:11px">重新连接</button>
+          <span class="time" id="controlElapsed">06:33</span>
+          <span class="spacer"></span>
+          <button class="player-toggle on" id="captionToggle" aria-pressed="true">字幕</button>
+          <button class="player-toggle on" id="signToggle" aria-pressed="true">手语</button>
+          <button class="icon-btn" id="fullscreenBtn" aria-label="全屏" title="全屏">⛶</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <button class="feedback-edge-button" id="feedbackCard" aria-controls="feedbackModal" aria-expanded="false">课堂反馈</button>
+</div>
+
+<aside class="feedback-drawer" id="feedbackModal" role="dialog" aria-modal="false" aria-labelledby="feedbackTitle" hidden>
+  <section class="feedback-drawer-card">
+    <div class="demo-modal-head"><div><h2 id="feedbackTitle">课堂反馈</h2><p class="muted" style="font-size:12px;margin-top:5px">反馈会关联当前课堂内容，教师可在课后修订台查看。</p></div><button class="icon-btn" data-close="feedbackModal" aria-label="关闭">×</button></div>
+    <label class="field-label" for="feedbackType">反馈类型</label>
+    <select class="select-input" id="feedbackType"><option>这一段没有理解</option><option>术语解释不清楚</option><option>手语显示异常</option><option>实时字幕错误</option></select>
+    <label class="field-label" for="feedbackText">补充说明</label>
+    <textarea class="text-area" id="feedbackText" placeholder="例如：复现步骤的第二步，我不知道要具体写什么。"></textarea>
+    <div class="demo-modal-actions"><button class="ghost-btn" data-close="feedbackModal">取消</button><button class="primary-btn" id="submitFeedback">提交反馈</button></div>
+  </section>
+</aside>
+<div class="demo-toast" id="toast"></div>
+
+<script src="live-store.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const Demo = window.ClassroomDemo;
+  const terms = [
+    { id: "repro", name: "复现步骤", en: "Reproduction steps", state: "解释已确认 · 已有手语资源", text: "让别人从相同起点开始，按照记录依次操作，就能再次看到同一个问题。每一步只写一个动作。" },
+    { id: "bug", name: "缺陷", en: "Bug / Defect", state: "解释已确认 · 已有手语资源", text: "软件的实际表现与预期要求不一致。记录缺陷时要写清实际结果和预期结果。" },
+    { id: "expected", name: "预期结果", en: "Expected result", state: "解释已确认 · 已有手语资源", text: "根据需求或设计，执行某一步后本来应该出现的结果。" },
+    { id: "actual", name: "实际结果", en: "Actual result", state: "解释已确认 · 已有手语资源", text: "真实执行操作后观察到的结果，不等同于我们认为它应该是什么。" },
+    { id: "env", name: "测试环境", en: "Test environment", state: "解释待确认 · 当前缺少已确认手语资源", text: "执行测试时使用的软件、浏览器、设备及配置组合。本条解释仅作原型展示。" }
+  ];
+  let captionOn = true;
+  let signOn = true;
+  let primary = "video";
+  let lastFocus = null;
+  const pipRects = new Map();
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  const pageTerms = { 10: ["bug", "actual"], 11: ["expected", "env"], 12: ["repro", "bug", "env", "expected"], 13: ["actual", "expected"] };
+  let observedElapsed = null;
+  let observedStartedAt = null;
+  let termRenderKey = "";
+
+  function updateLiveTerms(state) {
+    const elapsed = Demo.elapsedSeconds(state);
+    if (observedElapsed === null || observedStartedAt !== state.startedAt) {
+      observedElapsed = elapsed;
+      observedStartedAt = state.startedAt;
+    }
+    const additions = state.status === "live" ? Math.floor(Math.max(0, elapsed - observedElapsed) / 12) : 0;
+    const visibleIds = new Set(terms.slice(0, Math.min(terms.length, 2 + additions)).map(term => term.id));
+    (pageTerms[state.currentPage] || []).forEach(id => visibleIds.add(id));
+    const visible = terms.filter(term => visibleIds.has(term.id));
+    const currentId = (pageTerms[state.currentPage] || []).at(-1) || visible.at(-1)?.id;
+    const key = `${visible.map(term => term.id).join(",")}|${currentId}|${state.status}`;
+    if (key === termRenderKey) return;
+    termRenderKey = key;
+    $("aTermsLive").textContent = state.status === "live" ? `实时更新 · ${visible.length} 个` : `已结束 · ${visible.length} 个`;
+    $("aTermsLive").classList.toggle("ended", state.status !== "live");
+    $("aTerms").innerHTML = visible.map(term => `<button class="term-item ${term.id === currentId ? "current" : ""}" data-term="${term.id}"><span class="term-line"><i class="term-dot ${term.id === "env" ? "pending" : ""}"></i><span class="term-name">${term.name}</span></span><span class="term-en">${term.en}</span><span class="term-state">${term.state}</span></button>`).join("");
+  }
+
+  function clearPipStyle(pane) {
+    ["left", "top", "right", "bottom", "width", "height"].forEach(property => pane.style.removeProperty(property));
+  }
+  function applyPipRect(pane, rect) {
+    const bounds = $("screen").getBoundingClientRect();
+    const width = clamp(rect.width, Math.min(140, bounds.width / 2), bounds.width / 2);
+    const height = clamp(rect.height, Math.min(90, bounds.height / 2), bounds.height / 2);
+    const next = {
+      left: clamp(rect.left, 0, Math.max(0, bounds.width - width)),
+      top: clamp(rect.top, 0, Math.max(0, bounds.height - height)),
+      width, height
+    };
+    Object.assign(pane.style, {
+      left: `${next.left}px`, top: `${next.top}px`, right: "auto", bottom: "auto",
+      width: `${next.width}px`, height: `${next.height}px`
+    });
+    pipRects.set(pane, next);
+  }
+  function resizeCursor(edges) {
+    if ((edges.n && edges.w) || (edges.s && edges.e)) return "nwse-resize";
+    if ((edges.n && edges.e) || (edges.s && edges.w)) return "nesw-resize";
+    if (edges.n || edges.s) return "ns-resize";
+    if (edges.e || edges.w) return "ew-resize";
+    return "grab";
+  }
+  function makePipInteractive(pane) {
+    let gesture = null;
+    let suppressClick = false;
+    const isSmall = () => (primary === "video" ? $("signPane") : $("lecturePane")) === pane;
+    const getEdges = event => {
+      const rect = pane.getBoundingClientRect();
+      const margin = 10;
+      return {
+        n: event.clientY - rect.top <= margin,
+        s: rect.bottom - event.clientY <= margin,
+        w: event.clientX - rect.left <= margin,
+        e: rect.right - event.clientX <= margin
+      };
+    };
+    pane.addEventListener("pointerdown", event => {
+      if (!isSmall() || event.button !== 0) return;
+      const bounds = $("screen").getBoundingClientRect();
+      const rect = pane.getBoundingClientRect();
+      const edges = getEdges(event);
+      gesture = {
+        pointerId: event.pointerId, x: event.clientX, y: event.clientY, edges,
+        left: rect.left - bounds.left, top: rect.top - bounds.top,
+        width: rect.width, height: rect.height, moved: false
+      };
+      pane.setPointerCapture(event.pointerId);
+      pane.classList.add("pip-dragging");
+    });
+    pane.addEventListener("pointermove", event => {
+      if (!isSmall()) return;
+      if (!gesture) { pane.style.cursor = resizeCursor(getEdges(event)); return; }
+      const dx = event.clientX - gesture.x;
+      const dy = event.clientY - gesture.y;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) gesture.moved = true;
+      if (!gesture.moved) return;
+      event.preventDefault();
+      const bounds = $("screen").getBoundingClientRect();
+      const minWidth = Math.min(140, bounds.width / 2);
+      const minHeight = Math.min(90, bounds.height / 2);
+      const maxWidth = bounds.width / 2;
+      const maxHeight = bounds.height / 2;
+      let { left, top, width, height } = gesture;
+      const { n, s, w, e } = gesture.edges;
+      if (n || s || w || e) {
+        let right = left + width;
+        let bottom = top + height;
+        if (w) left = clamp(gesture.left + dx, Math.max(0, right - maxWidth), right - minWidth);
+        if (e) right = clamp(right + dx, left + minWidth, Math.min(bounds.width, left + maxWidth));
+        if (n) top = clamp(gesture.top + dy, Math.max(0, bottom - maxHeight), bottom - minHeight);
+        if (s) bottom = clamp(bottom + dy, top + minHeight, Math.min(bounds.height, top + maxHeight));
+        width = right - left;
+        height = bottom - top;
+      } else {
+        left = clamp(left + dx, 0, Math.max(0, bounds.width - width));
+        top = clamp(top + dy, 0, Math.max(0, bounds.height - height));
+      }
+      pane.style.cursor = resizeCursor(gesture.edges);
+      applyPipRect(pane, { left, top, width, height });
+    });
+    const finish = event => {
+      if (!gesture || event.pointerId !== gesture.pointerId) return;
+      if (gesture.moved) {
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 0);
+      }
+      gesture = null;
+      pane.classList.remove("pip-dragging");
+      if (pane.hasPointerCapture(event.pointerId)) pane.releasePointerCapture(event.pointerId);
+    };
+    pane.addEventListener("pointerup", finish);
+    pane.addEventListener("pointercancel", finish);
+    pane.addEventListener("click", event => {
+      if (!suppressClick) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressClick = false;
+    }, true);
+    pane.addEventListener("pointerleave", () => { if (!gesture) pane.style.cursor = "grab"; });
+  }
+
+  function toast(text) {
+    $("toast").textContent = text;
+    $("toast").classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => $("toast").classList.remove("show"), 2200);
+  }
+  function openTerm(id) {
+    const term = terms.find(item => item.id === id);
+    if (!term) return;
+    $("popoverName").textContent = term.name;
+    $("popoverEn").textContent = term.en;
+    $("popoverText").textContent = term.text;
+    $("termPopover").hidden = false;
+    $("closePopover").focus();
+  }
+  function setPrimary(next) {
+    if (next === "sign" && !signOn) return;
+    primary = next;
+    clearPipStyle($("signPane"));
+    clearPipStyle($("lecturePane"));
+    $("screen").dataset.primary = primary;
+    const smallIsSign = primary === "video";
+    const smallPane = smallIsSign ? $("signPane") : $("lecturePane");
+    if (pipRects.has(smallPane)) applyPipRect(smallPane, pipRects.get(smallPane));
+    $("signHint").textContent = smallIsSign ? "点击放大手语" : "手语主画面";
+    $("signPane").setAttribute("aria-label", smallIsSign ? "点击将手语画面切换为主画面" : "手语主画面，点击左侧课件小窗返回");
+  }
+  function render(state) {
+    $("aCourse").textContent = state.courseTitle;
+    $("aLesson").textContent = state.lessonTitle;
+    $("aTeacher").textContent = state.teacher;
+    $("aDuration").textContent = `${state.plannedMinutes} 分钟`;
+    $("aPage").textContent = `第 ${state.currentPage} 页`;
+    $("slideLesson").textContent = state.lessonTitle;
+    $("slidePage").textContent = `${state.currentPage} / 24`;
+    const live = state.status === "live";
+    $("aStatus").textContent = live ? "课堂进行中" : "本节课已结束";
+    $("aStatus").classList.toggle("ended", !live);
+    $("connectionText").textContent = live ? "实时连接正常" : "课堂已结束";
+    const time = Demo.formatTime(Demo.elapsedSeconds(state));
+    $("aElapsed").textContent = time;
+    $("controlElapsed").textContent = time;
+    updateLiveTerms(state);
+    if (state.activeQuiz) window.location.replace("student-b-quiz.html");
+  }
+
+  $("aTerms").addEventListener("click", event => {
+    const button = event.target.closest("[data-term]");
+    if (!button) return;
+    document.querySelectorAll(".term-item").forEach(item => item.classList.toggle("current", item === button));
+    openTerm(button.dataset.term);
+  });
+  document.querySelectorAll(".caption-term").forEach(button => button.addEventListener("click", event => {
+    event.stopPropagation();
+    document.querySelectorAll(".term-item").forEach(item => item.classList.toggle("current", item.dataset.term === button.dataset.term));
+    openTerm(button.dataset.term);
+  }));
+  $("closePopover").addEventListener("click", () => { $("termPopover").hidden = true; });
+  $("signPane").addEventListener("click", () => { if (primary === "video") setPrimary("sign"); });
+  $("lecturePane").addEventListener("click", () => { if (primary === "sign") setPrimary("video"); });
+  $("signPane").addEventListener("keydown", event => {
+    if ((event.key === "Enter" || event.key === " ") && primary === "video") { event.preventDefault(); setPrimary("sign"); $("lecturePane").tabIndex = 0; $("lecturePane").focus(); }
+  });
+  $("lecturePane").addEventListener("keydown", event => {
+    if ((event.key === "Enter" || event.key === " ") && primary === "sign") { event.preventDefault(); setPrimary("video"); $("signPane").focus(); }
+  });
+  $("captionToggle").addEventListener("click", () => {
+    captionOn = !captionOn;
+    $("liveCaption").hidden = !captionOn;
+    if (!captionOn) $("termPopover").hidden = true;
+    $("captionToggle").classList.toggle("on", captionOn);
+    $("captionToggle").setAttribute("aria-pressed", String(captionOn));
+  });
+  $("signToggle").addEventListener("click", () => {
+    signOn = !signOn;
+    $("signPane").hidden = !signOn;
+    if (!signOn) setPrimary("video");
+    $("signToggle").classList.toggle("on", signOn);
+    $("signToggle").setAttribute("aria-pressed", String(signOn));
+  });
+  $("reconnectBtn").addEventListener("click", () => {
+    $("connectionText").textContent = "正在重新连接…";
+    $("reconnectBtn").disabled = true;
+    setTimeout(() => { $("connectionText").textContent = "实时连接正常"; $("reconnectBtn").disabled = false; toast("已恢复当前课堂状态"); }, 800);
+  });
+  $("fullscreenBtn").addEventListener("click", async () => {
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else await $("livePlayer").requestFullscreen(); }
+    catch (_) { toast("当前浏览器未允许全屏，可继续在大窗口中使用"); }
+  });
+  function closeFeedback() { $("feedbackModal").hidden = true; $("feedbackCard").setAttribute("aria-expanded", "false"); lastFocus?.focus(); }
+  function openFeedback() { lastFocus = document.activeElement; $("feedbackModal").hidden = false; $("feedbackCard").setAttribute("aria-expanded", "true"); $("feedbackType").focus(); }
+  $("feedbackCard").addEventListener("click", openFeedback);
+  document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", closeFeedback));
+  $("feedbackModal").addEventListener("click", event => { if (event.target === $("feedbackModal")) closeFeedback(); });
+  $("submitFeedback").addEventListener("click", () => {
+    if (!$("feedbackText").value.trim()) { $("feedbackText").focus(); toast("请先补充需要反馈的内容"); return; }
+    closeFeedback();
+    $("feedbackText").value = "";
+    lastFocus?.focus();
+    toast("反馈已记录到本次原型课堂，教师可在 D 页查看示例");
+  });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") { $("termPopover").hidden = true; if (!$("feedbackModal").hidden) closeFeedback(); } });
+  makePipInteractive($("signPane"));
+  makePipInteractive($("lecturePane"));
+  new ResizeObserver(() => {
+    const smallPane = primary === "video" ? $("signPane") : $("lecturePane");
+    if (pipRects.has(smallPane)) applyPipRect(smallPane, pipRects.get(smallPane));
+  }).observe($("screen"));
+  Demo.subscribe(render);
+  setInterval(() => render(Demo.read()), 1000);
+})();
+</script>
+</body>
+</html>
