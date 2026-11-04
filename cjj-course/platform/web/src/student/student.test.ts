@@ -5,6 +5,12 @@ import fixture from '../../../docs/fixtures/classroom-v0.1.json';
 import { ApiError, ClassroomApi, classroomEnvironment, NetworkError, type ClassroomController, type ClassroomView, type ClientMode, type Snapshot } from '../shared';
 import { StudentClassroom } from './StudentClassroom';
 import { constrain, dragged, elapsed, explanation, FeedbackDraft, gesture, practiceKey, studentMode, termLabel, toggleStep, type Entry } from './logic';
+
+vi.mock('react', async importOriginal => {
+  const actual = await importOriginal<typeof import('react')>();
+  return { ...actual, useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot() };
+});
+
 const scene = (id: string) => structuredClone(fixture.scenes.find(s => s.id === id)!.snapshot) as Snapshot;
 const view = (id: string): ClassroomView => ({ snapshot: scene(id), connection: 'connected', error: null, generation: 1 });
 describe('student behavior', () => {

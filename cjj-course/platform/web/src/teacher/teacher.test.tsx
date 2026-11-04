@@ -5,6 +5,11 @@ import { permissions, quizKey, selectedVersion, TeacherOperations } from './oper
 import { QuizContent, TeacherClassroom } from './TeacherClassroom';
 import { startHarness } from '../../tests/harness';
 
+vi.mock('react', async importOriginal => {
+  const actual = await importOriginal<typeof import('react')>();
+  return { ...actual, useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot() };
+});
+
 function setup(mode: ClientMode = 'mock') {
   const api = new ClassroomApi('teacher-demo', '/api/classroom/v1', fetch, mode);
   const view = { generation: 1, connection: 'connected', snapshot: { status: 'live' } as Snapshot, error: null } as ClassroomView;
