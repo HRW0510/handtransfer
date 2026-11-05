@@ -118,6 +118,12 @@ def chunks(payload, method):
             require(not decompressor.unused_data, 'INVALID_ZIP')
             block = decompressor.unconsumed_tail
     if decompressor is not None:
+        # zlib may still hold output from the last consumed input block.
+        while not decompressor.eof:
+            block = decompressor.decompress(b'', 64 * 1024)
+            if not block:
+                break
+            yield block
         require(decompressor.eof, 'INVALID_ZIP')
 
 
