@@ -39,9 +39,13 @@ def pages(c, r):
     rows = c.execute('''SELECT * FROM ppt_page WHERE lesson_id=%s AND deck_id=%s
         AND deck_version=%s ORDER BY page_number,id''',
         (r['lesson_id'], r['deck_id'], r['deck_version'])).fetchall()
-    return [entity('Page', p, regions=[dict(id=x['id'],kind=x['kind'],text=x['text'],
+    return [page_entity(c, p) for p in rows]
+
+
+def page_entity(c, page):
+    return entity('Page', page, regions=[dict(id=x['id'],kind=x['kind'],text=x['text'],
         bbox=[x[k] for k in ('x','y','w','h')]) for x in c.execute(
-            'SELECT * FROM page_region WHERE ppt_page_id=%s ORDER BY id', (p['id'],))]) for p in rows]
+            'SELECT * FROM page_region WHERE ppt_page_id=%s ORDER BY id', (page['id'],))])
 
 
 def pack(c, r):
@@ -96,7 +100,8 @@ def create(c, actor, lesson_id, body, version):
     require(version < MAX_INTEGER,409,'INVALID_STATE')
     require(body['teacher_id'] == actor, 403, 'FORBIDDEN')
     deck = c.execute('''SELECT * FROM deck_version WHERE lesson_id=%s AND deck_id=%s
-        AND deck_version=%s FOR SHARE''', (lesson_id,body['deck_id'],body['deck_version'])).fetchone()
+        AND deck_version=%s AND status='ready' FOR SHARE''',
+        (lesson_id,body['deck_id'],body['deck_version'])).fetchone()
     require(deck and deck['status'] == 'ready', 422, 'FREEZE_NOT_READY')
     r = dict(lesson_id=lesson_id, deck_id=body['deck_id'],deck_version=body['deck_version'])
     frozen_pages = pages(c,r)

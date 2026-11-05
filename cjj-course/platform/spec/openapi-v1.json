@@ -942,10 +942,22 @@
             }
           },
           {
-            "$ref": "#/components/parameters/deck_id"
+            "name": "deck_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
           },
           {
-            "$ref": "#/components/parameters/deck_version"
+            "name": "deck_version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           },
           {
             "$ref": "#/components/parameters/limit"

@@ -23,5 +23,5 @@ class Database:
     def ready(self):
         with self.transaction(snapshot=True) as conn:
             row = conn.execute('SELECT version_num FROM public.alembic_version').fetchone()
-            return bool(row and row['version_num'] == '010c_001' and
+            return bool(row and row['version_num'] == '050e_001' and
                         conn.execute("SELECT to_regclass('classroom_v1.outbox') AS t").fetchone()['t'])
