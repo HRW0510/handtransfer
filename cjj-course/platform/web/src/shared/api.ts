@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Commands, ControlResult, Course, Deck, Feedback, Lesson, List, MockUser, Quiz, QuizContentBody, TermPack } from './types.ts';
+import type { ApiErrorBody, Commands, ControlResult, Course, CoursePatchBody, Deck, Feedback, Lesson, LessonPatchBody, LessonWriteBody, List, MockUser, Quiz, QuizContentBody, Term, TermPack, TermPatchBody, TermWriteBody } from './types.ts';
 
 export type ClientMode = 'mock' | 'persistent-development';
 export type DevelopmentUser = 'teacher-010c' | 'student-010c';
@@ -77,12 +77,24 @@ export class ClassroomApi {
   snapshot(cid: string, signal?: AbortSignal) { return this.read<unknown>(this.path(cid, 'snapshot'), signal); }
   events(cid: string, after: number, signal?: AbortSignal) { return this.read<unknown>(this.path(cid, `events?after_seq=${after}`), signal); }
   course(id: string, signal?: AbortSignal) { return this.read<Course>(`/courses/${encodeURIComponent(id)}`, signal); }
+  prepareCourseEdit(courseId: string, body: CoursePatchBody, courseVersion: number): WriteRequest {
+    return this.contentWrite('PATCH', `/courses/${encodeURIComponent(courseId)}`, body, courseVersion);
+  }
+  lessons(courseId: string, signal?: AbortSignal, options?: PageOptions) {
+    return this.all<Lesson>(`/courses/${encodeURIComponent(courseId)}/lessons`, signal, options);
+  }
+  prepareLessonCreate(courseId: string, body: LessonWriteBody, courseVersion: number): WriteRequest {
+    return this.contentWrite('POST', `/courses/${encodeURIComponent(courseId)}/lessons`, body, courseVersion);
+  }
   lesson(id: string, signal?: AbortSignal) { return this.read<Lesson>(`/lessons/${encodeURIComponent(id)}`, signal); }
+  prepareLessonEdit(lessonId: string, body: LessonPatchBody, lessonVersion: number): WriteRequest {
+    return this.contentWrite('PATCH', `/lessons/${encodeURIComponent(lessonId)}`, body, lessonVersion);
+  }
   quiz(id: string, version?: number, signal?: AbortSignal) {
     const suffix = version === undefined ? '' : `?version=${encodeURIComponent(version)}`;
     return this.read<Quiz>(`/quizzes/${encodeURIComponent(id)}${suffix}`, signal);
   }
-  private contentWrite(method: 'POST' | 'PATCH', path: string, body: QuizContentBody, version: number): WriteRequest {
+  private contentWrite(method: 'POST' | 'PATCH', path: string, body: unknown, version: number): WriteRequest {
     return Object.freeze({ method, path, body: JSON.stringify(body), ifMatch: `"${version}"`, idempotencyKey: crypto.randomUUID(), user: this.user,
       mode: this.mode, base: this.base, identity: this.identity, classroomId: this.classroomId });
   }
@@ -91,6 +103,22 @@ export class ClassroomApi {
   }
   prepareQuizEdit(quizId: string, body: QuizContentBody, quizVersion: number) {
     return this.contentWrite('PATCH', `/quizzes/${encodeURIComponent(quizId)}`, body, quizVersion);
+  }
+  terms(courseId: string, signal?: AbortSignal, options?: PageOptions) {
+    return this.all<Term>(`/courses/${encodeURIComponent(courseId)}/terms`, signal, options);
+  }
+  term(id: string, version?: number, signal?: AbortSignal) {
+    const suffix = version === undefined ? '' : `?version=${encodeURIComponent(version)}`;
+    return this.read<Term>(`/terms/${encodeURIComponent(id)}${suffix}`, signal);
+  }
+  prepareTermCreate(courseId: string, body: TermWriteBody, courseVersion: number): WriteRequest {
+    return this.contentWrite('POST', `/courses/${encodeURIComponent(courseId)}/terms`, body, courseVersion);
+  }
+  prepareTermEdit(termId: string, body: TermPatchBody, termVersion: number): WriteRequest {
+    return this.contentWrite('PATCH', `/terms/${encodeURIComponent(termId)}`, body, termVersion);
+  }
+  prepareTermReview(termId: string, decision: 'confirmed' | 'rejected', termVersion: number): WriteRequest {
+    return this.contentWrite('POST', `/terms/${encodeURIComponent(termId)}/review`, { decision }, termVersion);
   }
   deck(cid: string, signal?: AbortSignal) { return this.read<Deck>(this.path(cid, 'deck'), signal); }
   termPack(cid: string, signal?: AbortSignal) { return this.read<TermPack>(this.path(cid, 'term-pack'), signal); }

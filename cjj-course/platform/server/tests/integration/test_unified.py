@@ -40,15 +40,17 @@ def test_registered_operations_and_fail_closed():
     normalize = lambda path: re.sub(r'\{[^}]+\}', '{}', path)
     app = create_app(Settings())
     operations = [(m, normalize(r.path)) for r in app.routes for m in r.methods if r.path.startswith(BASE)]
-    assert len(operations) == len(set(operations)) == 34
+    assert len(operations) == len(set(operations)) == 39
     approved = {(m.upper(), normalize(BASE+p)) for p, methods in SPEC['paths'].items() for m in methods}
     assert set(operations) <= approved
     ids = [r.operation_id for r in app.routes if r.path.startswith(BASE)]
-    assert len(ids) == len(set(ids)) == 34
+    assert len(ids) == len(set(ids)) == 39
     assert set(ids) <= {op['operationId'] for methods in SPEC['paths'].values() for op in methods.values()}
     with TestClient(app) as client:
-        for endpoint in ('/courses', '/classrooms/x/snapshot', '/terms/x', '/feedback/x'):
+        for endpoint in ('/courses', '/classrooms/x/snapshot', '/terms/x', '/feedback/x',
+                         '/ppt-imports/x', '/files/x', '/lessons/x/ppt-pages', '/ppt-pages/x'):
             checked(client.get(BASE+endpoint, headers={'X-Mock-User':'teacher-010c','role':'teacher', **headers()}), 'Error', 401)
+        checked(client.post(BASE+'/lessons/x/ppt-imports', headers=headers(1)), 'Error', 401)
         checked(client.get('/development/identity'), 'Error', 404)
         checked(client.get('/readiness'), 'Error', 503)
         assert client.get('/health').status_code == 200
@@ -59,7 +61,9 @@ def test_registered_operations_and_fail_closed():
 
 def test_error_headers_and_all_module_database_failures():
     with TestClient(create_app(Settings(environment='development', dev_identity=True))) as client:
-        for path in ('/courses', '/classrooms/missing/snapshot', '/terms/missing', '/feedback/missing'):
+        for path in ('/courses', '/classrooms/missing/snapshot', '/terms/missing', '/feedback/missing',
+                     '/ppt-imports/missing', '/files/missing', '/ppt-pages/missing',
+                     '/lessons/missing/ppt-pages?deck_id=x&deck_version=1'):
             response = client.get(BASE+path, headers=headers())
             checked(response,'Error',503)
             assert response.json()['error']['code'] == 'TEMPORARILY_UNAVAILABLE'

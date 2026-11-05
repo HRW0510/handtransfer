@@ -91,13 +91,13 @@ class TestDatabase:
         self.admin = Database(cluster.dsn(name))
         self.runtime = Database(cluster.dsn(name, True))
 
-    def migrate(self, direction='upgrade'):
+    def migrate(self, direction='upgrade', target=None):
         url = self.cluster.dsn(self.name).replace('postgresql://', 'postgresql+psycopg://')
         previous = os.environ.get('CLASSROOM_MIGRATION_URL')
         os.environ['CLASSROOM_MIGRATION_URL'] = url
         try:
             cfg = Config(str(ROOT / 'alembic.ini'))
-            getattr(command, direction)(cfg, 'head' if direction == 'upgrade' else 'base')
+            getattr(command, direction)(cfg, target or ('head' if direction == 'upgrade' else 'base'))
         finally:
             if previous is None:
                 os.environ.pop('CLASSROOM_MIGRATION_URL', None)

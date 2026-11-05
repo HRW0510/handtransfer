@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { classroomEnvironment, professionalReviewBoundary, type ClassroomController, type ClassroomView, type Commands, type Course, type Deck, type Feedback, type Lesson, type Quiz, type TermPack } from '../shared';
+import { classroomEnvironment, professionalReviewBoundary, type ClassroomController, type ClassroomView, type Commands, type Course, type Deck, type Feedback, type Lesson, type Quiz, type Term, type TermPack } from '../shared';
+import { CourseLessonEditorSession, type CourseLessonUpdate } from './course-lesson-editor';
+import { CourseLessonEditorPanel } from './CourseLessonEditorPanel';
 import { permissions, quizKey, selectedVersion, TeacherOperations } from './operations';
 import { currentQuizVersion, QuizEditorSession } from './quiz-editor';
 import { QuizEditorPanel, QuizVersionStatus } from './QuizEditorPanel';
+import { TermEditorSession } from './term-editor';
+import { TermEditorPanel } from './TermEditorPanel';
 import './teacher.css';
 
 interface Content { course: Course; lesson: Lesson; deck: Deck; pack: TermPack; quizzes: Quiz[] }
@@ -27,7 +31,16 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
   const [, redraw] = useState(0);
   const [operations] = useState(() => new TeacherOperations(controller, () => redraw(n => n + 1)));
   const [content, setContent] = useState<Content | null>(null);
+  const [lessons, setLessons] = useState<Lesson[] | null>(null);
+  const [lessonStatus, setLessonStatus] = useState('等待课堂与课程核对…');
+  const [lessonLoad, setLessonLoad] = useState(0);
+  const [courseLessonEditor] = useState(() => new CourseLessonEditorSession(controller, () => redraw(n => n + 1), applyCourseLessonUpdate));
   const [quizEditor] = useState(() => new QuizEditorSession(controller, () => redraw(n => n + 1), refreshSavedQuizzes));
+  const [terms, setTerms] = useState<Term[] | null>(null);
+  const [termStatus, setTermStatus] = useState('等待核对课堂、课程与教师身份…');
+  const [termVerified, setTermVerified] = useState<Record<string, number>>({});
+  const [termLoad, setTermLoad] = useState(0);
+  const [termEditor] = useState(() => new TermEditorSession(controller, () => redraw(n => n + 1), refreshCourseTerms));
   const [contentError, setContentError] = useState('');
   const [load, setLoad] = useState(0);
   const [screen, setScreen] = useState<'C' | 'D'>('C');
@@ -44,17 +57,47 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
   const feedbackSeq = useRef(0);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    operations.activate(); quizEditor.activate();
+    operations.activate(); quizEditor.activate(); termEditor.activate(); courseLessonEditor.activate();
     const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => { clearInterval(timer); operations.dispose(); quizEditor.dispose(); feedbackAbort.current?.abort(); };
-  }, [operations, quizEditor]);
+    return () => { clearInterval(timer); operations.dispose(); quizEditor.dispose(); termEditor.dispose(); courseLessonEditor.dispose(); feedbackAbort.current?.abort(); };
+  }, [operations, quizEditor, termEditor, courseLessonEditor]);
+  async function applyCourseLessonUpdate(update: CourseLessonUpdate, signal: AbortSignal) {
+    const snapshot = controller.getSnapshot().snapshot;
+    if (!api || !snapshot || !courseLessonEditor.current() || signal.aborted || snapshot.course_id !== (update.operation === 'course' ? update.current.id : update.current.course_id)) throw new Error('教师课堂或课程已切换，不能应用旧课程课次结果');
+    if (update.operation === 'course') setContent(old => old ? { ...old, course: update.current } : old);
+    else {
+      setLessons(update.lessons);
+      setLessonStatus(`课程课次已刷新 · ${update.lessons.length} 项`);
+      setContent(old => {
+        if (!old) return old;
+        const course = update.operation === 'createLesson' ? update.course : old.course;
+        const listedCurrentLesson = update.lessons.find(lesson => lesson.id === old.lesson.id);
+        const readCurrentLesson = old.lesson.id === update.current.id ? update.current : null;
+        const latestCurrentLesson = readCurrentLesson && (!listedCurrentLesson || readCurrentLesson.version >= listedCurrentLesson.version) ? readCurrentLesson : listedCurrentLesson;
+        return { ...old, course, lesson: latestCurrentLesson ?? old.lesson };
+      });
+    }
+  }
   async function refreshSavedQuizzes(saved: Quiz, signal: AbortSignal) {
-    if (!api || !s || !operations.current()) throw new Error('教师课堂会话已切换，不能更新旧内容列表');
+    const currentSnapshot = controller.getSnapshot().snapshot;
+    if (!api || !currentSnapshot || !quizEditor.current()) throw new Error('教师课堂会话已切换，不能更新旧内容列表');
     const result = await api.quizzes(cid, signal);
-    if (signal.aborted || !operations.current()) throw new DOMException('旧小测列表刷新已取消', 'AbortError');
-    if (result.items.some(q => q.lesson_id !== s.lesson_id) || !result.items.some(q => quizKey(q) === quizKey(saved))) throw new Error('保存后的小测列表未包含已核对版本');
+    if (signal.aborted || !quizEditor.current()) throw new DOMException('旧小测列表刷新已取消', 'AbortError');
+    if (result.items.some(q => q.lesson_id !== currentSnapshot.lesson_id) || !result.items.some(q => quizKey(q) === quizKey(saved))) throw new Error('保存后的小测列表未包含已核对版本');
     setContent(old => old ? { ...old, quizzes: result.items } : old);
     setSelection(quizKey(saved));
+  }
+  async function refreshCourseTerms(saved: Term, signal: AbortSignal) {
+    const currentSnapshot = controller.getSnapshot().snapshot;
+    if (!api || !currentSnapshot || !termEditor.current()) throw new Error('教师课堂会话已切换，不能更新旧术语列表');
+    const result = await api.terms(currentSnapshot.course_id, signal);
+    if (signal.aborted || !termEditor.current()) throw new DOMException('旧术语列表刷新已取消', 'AbortError');
+    if (result.items.some(term => term.course_id !== currentSnapshot.course_id)) throw new Error('课程术语列表包含其他课程条目');
+    const current = result.items.find(term => term.id === saved.id);
+    if (!current || current.version < saved.version) throw new Error('保存后的课程术语列表未包含已核对版本');
+    setTerms(result.items);
+    setTermVerified(old => ({ ...old, [saved.id]: saved.version }));
+    setTermStatus(`课程当前术语已刷新 · ${result.items.length} 项`);
   }
   useEffect(() => {
     if (!s || !api) return;
@@ -70,6 +113,18 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
       }).catch(e => { if (!signal.aborted && operations.current()) setContentError(`内容读取失败：${e.message}`); });
     return () => abort.abort();
   }, [api, cid, s?.course_id, s?.lesson_id, s?.deck_id, s?.deck_version, s?.term_pack_id, load, operations]);
+
+  useEffect(() => {
+    if (!s || !content || !api) return;
+    const abort = new AbortController();
+    setLessons(null); setLessonStatus('正在分页读取当前课程课次…');
+    api.lessons(s.course_id, abort.signal).then(result => {
+      if (abort.signal.aborted || !courseLessonEditor.current()) return;
+      if (result.items.some(lesson => lesson.course_id !== s.course_id)) throw new Error('课次列表包含其他课程条目');
+      setLessons(result.items); setLessonStatus(result.items.length ? `课程课次 · ${result.items.length} 项 · 分页读取完成` : '当前课程课次为空');
+    }).catch(error => { if (!abort.signal.aborted && courseLessonEditor.current()) setLessonStatus(`读取失败：${(error as Error).message}`); });
+    return () => abort.abort();
+  }, [api, cid, s?.course_id, content?.course.id, lessonLoad, courseLessonEditor]);
 
   async function readFeedback() {
     if (!api || !s || !operations.current()) return [];
@@ -89,6 +144,24 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
   }
   useEffect(() => { void readFeedback().catch(() => {}); }, [api, cid, !!s, tab]);
   const can = permissions(view, api?.user === 'teacher-demo', operations.busy || !!operations.retry);
+  const termEditingEnabled = api?.mode === 'persistent-development' && api.user === 'teacher-demo' && !!content && content.course.owner_teacher_id === api.identity.value && can.ready && !!s;
+  const courseLessonEditingEnabled = api?.mode === 'persistent-development' && api.user === 'teacher-demo' && !!content && content.course.owner_teacher_id === api.identity.value && can.ready && !!s;
+  useEffect(() => {
+    if (!s || !content || !api) return;
+    if (!termEditingEnabled) {
+      setTerms(null);
+      setTermStatus(api.mode === 'mock' ? 'Mock：课堂冻结包只读，课程当前术语工作区不可用。' : can.ready ? '无权限：仅有效 owner 教师可读取和编辑课程当前术语。' : '等待课堂同步与课程核对完成…');
+      return;
+    }
+    const abort = new AbortController();
+    setTermStatus('正在分页读取课程当前术语…');
+    api.terms(s.course_id, abort.signal).then(result => {
+      if (abort.signal.aborted || !termEditor.current()) return;
+      if (result.items.some(term => term.course_id !== s.course_id)) throw new Error('课程术语列表与当前课程不匹配');
+      setTerms(result.items); setTermStatus(result.items.length ? `课程当前术语 · ${result.items.length} 项` : '课程当前术语为空，可新建候选术语。');
+    }).catch(error => { if (!abort.signal.aborted && termEditor.current()) setTermStatus(`读取失败：${(error as Error).message}`); });
+    return () => abort.abort();
+  }, [api, cid, s?.course_id, content?.course.id, termEditingEnabled, termLoad, termEditor]);
   const chosen = selectedVersion(content?.quizzes ?? [], selection);
   const chosenCurrentVersion = chosen ? currentQuizVersion(content?.quizzes ?? [], chosen.id) : 0;
   const quizEditingEnabled = api?.mode === 'persistent-development' && api.user === 'teacher-demo' && !!content && can.ready && !!s;
@@ -126,8 +199,8 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
       <section className="teacher-panel teacher-wide"><div className="teacher-control-grid"><div><h2>课堂术语提示</h2>{content && !content.pack.entries.length && <p>当前冻结包为空，不影响授课。</p>}{content?.pack.entries.map(t => <p key={t.term_id}><b>{t.term_id} v{t.term_version}</b> · {usage[s.term_usage.find(u => u.term_id === t.term_id)?.state ?? 'unseen']}<br/><small>解释{reviews[t.explanation_review]} · 手语{signs[t.sign_resource.status]}</small></p>)}</div><div><h2><button className="teacher-link" onClick={() => { setScreen('D'); setTab(2); }}>发布课堂小测</button></h2>{quizPicker}<div className="teacher-actions"><button className="teacher-primary" disabled={!can.live || !!s.active_quiz_id || !chosen} onClick={() => chosen && command('quizzes/publish', { quiz_id: chosen.id, quiz_version: chosen.version })}>发布小测</button><button disabled={!can.live || !s.active_publication_id} onClick={() => command('quizzes/close', { publication_id: s.active_publication_id! })}>结束小测</button></div><p>{s.active_quiz ? `活动：${s.active_quiz.title} v${s.active_quiz_version} · ${s.active_publication_id}` : '当前没有活动小测'}；发布后学生 A 进入 B。</p></div></div><div className="teacher-actions"><button className="teacher-primary" disabled={!can.start} onClick={() => command('start', {})}>开始课堂</button><button className="teacher-danger" disabled={!can.live} onClick={() => { if (window.confirm(s.active_quiz_id ? '结束课堂会由服务端同时原子关闭活动小测，学生退出 B。确定结束？' : '课堂结束后不能重新开始，确定结束？')) command('end', {}); }}>结束课堂</button></div></section>
     </main>}
     {screen === 'D' && <main className="teacher-prepare"><nav className="teacher-tabs" aria-label="准备工作分区">{tabs.map((t, i) => <button key={t} aria-current={tab === i ? 'page' : undefined} onClick={() => setTab(i)}>{t}</button>)}</nav>
-      {tab === 0 && <div className="teacher-prepare-grid"><aside className="teacher-panel"><h2>PPT 页面</h2><p>冻结 deck {content?.deck.deck_id} · v{content?.deck.deck_version}</p><button disabled>上传 PPT · 待接入</button><p className="teacher-muted">暂无上传 / 解析接口。</p>{content?.deck.items.map(p => <button className="teacher-page" aria-pressed={pageId === p.id} key={p.id} onClick={() => setPageId(p.id)}>第 {p.page_number} 页 · {p.text.slice(0, 30)}</button>)}</aside><section className="teacher-panel"><h2>第 {preparePage?.page_number ?? '—'} 页 · 冻结原文</h2><p className="teacher-pre">{preparePage?.text}</p><p className="teacher-muted">来源 {preparePage?.source_file_id} / {preparePage?.id} · deck v{preparePage?.deck_version}</p>{preparePage?.regions.map(r => <blockquote key={r.id}>{r.text}<small>{r.id} · {r.kind} · 坐标 {r.bbox.join(', ')}</small></blockquote>)}<h3>课堂准备状态</h3><p>课程：{content?.course.title}<br/>课次：{content?.lesson.title}<br/>已冻结术语：{content?.pack.entries.length ?? '—'} 个<br/>已保存小测：{content?.quizzes.length ?? '—'} 个</p><p className="teacher-notice">{content ? '冻结内容读取完成，可供课堂使用。' : '等待内容加载。'} 专业解释与手语审核见课程术语。</p><button disabled>新建 / 保存课程 · 待接入</button></section><aside className="teacher-panel"><h2>小测正确率分析</h2><p className="teacher-notice">未启用真实统计</p><p>当前提供发布、查看和跟练，无作答与评分接口。</p></aside></div>}
-      {tab === 1 && <section className="teacher-panel"><h2>课程术语 · 冻结包</h2><p>{content?.pack.id} v{content?.pack.version} · 冻结于 {content?.pack.frozen_at}</p><div className="teacher-actions"><label>本地搜索 <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="术语 ID、原文或解释"/></label><label>专业审核 <select value={reviewFilter} onChange={e => setReviewFilter(e.target.value)}><option value="all">全部</option><option value="confirmed">已确认</option><option value="pending">待确认</option><option value="rejected">已拒绝</option></select></label><span>{termCards?.length ?? 0} 个术语</span></div><p className="teacher-notice">暂无术语 CRUD 接口；当前冻结历史只读，编辑与再次冻结待接入。</p>{termCards?.map(t => <article className="teacher-term" key={t.term_id}><h3>{t.term_id} v{t.term_version}</h3><p>专业审核：{reviews[t.explanation_review]} · 手语：{signs[t.sign_resource.status]} · 资源审核：{reviews[t.sign_resource.review]}</p><p>{t.explanation_review === 'confirmed' ? t.explanation : `待确认原文（非确定知识）：${t.explanation}`}</p>{t.sources.map((source, i) => <blockquote key={i}>“{source.quote}”<small>来源页 {source.ppt_page_id} · deck v{source.deck_version} · 区域 {source.region_id}</small></blockquote>)}<p className="teacher-muted">手语资源 {t.sign_resource.resource_id ?? '无'} · v{t.sign_resource.resource_version ?? '—'}</p><button disabled>编辑 · 无保存接口</button></article>)}{content && !termCards?.length && <p>当前筛选下无术语。</p>}</section>}
+      {tab === 0 && <><section className="teacher-panel course-lesson-panel"><CourseLessonEditorPanel editor={courseLessonEditor} course={content?.course} lessons={lessons} currentLessonId={s?.lesson_id ?? ''} status={lessonStatus} enabled={!!courseLessonEditingEnabled} refresh={() => setLessonLoad(n => n + 1)}/></section><div className="teacher-prepare-grid"><aside className="teacher-panel"><h2>PPT 页面</h2><p>冻结 deck {content?.deck.deck_id} · v{content?.deck.deck_version}</p><button disabled>上传 PPT · 待接入</button><p className="teacher-muted">暂无上传 / 解析接口。</p>{content?.deck.items.map(p => <button className="teacher-page" aria-pressed={pageId === p.id} key={p.id} onClick={() => setPageId(p.id)}>第 {p.page_number} 页 · {p.text.slice(0, 30)}</button>)}</aside><section className="teacher-panel"><h2>第 {preparePage?.page_number ?? '—'} 页 · 冻结原文</h2><p className="teacher-pre">{preparePage?.text}</p><p className="teacher-muted">来源 {preparePage?.source_file_id} / {preparePage?.id} · deck v{preparePage?.deck_version}</p>{preparePage?.regions.map(r => <blockquote key={r.id}>{r.text}<small>{r.id} · {r.kind} · 坐标 {r.bbox.join(', ')}</small></blockquote>)}<h3>课堂准备状态</h3><p>课程：{content?.course.title} · v{content?.course.version}<br/>当前授课课次：{content?.lesson.title} · {content?.lesson.id} v{content?.lesson.version}<br/>已冻结术语：{content?.pack.entries.length ?? '—'} 个<br/>已保存小测：{content?.quizzes.length ?? '—'} 个</p><p className="teacher-notice">{content ? '冻结内容读取完成，可供课堂使用。' : '等待内容加载。'} 专业解释与手语审核见课程术语。课件导入、课程创建/删除、成员管理、切换授课课次和重新冻结不在本页范围。</p></section><aside className="teacher-panel"><h2>小测正确率分析</h2><p className="teacher-notice">未启用真实统计</p><p>当前提供发布、查看和跟练，无作答与评分接口。</p></aside></div></>}
+      {tab === 1 && <div className="teacher-terms-layout"><section className="teacher-panel teacher-frozen-terms"><h2>课堂冻结术语包 · 只读历史</h2><p>{content?.pack.id} v{content?.pack.version} · 冻结于 {content?.pack.frozen_at}</p><div className="teacher-actions"><label>本地搜索 <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="术语 ID、原文或解释"/></label><label>专业审核 <select value={reviewFilter} onChange={e => setReviewFilter(e.target.value)}><option value="all">全部</option><option value="confirmed">已确认</option><option value="pending">待确认</option><option value="rejected">已拒绝</option></select></label><span>{termCards?.length ?? 0} 个术语</span></div><p className="teacher-notice">此处始终是本课堂冻结快照。课程当前术语的新建、编辑和专业审核不会改写此包或学生 A；重新冻结留待后续任务。</p>{termCards?.map(t => <article className="teacher-term" key={t.term_id} data-testid="frozen-term" data-term-id={t.term_id} data-version={t.term_version}><h3>{t.term_id} v{t.term_version}</h3><p>专业审核：{reviews[t.explanation_review]} · 手语：{signs[t.sign_resource.status]} · 资源审核：{reviews[t.sign_resource.review]}</p><p>{t.explanation_review === 'confirmed' ? t.explanation : `待确认原文（非确定知识）：${t.explanation}`}</p>{t.sources.map((source, i) => <blockquote key={i}>“{source.quote}”<small>来源页 {source.ppt_page_id} · deck v{source.deck_version} · 区域 {source.region_id}</small></blockquote>)}<p className="teacher-muted">手语资源 {t.sign_resource.resource_id ?? '无'} · v{t.sign_resource.resource_version ?? '—'}</p></article>)}{content && !termCards?.length && <p>当前筛选下无术语。</p>}</section><section className="teacher-panel"><TermEditorPanel editor={termEditor} terms={terms} status={termStatus} pages={content?.deck.items ?? []} courseId={s?.course_id ?? ''} enabled={!!termEditingEnabled} verified={termVerified} refresh={() => setTermLoad(n => n + 1)}/></section></div>}
       {tab === 2 && <section className="teacher-panel"><h2>小测准备 · 已保存版本与编辑草稿</h2>{quizPicker}{content && !content.quizzes.length && <p>暂无已保存小测。</p>}<QuizVersionStatus chosen={chosen} currentVersion={chosenCurrentVersion} published={s?.active_quiz}/>{chosen && <><p>正在只读预览 {chosen.id} v{chosen.version} · 关联页 {chosen.ppt_page_ids.join('、') || '无'}</p><QuizContent quiz={chosen}/></>}<QuizEditorPanel editor={quizEditor} pages={content?.deck.items ?? []} lessonId={s?.lesson_id ?? ''} enabled={!!quizEditingEnabled} currentVersion={chosenCurrentVersion} published={s?.active_quiz} editId={chosen?.id ?? ''}/><p className="teacher-notice">保存只追加内容版本并更新 C/D 列表，不自动发布；历史版本保持只读。课堂发布请前往 C 明确选择具体版本。</p></section>}
       {tab === 3 && <section className="teacher-panel"><div className="teacher-panel-head"><h2>课后反馈 · {cid}</h2><button disabled={operations.busy} onClick={() => void readFeedback().catch(() => {})}>刷新反馈</button></div><p role={feedbackState.startsWith('读取失败') ? 'alert' : 'status'}>{feedbackState}</p>{feedbackState === environment.feedbackLoaded && !feedback.length && <p>本课堂暂无反馈。</p>}{feedback.map(f => <article className="teacher-feedback" key={f.id}><h3>{f.type === 'explanation_unclear' ? '解释不清楚' : f.type === 'sign_unclear' ? '手语不清楚' : '其他反馈'} · {f.status === 'resolved' ? '已处理' : '待处理'}</h3><p>{f.text}</p><small>课堂 {f.classroom_id} · {f.id} v{f.version} · {f.created_at}</small><p>页 {f.ppt_page_id ?? '未关联'}：{content?.deck.items.find(p => p.id === f.ppt_page_id)?.text ?? '无页原文'}</p><p>字幕 {f.caption_id ?? '未关联'} · 文本 v{f.caption_text_version ?? '—'}：{s?.captions.find(c => c.id === f.caption_id && c.text_version === f.caption_text_version)?.text ?? '当前快照无对应历史版本，保留版本定位'}</p><p>术语 {f.term_id ?? '未关联'} · v{f.term_version ?? '—'}</p>{f.status === 'resolved' && <p className="teacher-notice">实际处理说明：{f.resolution} · 处理人 {f.resolved_by}</p>}<label>处理说明（{f.id}）<textarea aria-label={`处理说明 ${f.id}`} value={drafts[f.id] ?? ''} onChange={e => setDrafts(old => ({ ...old, [f.id]: e.target.value }))} disabled={operations.busy} maxLength={2000}/></label><button className="teacher-primary" disabled={!can.ready || f.status !== 'open' || !drafts[f.id]?.trim() || feedbackState !== environment.feedbackLoaded} onClick={() => resolve(f)}>确认处理 {f.id}</button><small>失败或冲突保留输入；成功后重新 GET 核对状态。</small></article>)}</section>}
     </main>}

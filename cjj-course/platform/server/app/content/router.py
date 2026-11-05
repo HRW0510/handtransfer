@@ -4,11 +4,8 @@ Read-only snapshots cannot use acl.member/owner because those functions take row
 locks. The equivalent unlocked membership checks below deliberately stay local
 to this module; all writes still use the shared ACL before execute_once.
 """
-import base64
-import binascii
 from datetime import timezone
 import json
-import re
 from uuid import uuid4
 
 from fastapi import APIRouter, Request
@@ -18,13 +15,10 @@ from pydantic import ValidationError
 
 from app.core import acl
 from app.core.errors import Fault
+from app.core.http import (MAX_SAFE_INTEGER, decode_cursor, encode_cursor, integer_query,
+                           lock_version, query, write_headers)
 from app.core.transactions import execute_once
 from .models import CoursePatch, LessonPatch, LessonWrite, QuizPatch, QuizWrite
-
-
-IF_MATCH = re.compile(r'^"([0-9]+)"$')
-INTEGER = re.compile(r'^[0-9]+$')
-MAX_SAFE_INTEGER = 9007199254740991
 
 
 def _timestamp(value):
@@ -90,54 +84,9 @@ def _quiz_row(conn, quiz_id, *, lock=False):
     return row
 
 
-def _query(request, allowed):
-    values = request.query_params
-    if any(key not in allowed or len(values.getlist(key)) != 1 for key in values.keys()):
-        raise Fault(400, 'BAD_REQUEST')
-    return values
-
-
-def _integer_query(values, name, default=None, maximum=None):
-    raw = values.get(name)
-    if raw is None:
-        return default
-    if not INTEGER.fullmatch(raw):
-        raise Fault(400, 'BAD_REQUEST')
-    try:
-        value = int(raw)
-    except ValueError:
-        raise Fault(400, 'BAD_REQUEST')
-    if value < 1 or (maximum is not None and value > maximum):
-        raise Fault(400, 'BAD_REQUEST')
-    return value
-
-
-def _encode_cursor(kind, filter_id, after):
-    raw = json.dumps({'v': 1, 'kind': kind, 'filter': filter_id, 'after': after},
-                     ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
-    return base64.urlsafe_b64encode(raw).decode().rstrip('=')
-
-
-def _decode_cursor(raw, kind, filter_id):
-    if not raw:
-        raise Fault(400, 'BAD_REQUEST')
-    try:
-        padding = '=' * (-len(raw) % 4)
-        decoded = base64.b64decode(raw + padding, altchars=b'-_', validate=True)
-        value = json.loads(decoded)
-    except (ValueError, UnicodeDecodeError, binascii.Error, json.JSONDecodeError):
-        raise Fault(400, 'BAD_REQUEST')
-    if (not isinstance(value, dict) or set(value) != {'v', 'kind', 'filter', 'after'} or
-            value['v'] != 1 or type(value['v']) is not int or
-            value['kind'] != kind or value['filter'] != filter_id or
-            not isinstance(value['after'], str) or not value['after']):
-        raise Fault(400, 'BAD_REQUEST')
-    return value['after']
-
-
 def _page(rows, limit, kind, filter_id, serializer):
     items = [serializer(row) for row in rows[:limit]]
-    next_cursor = (_encode_cursor(kind, filter_id, items[-1]['id'])
+    next_cursor = (encode_cursor(kind, filter_id, items[-1]['id'])
                    if len(rows) > limit else None)
     return {'items': items, 'next_cursor': next_cursor}
 
@@ -168,30 +117,6 @@ async def _body(request, model):
     except ValidationError:
         raise Fault(422, 'VALIDATION_ERROR')
     return body
-
-
-def _write_headers(request):
-    if not request.headers.get('x-csrf-token'):
-        raise Fault(403, 'CSRF_FAILED')
-    raw = request.headers.get('if-match')
-    key = request.headers.get('idempotency-key')
-    if raw is None or key is None:
-        raise Fault(428, 'PRECONDITION_REQUIRED')
-    match = IF_MATCH.fullmatch(raw)
-    if not match or not key:
-        raise Fault(400, 'BAD_REQUEST')
-    try:
-        expected = int(match.group(1))
-    except ValueError:
-        raise Fault(400, 'BAD_REQUEST')
-    return raw, expected, key
-
-
-def _lock_version(row, expected):
-    if row['version'] != expected:
-        raise Fault(409, 'VERSION_CONFLICT', {'current_version': row['version']})
-    if row['version'] >= MAX_SAFE_INTEGER:
-        raise Fault(409, 'INVALID_STATE')
 
 
 def _validate_quiz_content(conn, lesson_id, body):
@@ -230,17 +155,17 @@ def create_router(database, identity):
     async def write(request, model):
         if request.url.query:
             raise Fault(400, 'BAD_REQUEST')
-        raw_if_match, expected, key = _write_headers(request)
+        raw_if_match, expected, key = write_headers(request)
         body = await _body(request, model)
         return raw_if_match, expected, key, body
 
     @router.get('/courses')
     def list_courses(request: Request):
         actor_id = actor(request)
-        values = _query(request, {'limit', 'cursor'})
-        limit = _integer_query(values, 'limit', 20, 100)
+        values = query(request, {'limit', 'cursor'})
+        limit = integer_query(values, 'limit', 20, 100)
         cursor = values.get('cursor')
-        after = _decode_cursor(cursor, 'courses', actor_id) if cursor is not None else None
+        after = decode_cursor(cursor, 'courses', actor_id) if cursor is not None else None
         with database.transaction(snapshot=True) as conn:
             rows = conn.execute('''SELECT c.* FROM course c
                 JOIN course_member m ON m.course_id=c.id AND m.user_id=%s
@@ -252,7 +177,7 @@ def create_router(database, identity):
     @router.get('/courses/{course_id}')
     def get_course(course_id: str, request: Request):
         actor_id = actor(request)
-        _query(request, set())
+        query(request, set())
         with database.transaction(snapshot=True) as conn:
             _read_access(conn, actor_id, course_id)
             row = conn.execute('SELECT * FROM course WHERE id=%s', (course_id,)).fetchone()
@@ -272,7 +197,7 @@ def create_router(database, identity):
                 row = tx.execute('SELECT * FROM course WHERE id=%s FOR UPDATE', (course_id,)).fetchone()
                 if not row:
                     raise Fault(404, 'NOT_FOUND')
-                _lock_version(row, expected)
+                lock_version(row, expected)
                 updated = tx.execute('''UPDATE course SET title=%s,version=version+1,updated_at=now()
                     WHERE id=%s RETURNING *''', (body['title'], course_id)).fetchone()
                 return 200, _course(updated)
@@ -289,10 +214,10 @@ def create_router(database, identity):
     @router.get('/courses/{course_id}/lessons')
     def list_lessons(course_id: str, request: Request):
         actor_id = actor(request)
-        values = _query(request, {'limit', 'cursor'})
-        limit = _integer_query(values, 'limit', 20, 100)
+        values = query(request, {'limit', 'cursor'})
+        limit = integer_query(values, 'limit', 20, 100)
         cursor = values.get('cursor')
-        after = _decode_cursor(cursor, 'lessons', course_id) if cursor is not None else None
+        after = decode_cursor(cursor, 'lessons', course_id) if cursor is not None else None
         with database.transaction(snapshot=True) as conn:
             _read_access(conn, actor_id, course_id)
             rows = conn.execute('''SELECT * FROM lesson WHERE course_id=%s
@@ -312,7 +237,7 @@ def create_router(database, identity):
                 parent = tx.execute('SELECT * FROM course WHERE id=%s FOR UPDATE', (course_id,)).fetchone()
                 if not parent:
                     raise Fault(404, 'NOT_FOUND')
-                _lock_version(parent, expected)
+                lock_version(parent, expected)
                 tx.execute('UPDATE course SET version=version+1,updated_at=now() WHERE id=%s', (course_id,))
                 row = tx.execute('''INSERT INTO lesson(id,course_id,title,planned_minutes)
                     VALUES (%s,%s,%s,%s) RETURNING *''',
@@ -331,7 +256,7 @@ def create_router(database, identity):
     @router.get('/lessons/{lesson_id}')
     def get_lesson(lesson_id: str, request: Request):
         actor_id = actor(request)
-        _query(request, set())
+        query(request, set())
         with database.transaction(snapshot=True) as conn:
             scoped = _lesson_row(conn, lesson_id)
             _read_access(conn, actor_id, scoped['course_id'])
@@ -352,7 +277,7 @@ def create_router(database, identity):
                 row = tx.execute('SELECT * FROM lesson WHERE id=%s FOR UPDATE', (lesson_id,)).fetchone()
                 if not row:
                     raise Fault(404, 'NOT_FOUND')
-                _lock_version(row, expected)
+                lock_version(row, expected)
                 title = body.get('title', row['title'])
                 minutes = body.get('planned_minutes', row['planned_minutes'])
                 updated = tx.execute('''UPDATE lesson SET title=%s,planned_minutes=%s,
@@ -372,10 +297,10 @@ def create_router(database, identity):
     @router.get('/lessons/{lesson_id}/quizzes')
     def list_quizzes(lesson_id: str, request: Request):
         actor_id = actor(request)
-        values = _query(request, {'limit', 'cursor'})
-        limit = _integer_query(values, 'limit', 20, 100)
+        values = query(request, {'limit', 'cursor'})
+        limit = integer_query(values, 'limit', 20, 100)
         cursor = values.get('cursor')
-        after = _decode_cursor(cursor, 'quizzes', lesson_id) if cursor is not None else None
+        after = decode_cursor(cursor, 'quizzes', lesson_id) if cursor is not None else None
         with database.transaction(snapshot=True) as conn:
             scoped = _lesson_row(conn, lesson_id)
             _read_access(conn, actor_id, scoped['course_id'], owner=True)
@@ -391,7 +316,7 @@ def create_router(database, identity):
                     (row['quiz_id'], row['version'])).fetchall()
                 items.append(_quiz(row, [page['ppt_page_id'] for page in pages]))
             return {'items': items, 'next_cursor': (
-                _encode_cursor('quizzes', lesson_id, items[-1]['id']) if len(rows) > limit else None)}
+                encode_cursor('quizzes', lesson_id, items[-1]['id']) if len(rows) > limit else None)}
 
     @router.post('/lessons/{lesson_id}/quizzes')
     async def create_quiz(lesson_id: str, request: Request):
@@ -407,7 +332,7 @@ def create_router(database, identity):
                 parent = tx.execute('SELECT * FROM lesson WHERE id=%s FOR UPDATE', (lesson_id,)).fetchone()
                 if not parent:
                     raise Fault(404, 'NOT_FOUND')
-                _lock_version(parent, expected)
+                lock_version(parent, expected)
                 page_ids = _validate_quiz_content(tx, lesson_id, body)
                 quiz_id = str(uuid4())
                 tx.execute('INSERT INTO quiz(id,lesson_id,current_version) VALUES (%s,%s,1)',
@@ -435,8 +360,8 @@ def create_router(database, identity):
     @router.get('/quizzes/{quiz_id}')
     def get_quiz(quiz_id: str, request: Request):
         actor_id = actor(request)
-        values = _query(request, {'version'})
-        version = _integer_query(values, 'version', maximum=MAX_SAFE_INTEGER)
+        values = query(request, {'version'})
+        version = integer_query(values, 'version', maximum=MAX_SAFE_INTEGER)
         with database.transaction(snapshot=True) as conn:
             scoped = _quiz_row(conn, quiz_id)
             _read_access(conn, actor_id, scoped['course_id'], owner=True)
