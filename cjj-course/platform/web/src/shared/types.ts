@@ -3,12 +3,32 @@ export type Status = 'not_started' | 'live' | 'ended';
 export interface Entity { id: string; version: number; created_at: string; updated_at: string }
 export interface List<T> { items: T[]; next_cursor: string | null }
 export interface Course extends Entity { title: string; owner_teacher_id: string }
+export type CoursePatchBody = Pick<Course, 'title'>;
 export interface Lesson extends Entity { course_id: string; title: string; planned_minutes: number }
+export type LessonWriteBody = Pick<Lesson, 'title' | 'planned_minutes'>;
+export type LessonPatchBody = LessonWriteBody;
 export interface Page extends Entity { lesson_id: string; deck_id: string; deck_version: number; page_number: number; text: string; source_file_id: string; regions: { id: string; kind: string; text: string; bbox: number[] }[] }
 export interface Deck extends List<Page> { deck_id: string; deck_version: number }
-export interface TermRef { term_id: string; term_version: number }
-export interface TermUsage { term_id: string; state: 'unseen' | 'current' | 'seen' }
+export interface FileMetadata extends Entity { lesson_id: string; filename: string; media_type: string; size_bytes: number; sha256: string }
+export type ImportStatus = 'queued' | 'processing' | 'ready' | 'failed';
+export interface ImportTask extends Entity {
+  lesson_id: string; file_id: string; status: ImportStatus; deck_id: string | null; deck_version: number | null;
+  ppt_page_ids: string[]; error_code: string | null;
+}
+export interface TermRef { term_id: string; term_version: number; }
+export interface TermSource { ppt_page_id: string; deck_version: number; region_id: string; quote: string }
 export type SignStatus = 'missing' | 'pending' | 'available' | 'failed' | 'text_only';
+export interface SignResource { status: SignStatus; resource_id: string | null; resource_version: number | null; review: 'pending' | 'confirmed' }
+export type TermInclusion = 'candidate' | 'included' | 'ignored' | 'merged';
+export interface Term extends Entity {
+  course_id: string; name: string; english: string; code: string; aliases: string[]; explanation: string;
+  sources: TermSource[]; explanation_review: 'pending' | 'confirmed' | 'rejected'; inclusion: TermInclusion;
+  sign_resource: SignResource; created_by: string; reviewed_by: string | null; reviewed_at: string | null; merged_into_id: string | null;
+}
+export type TermContentBody = Pick<Term, 'name' | 'english' | 'code' | 'aliases' | 'explanation' | 'sources' | 'inclusion'>;
+export type TermWriteBody = Omit<TermContentBody, 'inclusion'>;
+export type TermPatchBody = TermContentBody;
+export interface TermUsage { term_id: string; state: 'unseen' | 'current' | 'seen' }
 export interface Sign { status: SignStatus; source_text_version: number; resource_id: string | null; resource_version: number | null; error_code: string | null }
 export interface Caption extends Entity { classroom_id: string; ppt_page_id: string | null; text: string; text_version: number; term_refs: TermRef[]; sign: Sign }
 export interface TermPack extends Entity { classroom_id: string; lesson_id: string; frozen_at: string; entries: (TermRef & { explanation: string; explanation_review: 'pending' | 'confirmed' | 'rejected'; sign_resource: Omit<Sign, 'source_text_version' | 'error_code'> & { review: 'pending' | 'confirmed' }; sources: { ppt_page_id: string; deck_version: number; region_id: string; quote: string }[] })[] }

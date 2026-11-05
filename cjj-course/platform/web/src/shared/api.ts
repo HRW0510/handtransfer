@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Commands, ControlResult, Course, Deck, Feedback, Lesson, List, MockUser, Quiz, QuizContentBody, TermPack } from './types.ts';
+import type { ApiErrorBody, Commands, ControlResult, Course, CoursePatchBody, Deck, Feedback, FileMetadata, ImportTask, Lesson, LessonPatchBody, LessonWriteBody, List, MockUser, Page, Quiz, QuizContentBody, Term, TermPack, TermPatchBody, TermWriteBody } from './types.ts';
 
 export type ClientMode = 'mock' | 'persistent-development';
 export type DevelopmentUser = 'teacher-010c' | 'student-010c';
@@ -31,6 +31,13 @@ export interface WriteRequest {
   readonly classroomId: string;
 }
 export interface PageOptions { /** A visible safety bound, never silent truncation. */ maxItems?: number }
+/** Multipart uploads deliberately do not extend the JSON WriteRequest contract. */
+export interface PptxUploadRequest {
+  readonly method: 'POST'; readonly path: string; readonly file: File; readonly fileName: string;
+  readonly mediaType: string; readonly sizeBytes: number; readonly lessonId: string;
+  readonly ifMatch: string; readonly idempotencyKey: string; readonly user: MockUser;
+  readonly mode: ClientMode; readonly base: string; readonly identity: RequestIdentity; readonly classroomId: string;
+}
 
 export class ClassroomApi {
   readonly identity: RequestIdentity;
@@ -39,7 +46,7 @@ export class ClassroomApi {
     this.identity = Object.freeze(requestIdentity(user, mode));
   }
   path(cid: string, action: string) { return `/classrooms/${encodeURIComponent(cid)}/${action}`; }
-  private async request<T>(path: string, init: RequestInit, signal?: AbortSignal): Promise<T> {
+  private async request<T>(path: string, init: RequestInit, signal?: AbortSignal, expectedStatus?: number): Promise<T> {
     let response: Response;
     // Call unbound: browser-native fetch must not receive ClassroomApi as `this`.
     const fetcher = this.fetcher;
@@ -48,6 +55,7 @@ export class ClassroomApi {
     let value: any;
     try { value = await response.json(); } catch { throw new ApiError(response.status, { code: 'INVALID_RESPONSE', message: '服务端未返回有效 JSON', request_id: '', details: {} }); }
     if (!response.ok) throw new ApiError(response.status, value?.error ?? { code: 'HTTP_ERROR', message: '课堂请求失败', request_id: '', details: {} });
+    if (expectedStatus !== undefined && response.status !== expectedStatus) throw new ApiError(response.status, { code: 'INVALID_RESPONSE', message: `服务端未返回预期的 HTTP ${expectedStatus}`, request_id: '', details: {} });
     return value as T;
   }
   private headers(identity = this.identity) { return { [identity.header]: identity.value }; }
@@ -61,7 +69,7 @@ export class ClassroomApi {
       if (signal?.aborted) throw new DOMException('分页读取已取消', 'AbortError');
       const query = new URLSearchParams({ limit: '100' });
       if (cursor !== null) query.set('cursor', cursor);
-      const page = await this.read<List<T>>(`${path}?${query}`, signal);
+      const page = await this.read<List<T>>(`${path}${path.includes('?') ? '&' : '?'}${query}`, signal);
       if (!page || !Array.isArray(page.items) || !(page.next_cursor === null || typeof page.next_cursor === 'string' && page.next_cursor.length > 0)) throw new Error('分页响应格式异常');
       items.push(...page.items);
       if (items.length > maxItems) throw new Error(`分页结果超过可见上限 ${maxItems} 条；已停止读取，请缩小范围，未将部分结果冒充全量`);
@@ -77,12 +85,24 @@ export class ClassroomApi {
   snapshot(cid: string, signal?: AbortSignal) { return this.read<unknown>(this.path(cid, 'snapshot'), signal); }
   events(cid: string, after: number, signal?: AbortSignal) { return this.read<unknown>(this.path(cid, `events?after_seq=${after}`), signal); }
   course(id: string, signal?: AbortSignal) { return this.read<Course>(`/courses/${encodeURIComponent(id)}`, signal); }
+  prepareCourseEdit(courseId: string, body: CoursePatchBody, courseVersion: number): WriteRequest {
+    return this.contentWrite('PATCH', `/courses/${encodeURIComponent(courseId)}`, body, courseVersion);
+  }
+  lessons(courseId: string, signal?: AbortSignal, options?: PageOptions) {
+    return this.all<Lesson>(`/courses/${encodeURIComponent(courseId)}/lessons`, signal, options);
+  }
+  prepareLessonCreate(courseId: string, body: LessonWriteBody, courseVersion: number): WriteRequest {
+    return this.contentWrite('POST', `/courses/${encodeURIComponent(courseId)}/lessons`, body, courseVersion);
+  }
   lesson(id: string, signal?: AbortSignal) { return this.read<Lesson>(`/lessons/${encodeURIComponent(id)}`, signal); }
+  prepareLessonEdit(lessonId: string, body: LessonPatchBody, lessonVersion: number): WriteRequest {
+    return this.contentWrite('PATCH', `/lessons/${encodeURIComponent(lessonId)}`, body, lessonVersion);
+  }
   quiz(id: string, version?: number, signal?: AbortSignal) {
     const suffix = version === undefined ? '' : `?version=${encodeURIComponent(version)}`;
     return this.read<Quiz>(`/quizzes/${encodeURIComponent(id)}${suffix}`, signal);
   }
-  private contentWrite(method: 'POST' | 'PATCH', path: string, body: QuizContentBody, version: number): WriteRequest {
+  private contentWrite(method: 'POST' | 'PATCH', path: string, body: unknown, version: number): WriteRequest {
     return Object.freeze({ method, path, body: JSON.stringify(body), ifMatch: `"${version}"`, idempotencyKey: crypto.randomUUID(), user: this.user,
       mode: this.mode, base: this.base, identity: this.identity, classroomId: this.classroomId });
   }
@@ -91,6 +111,52 @@ export class ClassroomApi {
   }
   prepareQuizEdit(quizId: string, body: QuizContentBody, quizVersion: number) {
     return this.contentWrite('PATCH', `/quizzes/${encodeURIComponent(quizId)}`, body, quizVersion);
+  }
+  terms(courseId: string, signal?: AbortSignal, options?: PageOptions) {
+    return this.all<Term>(`/courses/${encodeURIComponent(courseId)}/terms`, signal, options);
+  }
+  term(id: string, version?: number, signal?: AbortSignal) {
+    const suffix = version === undefined ? '' : `?version=${encodeURIComponent(version)}`;
+    return this.read<Term>(`/terms/${encodeURIComponent(id)}${suffix}`, signal);
+  }
+  prepareTermCreate(courseId: string, body: TermWriteBody, courseVersion: number): WriteRequest {
+    return this.contentWrite('POST', `/courses/${encodeURIComponent(courseId)}/terms`, body, courseVersion);
+  }
+  prepareTermEdit(termId: string, body: TermPatchBody, termVersion: number): WriteRequest {
+    return this.contentWrite('PATCH', `/terms/${encodeURIComponent(termId)}`, body, termVersion);
+  }
+  prepareTermReview(termId: string, decision: 'confirmed' | 'rejected', termVersion: number): WriteRequest {
+    return this.contentWrite('POST', `/terms/${encodeURIComponent(termId)}/review`, { decision }, termVersion);
+  }
+  preparePptxUpload(lessonId: string, file: File, lessonVersion: number): PptxUploadRequest {
+    if (this.mode !== 'persistent-development') throw new Error('PPTX 导入只允许持久化开发模式');
+    const fileName = file.name, mediaType = (file.type || 'application/octet-stream').toLowerCase();
+    return Object.freeze({ method: 'POST', path: `/lessons/${encodeURIComponent(lessonId)}/ppt-imports`, file,
+      fileName, mediaType, sizeBytes: file.size, lessonId, ifMatch: `"${lessonVersion}"`, idempotencyKey: crypto.randomUUID(),
+      user: this.user, mode: this.mode, base: this.base, identity: this.identity, classroomId: this.classroomId });
+  }
+  ownsPptxUpload(request: PptxUploadRequest) {
+    return request.mode === this.mode && request.base === this.base && request.user === this.user &&
+      request.identity.header === this.identity.header && request.identity.value === this.identity.value &&
+      request.classroomId === this.classroomId && request.path === `/lessons/${encodeURIComponent(request.lessonId)}/ppt-imports` &&
+      request.file.name === request.fileName && request.file.size === request.sizeBytes &&
+      (request.file.type || 'application/octet-stream').toLowerCase() === request.mediaType;
+  }
+  executePptxUpload(request: PptxUploadRequest, signal?: AbortSignal) {
+    if (!this.ownsPptxUpload(request)) return Promise.reject(new Error('上传请求的模式、身份、课次或课堂已切换，请重新操作'));
+    // A new FormData is intentional on replay: the browser may choose a new boundary,
+    // while the immutable Blob and every semantic request header stay identical.
+    const body = new FormData(); body.append('file', request.file, request.fileName);
+    return this.request<ImportTask>(request.path, { method: 'POST', body, headers: {
+      ...this.headers(request.identity), 'X-CSRF-Token': 'development-placeholder',
+      'If-Match': request.ifMatch, 'Idempotency-Key': request.idempotencyKey,
+    } }, signal, 202);
+  }
+  importTask(id: string, signal?: AbortSignal) { return this.read<ImportTask>(`/ppt-imports/${encodeURIComponent(id)}`, signal); }
+  fileMetadata(id: string, signal?: AbortSignal) { return this.read<FileMetadata>(`/files/${encodeURIComponent(id)}`, signal); }
+  importedPages(lessonId: string, deckId: string, deckVersion: number, signal?: AbortSignal, options: PageOptions = { maxItems: 100 }) {
+    const query = new URLSearchParams({ deck_id: deckId, deck_version: String(deckVersion) });
+    return this.all<Page>(`/lessons/${encodeURIComponent(lessonId)}/ppt-pages?${query}`, signal, options);
   }
   deck(cid: string, signal?: AbortSignal) { return this.read<Deck>(this.path(cid, 'deck'), signal); }
   termPack(cid: string, signal?: AbortSignal) { return this.read<TermPack>(this.path(cid, 'term-pack'), signal); }
