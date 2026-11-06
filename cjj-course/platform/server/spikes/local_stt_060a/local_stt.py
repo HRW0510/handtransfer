@@ -198,3 +198,17 @@ def main():
             **paths, enable_endpoint_detection=True, provider="cpu", num_threads=2
         )
         log(f"model_dir={args.model_dir} load_s={time.perf_counter() - started:.3f}")
+        if args.wav is not None:
+            read_wave(args.wav, recognizer, args.levels)
+        else:
+            read_mic(args.device, recognizer, args.levels, args.seconds, args.gain)
+        return 0
+    except KeyboardInterrupt:
+        return 130
+    except (ImportError, OSError, RuntimeError, ValueError, wave.Error) as exc:
+        log(f"{type(exc).__name__}: {exc}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
