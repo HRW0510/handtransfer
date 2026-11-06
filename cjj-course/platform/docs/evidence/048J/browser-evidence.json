@@ -1,0 +1,615 @@
+{
+  "layouts": [
+    {
+      "name": "D-coverage",
+      "width": 1280,
+      "scrollWidth": 1280
+    },
+    {
+      "name": "D-coverage",
+      "width": 390,
+      "scrollWidth": 390
+    },
+    {
+      "name": "A-page-2-explanation",
+      "width": 1280,
+      "scrollWidth": 1280
+    },
+    {
+      "name": "A-page-2-explanation",
+      "width": 390,
+      "scrollWidth": 390
+    }
+  ],
+  "pageErrors": [],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports",
+      "status": 202,
+      "ifMatch": "\"2\"",
+      "requestId": "a0ec9f42-481c-4168-88bd-33ef0d26270d"
+    },
+    {
+      "method": "GET",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-pages?deck_id=c40884c4-fbac-4b19-808f-264db481388d&deck_version=1&limit=100",
+      "status": 200,
+      "requestId": "96da69eb-eb25-4cf9-b716-3f0793ada7ae"
+    },
+    {
+      "method": "GET",
+      "path": "/api/classroom/v1/courses/demo045-course/terms?limit=100",
+      "status": 200,
+      "requestId": "79f80c0a-26ba-45db-9319-e0c09a54ee0d"
+    },
+    {
+      "method": "GET",
+      "path": "/api/classroom/v1/courses/demo045-course/terms?limit=100",
+      "status": 200,
+      "requestId": "880d52e4-7f9d-4a5b-9d7c-7ed20ecde1de"
+    },
+    {
+      "method": "POST",
+      "path": "/api/classroom/v1/courses/demo045-course/lessons",
+      "status": 201,
+      "ifMatch": "\"2\"",
+      "requestId": "297c2a84-6f92-479f-b531-5b70af36e625"
+    },
+    {
+      "method": "GET",
+      "path": "/api/classroom/v1/lessons/0863ea39-ca42-4ba4-b012-74c13d4a9ab5",
+      "status": 200,
+      "requestId": "d08b1eb0-6a8a-44f1-9909-4596a9249977"
+    },
+    {
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/0863ea39-ca42-4ba4-b012-74c13d4a9ab5/ppt-imports",
+      "status": 202,
+      "ifMatch": "\"1\"",
+      "requestId": "16e1cbcf-bbfd-4289-99ed-4054602a7c51"
+    },
+    {
+      "method": "GET",
+      "path": "/api/classroom/v1/lessons/0863ea39-ca42-4ba4-b012-74c13d4a9ab5/ppt-pages?deck_id=b9f1673d-276c-47f4-b997-00e77a815e42&deck_version=1&limit=100",
+      "status": 200,
+      "requestId": "063a04e7-c206-46a1-9b7f-42d3b6ebe746"
+    },
+    {
+      "method": "GET",
+      "path": "/api/classroom/v1/courses/demo045-course/terms?limit=100",
+      "status": 503
+    },
+    {
+      "method": "GET",
+      "path": "/api/classroom/v1/courses/demo045-course/terms?limit=100",
+      "status": 200,
+      "requestId": "8aae4e7d-e6bc-49f7-a59a-30da0d26ef7a"
+    },
+    {
+      "method": "POST",
+      "path": "/api/classroom/v1/courses/demo045-course/terms",
+      "status": 201,
+      "ifMatch": "\"7\"",
+      "requestId": "10cf82b6-82d5-4cad-9aed-8eff9af6fc28"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/classroom/v1/terms/1a40457f-f6c4-4824-a1c1-916056596f6b",
+      "status": 200,
+      "ifMatch": "\"1\"",
+      "requestId": "b231600b-0910-46b9-8fff-838c007e0957"
+    },
+    {
+      "method": "POST",
+      "path": "/api/classroom/v1/terms/1a40457f-f6c4-4824-a1c1-916056596f6b/review",
+      "status": 200,
+      "ifMatch": "\"2\"",
+      "requestId": "415042e3-1ff8-4d1d-a99c-841bc47ff2f8"
+    },
+    {
+      "method": "GET",
+      "path": "/api/classroom/v1/courses/demo045-course/terms?limit=100",
+      "status": 200,
+      "requestId": "34516a5f-709a-4372-99df-8162d50a8041"
+    },
+    {
+      "method": "GET",
+      "path": "/api/classroom/v1/terms/1a40457f-f6c4-4824-a1c1-916056596f6b?version=3",
+      "status": 200,
+      "requestId": "d6496811-0ae8-4a8b-9c24-b64f98ef17a2"
+    },
+    {
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/0863ea39-ca42-4ba4-b012-74c13d4a9ab5/classrooms",
+      "status": 201,
+      "ifMatch": "\"2\"",
+      "requestId": "8fd10b98-83f7-47a7-abfc-c5160a2ee596"
+    }
+  ],
+  "demo": {
+    "cluster": "demo045-dfb302d220624260adc6a3227ea09a84",
+    "courseId": "demo045-course",
+    "lessonA": "demo045-lesson",
+    "roomA": "395dc261-a36e-4f0a-a7d0-c6099b732cd6"
+  },
+  "edge": "156.0.4314.58",
+  "coverage": {
+    "oldHit": {
+      "name": "A_SCOPE_TOKEN · v4",
+      "hits": [
+        {
+          "pageNumber": 1,
+          "ppt_page_id": "01bc452a-9edf-460a-b743-76ecef260632",
+          "deck_version": 1,
+          "region_id": "r000001",
+          "quote": "A_SCOPE_TOKEN",
+          "manual": false
+        }
+      ]
+    },
+    "late": {
+      "status": 200,
+      "names": [
+        "Fictional term",
+        "A_SCOPE_TOKEN"
+      ]
+    },
+    "lateRequestAborted": true,
+    "blankPage": "e3a6ec95-5982-4e1c-b961-62d0df326cb2",
+    "noHitsBeforeSeed": true,
+    "hits": [
+      {
+        "name": "动作 · v3",
+        "hits": [
+          {
+            "pageNumber": 1,
+            "ppt_page_id": "d89eb435-5a4d-4207-9df6-dcd80b5e7995",
+            "deck_version": 1,
+            "region_id": "r000001",
+            "quote": "动作",
+            "manual": false
+          },
+          {
+            "pageNumber": 2,
+            "ppt_page_id": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+            "deck_version": 1,
+            "region_id": "r000001",
+            "quote": "动作",
+            "manual": false
+          }
+        ]
+      },
+      {
+        "name": "A_SCOPE_TOKEN · v4",
+        "hits": [
+          {
+            "pageNumber": 1,
+            "ppt_page_id": "d89eb435-5a4d-4207-9df6-dcd80b5e7995",
+            "deck_version": 1,
+            "region_id": "r000002",
+            "quote": "手掌向前",
+            "manual": false
+          }
+        ]
+      },
+      {
+        "name": "节奏 · v2",
+        "hits": [
+          {
+            "pageNumber": 2,
+            "ppt_page_id": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+            "deck_version": 1,
+            "region_id": "r000001",
+            "quote": "节奏",
+            "manual": false
+          }
+        ]
+      },
+      {
+        "name": "接口版本 · v1",
+        "hits": [
+          {
+            "pageNumber": 1,
+            "ppt_page_id": "d89eb435-5a4d-4207-9df6-dcd80b5e7995",
+            "deck_version": 1,
+            "region_id": "r000002",
+            "quote": "API",
+            "manual": false
+          }
+        ]
+      },
+      {
+        "name": "循环语句 · v3",
+        "hits": [
+          {
+            "pageNumber": 2,
+            "ppt_page_id": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+            "deck_version": 1,
+            "region_id": "r000002",
+            "quote": "loop()",
+            "manual": false
+          }
+        ]
+      },
+      {
+        "name": "缓慢重复",
+        "hits": [
+          {
+            "pageNumber": 2,
+            "ppt_page_id": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+            "deck_version": 1,
+            "region_id": "r000002",
+            "quote": "缓慢重复",
+            "manual": true
+          }
+        ]
+      }
+    ],
+    "signFixture": {
+      "status": "available",
+      "review": "confirmed",
+      "resource_id": "048j-fixture-sign",
+      "resource_version": 1
+    },
+    "coverageWrites": 0,
+    "retryStatus": [
+      503,
+      200
+    ]
+  },
+  "imports": {
+    "a": {
+      "worker": {
+        "worker_exit": 0,
+        "explicit_enable": true,
+        "once": true,
+        "private_storage": true
+      },
+      "ready": {
+        "id": "3957be71-255d-458f-afbd-b06b8b6fb5f9",
+        "version": 3,
+        "created_at": "2026-11-06T13:59:13.870341+00:00",
+        "updated_at": "2026-11-06T13:59:14.938362+00:00",
+        "lesson_id": "demo045-lesson",
+        "file_id": "f1f72acf-dfb7-4ed1-b7d7-7b9b00599ce8",
+        "status": "ready",
+        "deck_id": "c40884c4-fbac-4b19-808f-264db481388d",
+        "deck_version": 1,
+        "ppt_page_ids": [
+          "01bc452a-9edf-460a-b743-76ecef260632",
+          "e3a6ec95-5982-4e1c-b961-62d0df326cb2"
+        ],
+        "error_code": null
+      },
+      "deck": {
+        "items": [
+          {
+            "id": "01bc452a-9edf-460a-b743-76ecef260632",
+            "version": 1,
+            "created_at": "2026-11-06T13:59:14.627718+00:00",
+            "updated_at": "2026-11-06T13:59:14.627718+00:00",
+            "lesson_id": "demo045-lesson",
+            "deck_id": "c40884c4-fbac-4b19-808f-264db481388d",
+            "deck_version": 1,
+            "page_number": 1,
+            "text": "A_SCOPE_TOKEN",
+            "source_file_id": "f1f72acf-dfb7-4ed1-b7d7-7b9b00599ce8",
+            "regions": [
+              {
+                "id": "r000001",
+                "kind": "text",
+                "text": "A_SCOPE_TOKEN",
+                "bbox": [
+                  0.1,
+                  0.1,
+                  0.4,
+                  0.2
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e3a6ec95-5982-4e1c-b961-62d0df326cb2",
+            "version": 1,
+            "created_at": "2026-11-06T13:59:14.627718+00:00",
+            "updated_at": "2026-11-06T13:59:14.627718+00:00",
+            "lesson_id": "demo045-lesson",
+            "deck_id": "c40884c4-fbac-4b19-808f-264db481388d",
+            "deck_version": 1,
+            "page_number": 2,
+            "text": "",
+            "source_file_id": "f1f72acf-dfb7-4ed1-b7d7-7b9b00599ce8",
+            "regions": []
+          }
+        ],
+        "next_cursor": null
+      }
+    },
+    "b": {
+      "worker": {
+        "worker_exit": 0,
+        "explicit_enable": true,
+        "once": true,
+        "private_storage": true
+      },
+      "ready": {
+        "id": "c3dad7e0-c716-479f-b636-0b205de8c436",
+        "version": 3,
+        "created_at": "2026-11-06T13:59:16.360871+00:00",
+        "updated_at": "2026-11-06T13:59:17.362899+00:00",
+        "lesson_id": "0863ea39-ca42-4ba4-b012-74c13d4a9ab5",
+        "file_id": "8d498ba3-4d3d-44da-af16-4fa8b315af99",
+        "status": "ready",
+        "deck_id": "b9f1673d-276c-47f4-b997-00e77a815e42",
+        "deck_version": 1,
+        "ppt_page_ids": [
+          "d89eb435-5a4d-4207-9df6-dcd80b5e7995",
+          "d1e94a4e-31fb-4523-b2d7-f46bf9b35958"
+        ],
+        "error_code": null
+      },
+      "deck": {
+        "items": [
+          {
+            "id": "d89eb435-5a4d-4207-9df6-dcd80b5e7995",
+            "version": 1,
+            "created_at": "2026-11-06T13:59:17.053749+00:00",
+            "updated_at": "2026-11-06T13:59:17.053749+00:00",
+            "lesson_id": "0863ea39-ca42-4ba4-b012-74c13d4a9ab5",
+            "deck_id": "b9f1673d-276c-47f4-b997-00e77a815e42",
+            "deck_version": 1,
+            "page_number": 1,
+            "text": "第一课：动作方向\n手掌向前 API",
+            "source_file_id": "8d498ba3-4d3d-44da-af16-4fa8b315af99",
+            "regions": [
+              {
+                "id": "r000001",
+                "kind": "text",
+                "text": "第一课：动作方向",
+                "bbox": [
+                  0.1,
+                  0.1,
+                  0.4,
+                  0.2
+                ]
+              },
+              {
+                "id": "r000002",
+                "kind": "text",
+                "text": "手掌向前 API",
+                "bbox": [
+                  0.2,
+                  0.5,
+                  0.5,
+                  0.2
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+            "version": 1,
+            "created_at": "2026-11-06T13:59:17.053749+00:00",
+            "updated_at": "2026-11-06T13:59:17.053749+00:00",
+            "lesson_id": "0863ea39-ca42-4ba4-b012-74c13d4a9ab5",
+            "deck_id": "b9f1673d-276c-47f4-b997-00e77a815e42",
+            "deck_version": 1,
+            "page_number": 2,
+            "text": "第二课：动作节奏\n缓慢重复 loop()",
+            "source_file_id": "8d498ba3-4d3d-44da-af16-4fa8b315af99",
+            "regions": [
+              {
+                "id": "r000001",
+                "kind": "text",
+                "text": "第二课：动作节奏",
+                "bbox": [
+                  0.05,
+                  0.2,
+                  0.6,
+                  0.2
+                ]
+              },
+              {
+                "id": "r000002",
+                "kind": "text",
+                "text": "缓慢重复 loop()",
+                "bbox": [
+                  0.3,
+                  0.6,
+                  0.5,
+                  0.2
+                ]
+              }
+            ]
+          }
+        ],
+        "next_cursor": null
+      }
+    }
+  },
+  "term": {
+    "v1": {
+      "id": "1a40457f-f6c4-4824-a1c1-916056596f6b",
+      "version": 1,
+      "created_at": "2026-11-06T13:59:18.919258Z",
+      "updated_at": "2026-11-06T13:59:18.919258Z",
+      "course_id": "demo045-course",
+      "name": "缓慢重复",
+      "english": "",
+      "code": "",
+      "aliases": [],
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "sources": [
+        {
+          "ppt_page_id": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+          "deck_version": 1,
+          "region_id": "r000002",
+          "quote": "缓慢重复"
+        }
+      ],
+      "explanation_review": "pending",
+      "inclusion": "candidate",
+      "sign_resource": {
+        "status": "missing",
+        "resource_id": null,
+        "resource_version": null,
+        "review": "pending"
+      },
+      "created_by": "teacher-010c",
+      "reviewed_by": null,
+      "reviewed_at": null
+    },
+    "v2": {
+      "id": "1a40457f-f6c4-4824-a1c1-916056596f6b",
+      "version": 2,
+      "created_at": "2026-11-06T13:59:19.199635Z",
+      "updated_at": "2026-11-06T13:59:19.199635Z",
+      "course_id": "demo045-course",
+      "name": "缓慢重复",
+      "english": "",
+      "code": "",
+      "aliases": [],
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "sources": [
+        {
+          "ppt_page_id": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+          "deck_version": 1,
+          "region_id": "r000002",
+          "quote": "缓慢重复"
+        }
+      ],
+      "explanation_review": "pending",
+      "inclusion": "included",
+      "sign_resource": {
+        "status": "missing",
+        "resource_id": null,
+        "resource_version": null,
+        "review": "pending"
+      },
+      "created_by": "teacher-010c",
+      "reviewed_by": null,
+      "reviewed_at": null
+    },
+    "v3": {
+      "id": "1a40457f-f6c4-4824-a1c1-916056596f6b",
+      "version": 3,
+      "created_at": "2026-11-06T13:59:19.433549Z",
+      "updated_at": "2026-11-06T13:59:19.433549Z",
+      "course_id": "demo045-course",
+      "name": "缓慢重复",
+      "english": "",
+      "code": "",
+      "aliases": [],
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "sources": [
+        {
+          "ppt_page_id": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+          "deck_version": 1,
+          "region_id": "r000002",
+          "quote": "缓慢重复"
+        }
+      ],
+      "explanation_review": "confirmed",
+      "inclusion": "included",
+      "sign_resource": {
+        "status": "missing",
+        "resource_id": null,
+        "resource_version": null,
+        "review": "pending"
+      },
+      "created_by": "teacher-010c",
+      "reviewed_by": "teacher-010c",
+      "reviewed_at": "2026-11-06T13:59:19.433549Z"
+    }
+  },
+  "frozen": {
+    "room": {
+      "id": "d20bb081-5a2c-479b-a29c-31124dac15fc",
+      "version": 0,
+      "created_at": "2026-11-06T13:59:20.117277+00:00",
+      "updated_at": "2026-11-06T13:59:20.117277+00:00",
+      "lesson_id": "0863ea39-ca42-4ba4-b012-74c13d4a9ab5",
+      "teacher_id": "teacher-010c",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "d89eb435-5a4d-4207-9df6-dcd80b5e7995",
+      "term_pack_id": "cbe05f1a-3826-4074-aeeb-598c602d12de",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "b9f1673d-276c-47f4-b997-00e77a815e42",
+      "deck_version": 1
+    },
+    "createBody": {
+      "teacher_id": "teacher-010c",
+      "ppt_page_id": "d89eb435-5a4d-4207-9df6-dcd80b5e7995",
+      "deck_id": "b9f1673d-276c-47f4-b997-00e77a815e42",
+      "deck_version": 1,
+      "term_refs": [
+        {
+          "term_id": "1a40457f-f6c4-4824-a1c1-916056596f6b",
+          "term_version": 3
+        }
+      ]
+    },
+    "frozen": {
+      "id": "cbe05f1a-3826-4074-aeeb-598c602d12de",
+      "version": 1,
+      "created_at": "2026-11-06T13:59:20.117277+00:00",
+      "updated_at": "2026-11-06T13:59:20.117277+00:00",
+      "classroom_id": "d20bb081-5a2c-479b-a29c-31124dac15fc",
+      "lesson_id": "0863ea39-ca42-4ba4-b012-74c13d4a9ab5",
+      "frozen_at": "2026-11-06T13:59:20.117277+00:00",
+      "entries": [
+        {
+          "sources": [
+            {
+              "quote": "缓慢重复",
+              "region_id": "r000002",
+              "ppt_page_id": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+              "deck_version": 1
+            }
+          ],
+          "term_id": "1a40457f-f6c4-4824-a1c1-916056596f6b",
+          "explanation": "放慢节奏，再完整做一遍同一个动作。",
+          "term_version": 3,
+          "sign_resource": {
+            "review": "pending",
+            "status": "missing",
+            "resource_id": null,
+            "resource_version": null
+          },
+          "explanation_review": "confirmed"
+        }
+      ]
+    }
+  },
+  "student": {
+    "studentLink": "http://127.0.0.1:60393/?user=student-010c&classroom=d20bb081-5a2c-479b-a29c-31124dac15fc",
+    "initialPage": "d89eb435-5a4d-4207-9df6-dcd80b5e7995",
+    "flippedPage": "d1e94a4e-31fb-4523-b2d7-f46bf9b35958",
+    "explanation": "放慢节奏，再完整做一遍同一个动作。",
+    "noCaptions": true,
+    "returnedToPage1": true,
+    "sourceRoomUnchanged": true
+  },
+  "mockReadOnly": true,
+  "passed": true,
+  "cleanup": {
+    "exitCode": 0,
+    "owned_cluster": "demo045-dfb302d220624260adc6a3227ea09a84",
+    "api_stopped": true,
+    "pg_stopped": true,
+    "data_retained": false
+  },
+  "teacherWrites": [
+    "POST /api/classroom/v1/lessons/demo045-lesson/ppt-imports",
+    "POST /api/classroom/v1/courses/demo045-course/lessons",
+    "POST /api/classroom/v1/lessons/0863ea39-ca42-4ba4-b012-74c13d4a9ab5/ppt-imports",
+    "POST /api/classroom/v1/courses/demo045-course/terms",
+    "PATCH /api/classroom/v1/terms/1a40457f-f6c4-4824-a1c1-916056596f6b",
+    "POST /api/classroom/v1/terms/1a40457f-f6c4-4824-a1c1-916056596f6b/review",
+    "POST /api/classroom/v1/lessons/0863ea39-ca42-4ba4-b012-74c13d4a9ab5/classrooms"
+  ]
+}

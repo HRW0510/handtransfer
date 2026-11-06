@@ -1,6 +1,12 @@
 import { ApiError, NetworkError, type ClassroomApi, type ClassroomController, type Course, type Page, type Term, type TermContentBody, type TermSource, type WriteRequest } from '../shared';
 
 export type TermDraft = TermContentBody;
+export type TermSourceTargets = TermSourceTarget[] | (() => TermSourceTarget[]);
+export interface TermSourceTarget {
+  key: string; kind: 'frozen' | 'imported'; classroomId: string; courseId: string;
+  lessonId: string; lessonTitle: string; deckId: string; deckVersion: number;
+  pages: Page[]; available: boolean; unavailableReason?: string; taskId?: string; sourceFileId?: string;
+}
 export const emptyTermDraft = (): TermDraft => ({ name: '', english: '', code: '', aliases: [], explanation: '', sources: [], inclusion: 'candidate' });
 export const draftOfTerm = (term: Term): TermDraft => ({ name: term.name, english: term.english, code: term.code, aliases: [...term.aliases], explanation: term.explanation,
   sources: term.sources.map(source => ({ ...source })), inclusion: term.inclusion });
@@ -72,6 +78,8 @@ export class TermEditorSession {
   private generation: number;
   private api?: ClassroomApi;
   private cid: string;
+  private courseId: string;
+  private lessonId: string;
   private disposed = false;
   private sequence = 0;
   private abort?: AbortController;
@@ -84,6 +92,7 @@ export class TermEditorSession {
   loading = false;
   draft: TermDraft | null = null;
   termId = '';
+  sourceTargetKey = '';
   baseVersion: number | null = null;
   latest: Term | Course | null = null;
   message = '';
@@ -92,10 +101,19 @@ export class TermEditorSession {
   get needsVerification() { return this.pending?.stage === 'verification'; }
   get dirty() { return this.active && this.touched && !!this.draft && JSON.stringify(canonicalContent(this.draft)) !== this.savedBody; }
   constructor(private controller: ClassroomController, private changed: () => void,
-    private onSaved: (term: Term, signal: AbortSignal) => Promise<void>) {
+    private onSaved: (term: Term, signal: AbortSignal) => Promise<void>,
+    private preparationLessonId = () => controller.getSnapshot().snapshot?.lesson_id ?? '') {
+    const snapshot = controller.getSnapshot().snapshot;
     this.generation = controller.getSnapshot().generation; this.api = controller.api; this.cid = controller.classroomId;
+    this.courseId = snapshot?.course_id ?? ''; this.lessonId = snapshot?.lesson_id ?? '';
   }
-  current() { return !this.disposed && this.generation === this.controller.getSnapshot().generation && this.api === this.controller.api && this.cid === this.controller.classroomId; }
+  current() {
+    const snapshot = this.controller.getSnapshot().snapshot;
+    return !this.disposed && this.generation === this.controller.getSnapshot().generation && this.api === this.controller.api && this.cid === this.controller.classroomId &&
+      this.courseId === (snapshot?.course_id ?? '') && this.lessonId === (snapshot?.lesson_id ?? '');
+  }
+  get classroomId() { return this.cid; }
+  isPreservedSource(source: TermSource) { return this.preserved.some(item => JSON.stringify(item) === JSON.stringify(source)); }
   private notify() { if (this.current()) this.changed(); }
   private begin() { this.abort?.abort(); const abort = new AbortController(); this.abort = abort; return { sequence: ++this.sequence, signal: abort.signal }; }
   private valid(sequence: number, signal: AbortSignal) { return this.current() && sequence === this.sequence && !signal.aborted; }
@@ -109,21 +127,43 @@ export class TermEditorSession {
   close() {
     if (this.blockPending()) return;
     ++this.sequence; this.abort?.abort(); this.active = false; this.loading = false; this.busy = false; this.draft = null; this.preserved = [];
-    this.touched = false; this.latest = null; this.message = ''; this.error = ''; this.notify();
+    this.touched = false; this.latest = null; this.sourceTargetKey = ''; this.message = ''; this.error = ''; this.notify();
   }
-  beginNew() {
+  beginNew(defaultTargetKey = '') {
     if (this.blockPending()) return;
     this.begin(); this.active = true; this.loading = false; this.busy = false; this.termId = ''; this.baseVersion = null; this.latest = null; this.preserved = [];
-    this.draft = emptyTermDraft(); this.savedBody = JSON.stringify(this.draft); this.touched = false; this.message = ''; this.error = ''; this.notify();
+    this.sourceTargetKey = defaultTargetKey; this.draft = emptyTermDraft(); this.savedBody = JSON.stringify(this.draft); this.touched = false; this.message = ''; this.error = ''; this.notify();
+  }
+  selectSourceTarget(key: string) {
+    if (this.blockPending() || !this.active || this.busy || this.loading) return;
+    this.sourceTargetKey = key; this.error = ''; this.message = '来源目标已由教师明确切换；已有来源不会被自动改绑到另一课件。'; this.notify();
+  }
+  private resolveSourceTarget(targets: TermSourceTarget[], courseId: string) {
+    const target = targets.find(item => item.key === this.sourceTargetKey) ?? (!this.sourceTargetKey ? targets.find(item => item.kind === 'frozen' && item.available) : undefined);
+    if (!target) throw new Error('草稿原来源目标已失效或导入任务已改选；不会自动改绑另一课件。请明确选择可用来源后再保存');
+    if (!target.available) throw new Error(`来源目标当前不可用：${target.unavailableReason ?? '课件尚未核对完成'}；草稿与原目标保持不变`);
+    const lessonId = target.kind === 'frozen' ? this.lessonId : this.preparationLessonId();
+    if (target.classroomId !== this.cid || target.courseId !== courseId || (this.courseId && courseId !== this.courseId) ||
+      (lessonId && target.lessonId !== lessonId)) {
+      throw new Error('来源目标的课堂、课程或课次作用域与当前教师会话不符');
+    }
+    if (!target.deckId || !Number.isSafeInteger(target.deckVersion) || target.deckVersion < 1 || !target.pages.length ||
+        target.pages.some(page => page.lesson_id !== target.lessonId || page.deck_id !== target.deckId || page.deck_version !== target.deckVersion ||
+          (target.kind === 'imported' && page.source_file_id !== target.sourceFileId))) {
+      throw new Error('来源目标的课次、deck 版本或页清单无效');
+    }
+    if (target.kind === 'imported' && (!target.taskId || !target.sourceFileId)) throw new Error('导入来源缺少已核对任务或来源文件');
+    this.sourceTargetKey = target.key;
+    return target;
   }
   update(patch: Partial<TermDraft>) {
     if (this.blockPending()) return;
     if (this.draft && !this.busy) { this.draft = { ...this.draft, ...patch }; this.touched = true; this.error = ''; this.notify(); }
   }
-  async editCurrent(id: string) {
+  async editCurrent(id: string, defaultTargetKey = '') {
     if (this.blockPending() || !this.allowed() || !this.api) return;
     const { sequence, signal } = this.begin();
-    this.active = true; this.loading = true; this.busy = false; this.termId = id; this.baseVersion = null; this.latest = null; this.message = ''; this.error = ''; this.draft = null; this.notify();
+    this.active = true; this.loading = true; this.busy = false; this.termId = id; this.sourceTargetKey = defaultTargetKey; this.baseVersion = null; this.latest = null; this.message = ''; this.error = ''; this.draft = null; this.notify();
     try {
       const term = await this.api.term(id, undefined, signal);
       if (!this.valid(sequence, signal)) return;
@@ -135,10 +175,16 @@ export class TermEditorSession {
     finally { if (this.valid(sequence, signal)) { this.loading = false; this.notify(); } }
   }
   confirmDiscard() { return !this.blockPending() && (!this.dirty || window.confirm('当前术语草稿尚未保存，确定放弃未保存修改？')); }
-  async save(courseId: string, pages: Page[]) {
+  async save(courseId: string, pages: Page[], sourceTargets?: TermSourceTargets) {
     if (this.blockPending() || !this.current() || this.busy || !this.draft || !this.api || !this.allowed()) return;
+    const readSourceTargets = () => typeof sourceTargets === 'function' ? sourceTargets() : sourceTargets;
+    const prepareBody = () => {
+      const targets = readSourceTargets();
+      const target = targets ? this.resolveSourceTarget(targets, courseId) : null;
+      return validateTermDraft(this.draft!, target?.pages ?? pages, this.preserved);
+    };
     let body: TermContentBody;
-    try { body = validateTermDraft(this.draft, pages, this.preserved); }
+    try { body = prepareBody(); }
     catch (error) { this.error = (error as Error).message; this.notify(); return; }
     const { sequence, signal } = this.begin(); this.busy = true; this.error = ''; this.message = '正在准备术语保存请求…'; this.notify();
     let request: WriteRequest, operation: Operation = this.termId ? 'edit' : 'create';
@@ -148,6 +194,9 @@ export class TermEditorSession {
         const course = await this.api.course(courseId, signal);
         if (!this.valid(sequence, signal)) return;
         if (course.id !== courseId) throw new Error('课程读取结果与保存目标不一致');
+        // The import session may have changed while the course GET was in flight.
+        // Re-read the live provider before this becomes a recoverable write request.
+        body = prepareBody();
         const { inclusion: _ignored, ...createBody } = body;
         request = this.api.prepareTermCreate(courseId, createBody, course.version);
       }

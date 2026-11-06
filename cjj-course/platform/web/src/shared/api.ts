@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Commands, ControlResult, Course, CoursePatchBody, Deck, Feedback, Lesson, LessonPatchBody, LessonWriteBody, List, MockUser, Quiz, QuizContentBody, Term, TermPack, TermPatchBody, TermWriteBody } from './types.ts';
+import type { ApiErrorBody, Commands, ControlResult, Course, CoursePatchBody, CreateClassroom, Deck, Feedback, FileMetadata, ImportTask, Lesson, LessonPatchBody, LessonWriteBody, List, MockUser, Page, Quiz, QuizContentBody, Term, TermPack, TermPatchBody, TermWriteBody } from './types.ts';
 
 export type ClientMode = 'mock' | 'persistent-development';
 export type DevelopmentUser = 'teacher-010c' | 'student-010c';
@@ -20,7 +20,7 @@ export function requestIdentity(user: MockUser, mode: ClientMode): RequestIdenti
 export const isClassroomUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly detail: ApiErrorBody['error']) { super(`${detail.message}（${detail.code}）`); }
+  constructor(readonly status: number, readonly detail: ApiErrorBody['error'], readonly verified = false) { super(`${detail.message}（${detail.code}）`); }
 }
 export class NetworkError extends Error { constructor() { super('网络请求失败；写入结果可能未知，请使用原请求重试'); } }
 export interface WriteRequest {
@@ -31,6 +31,13 @@ export interface WriteRequest {
   readonly classroomId: string;
 }
 export interface PageOptions { /** A visible safety bound, never silent truncation. */ maxItems?: number }
+/** Multipart uploads deliberately do not extend the JSON WriteRequest contract. */
+export interface PptxUploadRequest {
+  readonly method: 'POST'; readonly path: string; readonly file: File; readonly fileName: string;
+  readonly mediaType: string; readonly sizeBytes: number; readonly lessonId: string;
+  readonly ifMatch: string; readonly idempotencyKey: string; readonly user: MockUser;
+  readonly mode: ClientMode; readonly base: string; readonly identity: RequestIdentity; readonly classroomId: string;
+}
 
 export class ClassroomApi {
   readonly identity: RequestIdentity;
@@ -39,15 +46,30 @@ export class ClassroomApi {
     this.identity = Object.freeze(requestIdentity(user, mode));
   }
   path(cid: string, action: string) { return `/classrooms/${encodeURIComponent(cid)}/${action}`; }
-  private async request<T>(path: string, init: RequestInit, signal?: AbortSignal): Promise<T> {
+  private async request<T>(path: string, init: RequestInit, signal?: AbortSignal, expectedStatus?: number): Promise<T> {
     let response: Response;
     // Call unbound: browser-native fetch must not receive ClassroomApi as `this`.
     const fetcher = this.fetcher;
     try { response = await fetcher(this.base + path, { ...init, signal, cache: 'no-store', credentials: 'omit' }); }
     catch (e) { if (signal?.aborted) throw e; throw new NetworkError(); }
     let value: any;
-    try { value = await response.json(); } catch { throw new ApiError(response.status, { code: 'INVALID_RESPONSE', message: '服务端未返回有效 JSON', request_id: '', details: {} }); }
-    if (!response.ok) throw new ApiError(response.status, value?.error ?? { code: 'HTTP_ERROR', message: '课堂请求失败', request_id: '', details: {} });
+    const pageWrite = this.mode === 'persistent-development' && init.method === 'POST' &&
+      path === this.path(this.classroomId, 'page');
+    if (pageWrite && !signal?.aborted && (response.status === 408 || response.status >= 500)) throw new NetworkError();
+    try { value = await response.json(); } catch (error) {
+      if (pageWrite && !signal?.aborted && (response.ok || !(error instanceof SyntaxError))) throw new NetworkError();
+      throw new ApiError(response.status, { code: 'INVALID_RESPONSE', message: '服务端未返回有效 JSON', request_id: '', details: {} });
+    }
+    if (!response.ok) {
+      const detail = value?.error;
+      const verified = typeof detail?.code === 'string' && typeof detail.message === 'string' &&
+        typeof detail.request_id === 'string' && !!detail.request_id && detail.request_id === response.headers.get('X-Request-ID') &&
+        !!detail.details && typeof detail.details === 'object' && !Array.isArray(detail.details);
+      throw new ApiError(response.status, detail ?? { code: 'HTTP_ERROR', message: '课堂请求失败', request_id: '', details: {} }, verified);
+    }
+    if (pageWrite && (response.status !== 200 || value?.classroom_id !== this.classroomId ||
+        !Number.isSafeInteger(value.version) || value.version !== value.last_seq)) throw new NetworkError();
+    if (expectedStatus !== undefined && response.status !== expectedStatus) throw new ApiError(response.status, { code: 'INVALID_RESPONSE', message: `服务端未返回预期的 HTTP ${expectedStatus}`, request_id: '', details: {} });
     return value as T;
   }
   private headers(identity = this.identity) { return { [identity.header]: identity.value }; }
@@ -61,7 +83,7 @@ export class ClassroomApi {
       if (signal?.aborted) throw new DOMException('分页读取已取消', 'AbortError');
       const query = new URLSearchParams({ limit: '100' });
       if (cursor !== null) query.set('cursor', cursor);
-      const page = await this.read<List<T>>(`${path}?${query}`, signal);
+      const page = await this.read<List<T>>(`${path}${path.includes('?') ? '&' : '?'}${query}`, signal);
       if (!page || !Array.isArray(page.items) || !(page.next_cursor === null || typeof page.next_cursor === 'string' && page.next_cursor.length > 0)) throw new Error('分页响应格式异常');
       items.push(...page.items);
       if (items.length > maxItems) throw new Error(`分页结果超过可见上限 ${maxItems} 条；已停止读取，请缩小范围，未将部分结果冒充全量`);
@@ -87,6 +109,9 @@ export class ClassroomApi {
     return this.contentWrite('POST', `/courses/${encodeURIComponent(courseId)}/lessons`, body, courseVersion);
   }
   lesson(id: string, signal?: AbortSignal) { return this.read<Lesson>(`/lessons/${encodeURIComponent(id)}`, signal); }
+  prepareClassroomCreate(lessonId: string, body: CreateClassroom, lessonVersion: number) {
+    return this.contentWrite('POST', `/lessons/${encodeURIComponent(lessonId)}/classrooms`, body, lessonVersion);
+  }
   prepareLessonEdit(lessonId: string, body: LessonPatchBody, lessonVersion: number): WriteRequest {
     return this.contentWrite('PATCH', `/lessons/${encodeURIComponent(lessonId)}`, body, lessonVersion);
   }
@@ -120,6 +145,34 @@ export class ClassroomApi {
   prepareTermReview(termId: string, decision: 'confirmed' | 'rejected', termVersion: number): WriteRequest {
     return this.contentWrite('POST', `/terms/${encodeURIComponent(termId)}/review`, { decision }, termVersion);
   }
+  preparePptxUpload(lessonId: string, file: File, lessonVersion: number): PptxUploadRequest {
+    if (this.mode !== 'persistent-development') throw new Error('PPTX 导入只允许持久化开发模式');
+    const fileName = file.name, mediaType = (file.type || 'application/octet-stream').toLowerCase();
+    return Object.freeze({ method: 'POST', path: `/lessons/${encodeURIComponent(lessonId)}/ppt-imports`, file,
+      fileName, mediaType, sizeBytes: file.size, lessonId, ifMatch: `"${lessonVersion}"`, idempotencyKey: crypto.randomUUID(),
+      user: this.user, mode: this.mode, base: this.base, identity: this.identity, classroomId: this.classroomId });
+  }
+  ownsPptxUpload(request: PptxUploadRequest) {
+    return request.mode === this.mode && request.base === this.base && request.user === this.user &&
+      request.identity.header === this.identity.header && request.identity.value === this.identity.value &&
+      request.classroomId === this.classroomId && request.path === `/lessons/${encodeURIComponent(request.lessonId)}/ppt-imports` &&
+      request.file.name === request.fileName && request.file.size === request.sizeBytes &&
+      (request.file.type || 'application/octet-stream').toLowerCase() === request.mediaType;
+  }
+  executePptxUpload(request: PptxUploadRequest, signal?: AbortSignal) {
+    if (!this.ownsPptxUpload(request)) return Promise.reject(new Error('上传请求的模式、身份、课次或课堂已切换，请重新操作'));
+    const body = new FormData(); body.append('file', request.file, request.fileName);
+    return this.request<ImportTask>(request.path, { method: 'POST', body, headers: {
+      ...this.headers(request.identity), 'X-CSRF-Token': 'development-placeholder',
+      'If-Match': request.ifMatch, 'Idempotency-Key': request.idempotencyKey,
+    } }, signal, 202);
+  }
+  importTask(id: string, signal?: AbortSignal) { return this.read<ImportTask>(`/ppt-imports/${encodeURIComponent(id)}`, signal); }
+  fileMetadata(id: string, signal?: AbortSignal) { return this.read<FileMetadata>(`/files/${encodeURIComponent(id)}`, signal); }
+  importedPages(lessonId: string, deckId: string, deckVersion: number, signal?: AbortSignal, options: PageOptions = { maxItems: 100 }) {
+    const query = new URLSearchParams({ deck_id: deckId, deck_version: String(deckVersion) });
+    return this.all<Page>(`/lessons/${encodeURIComponent(lessonId)}/ppt-pages?${query}`, signal, options);
+  }
   deck(cid: string, signal?: AbortSignal) { return this.read<Deck>(this.path(cid, 'deck'), signal); }
   termPack(cid: string, signal?: AbortSignal) { return this.read<TermPack>(this.path(cid, 'term-pack'), signal); }
   quizzes(cid: string, signal?: AbortSignal, options?: PageOptions) { return this.all<Quiz>(this.path(cid, 'quizzes'), signal, options); }
@@ -138,12 +191,12 @@ export class ClassroomApi {
       request.identity.header === this.identity.header && request.identity.value === this.identity.value &&
       (!this.classroomId || request.classroomId === this.classroomId);
   }
-  execute<T = ControlResult | Feedback>(request: WriteRequest, signal?: AbortSignal) {
+  execute<T = ControlResult | Feedback>(request: WriteRequest, signal?: AbortSignal, expectedStatus?: number) {
     if (!this.owns(request)) return Promise.reject(new Error('写请求的模式、身份、目标或课堂已切换，请重新操作'));
     return this.request<T>(request.path, { method: request.method, body: request.body, headers: {
       'Content-Type': 'application/json', ...this.headers(request.identity),
       ...(request.mode === 'persistent-development' ? { 'X-CSRF-Token': 'development-placeholder' } : {}),
       'If-Match': request.ifMatch, 'Idempotency-Key': request.idempotencyKey,
-    } }, signal);
+    } }, signal, expectedStatus);
   }
 }

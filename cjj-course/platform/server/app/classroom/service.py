@@ -152,11 +152,31 @@ def emit(c, r, kind, payload):
         page = payload.get('ppt_page_id',r['current_ppt_page_id'])
         current = {e['term_id'] for e in pack(c,r)['entries'] if any(s['ppt_page_id']==page for s in e['sources'])}
         usage = [dict(t,state='current' if t['term_id'] in current else 'seen' if t['state']=='current' else t['state']) for t in usage]
-    elif kind == 'classroom_ended':
+    elif kind in ('classroom_ended', 'caption_appended'):
+        # Local captions have no term references.
         usage = [dict(t,state='seen' if t['state']=='current' else t['state']) for t in usage]
     c.execute('UPDATE classroom SET term_usage=%s WHERE id=%s', (Jsonb(usage),r['id']))
     append_event(c,r['id'],kind,dict(payload,term_usage=usage))
     r.update(term_usage=usage)
+
+
+def append_local_caption(c, cid, text):
+    r = lock_classroom(c, cid)
+    require(r['status'] == 'live', 409, 'INVALID_STATE')
+    caption_id, stamp = str(uuid4()), now()
+    caption = validate('Caption', dict(
+        id=caption_id, classroom_id=cid, ppt_page_id=r['current_ppt_page_id'],
+        version=1, text_version=1, text=text, term_refs=[], created_at=stamp,
+        updated_at=stamp, sign=dict(status='text_only', source_text_version=1,
+                                    resource_id=None, resource_version=None, error_code=None)))
+    c.execute('''INSERT INTO caption(classroom_id,id,current_text_version,version,created_at,updated_at)
+        VALUES (%s,%s,1,1,%s,%s)''', (cid,caption_id,stamp,stamp))
+    c.execute('''INSERT INTO caption_revision(classroom_id,caption_id,text_version,ppt_page_id,
+        text,term_refs,initial_sign,entity_version,created_at,updated_at)
+        VALUES (%s,%s,1,%s,%s,'[]',%s,1,%s,%s)''',
+        (cid,caption_id,caption['ppt_page_id'],text,Jsonb(caption['sign']),stamp,stamp))
+    emit(c, r, 'caption_appended', dict(caption=caption))
+    return caption
 
 
 def control(c, cid, action, body, version):

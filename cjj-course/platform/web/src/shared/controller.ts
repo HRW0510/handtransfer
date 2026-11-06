@@ -78,6 +78,20 @@ export class ClassroomController {
       }
     }
   }
+  /** Read evidence separately from the polling consumer, which may have refreshed past the original cursor. */
+  async readConflictEvidence(afterSeq: number) {
+    if (!this.abort || !this.transport) throw new ProtocolError('课堂会话已取消');
+    const { generation } = this.view;
+    const { classroomId, transport } = this, { signal } = this.abort;
+    const ensureCurrent = () => {
+      if (signal.aborted || generation !== this.view.generation) throw new ProtocolError('课堂会话已取消');
+    };
+    const batch = await transport.events(classroomId, afterSeq, signal);
+    ensureCurrent();
+    const snapshot = await transport.snapshot(classroomId, signal);
+    ensureCurrent();
+    return { batch, snapshot };
+  }
   /** Call again with the identical object after a network failure; never rebase on 409. */
   async execute(request: WriteRequest) {
     if (!this.api || !this.abort || !this.api.owns(request) || (request.method === 'POST' && !request.path.startsWith(this.api.path(this.classroomId, '')))) throw new Error('课堂模式、身份或目标已切换，请重新操作');
