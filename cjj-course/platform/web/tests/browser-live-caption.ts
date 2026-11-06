@@ -194,3 +194,200 @@ try {
     assert.deepEqual(snapshot.captions.map((caption: any) => caption.ppt_page_id), [page1, page2]);
     assert.equal(deliveries.length, 2);
     const second = snapshot.captions[1];
+    await button(student, '课堂反馈').click();
+    const history = student.getByLabel('关联字幕');
+    await history.locator(`option[value="${second.id}"]`).waitFor({ state: 'attached' });
+    assert.equal(await history.locator('option').count(), 3);
+    assert.equal(await student.locator('.student-caption p').textContent(), second.text);
+    await screenshot('second-after-flip');
+    assert.deepEqual(errors, []);
+    Object.assign(evidence, { events, snapshot, passed: true });
+  } else {
+    await checkFixedText();
+    await checkManualConflict();
+    evidence.passed = true;
+  }
+
+  async function checkManualConflict() {
+    const { lesson_id, deck_id, deck_version } = await get('snapshot');
+    const lessonUrl = api + '/api/classroom/v1/lessons/' + lesson_id;
+    const identity = { 'X-Development-User': 'teacher-010c' };
+    const lesson = await fetch(lessonUrl, { headers: identity });
+    assert.equal(lesson.status, 200);
+    const { version } = await lesson.json();
+    const created = await fetch(lessonUrl + '/classrooms', {
+      method: 'POST', headers: { ...identity, 'Content-Type': 'application/json',
+        'X-CSRF-Token': 'development-placeholder', 'If-Match': `"${version}"`,
+        'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify({ teacher_id: 'teacher-010c', ppt_page_id: page1, deck_id, deck_version, term_refs: [] }),
+    });
+    assert.equal(created.status, 201);
+    const { id } = await created.json();
+    const roomPath = '/api/classroom/v1/classrooms/' + id;
+    const teacherUrl = `${origin}/?user=teacher-010c&classroom=${id}`;
+    const pageEndpoint = origin + roomPath + '/page';
+    const other = await context.newPage();
+    other.setDefaultTimeout(15_000);
+    other.on('pageerror', (error: Error) => errors.push(error.message));
+    await Promise.all([teacher.goto(teacherUrl), other.goto(teacherUrl)]);
+    const started = teacher.waitForResponse(origin + roomPath + '/start');
+    await button(teacher, '开始课堂').click();
+    assert.equal((await started).status(), 200);
+    const observed: any[] = [];
+    teacher.on('request', (request: any) => {
+      if (request.url() === pageEndpoint) observed.push({
+        key: request.headers()['idempotency-key'], ifMatch: request.headers()['if-match'], body: request.postDataJSON(),
+      });
+    });
+    const winner = other.waitForResponse(pageEndpoint);
+    await teacher.route(pageEndpoint, async (route: any) => {
+      await button(other, '下一页').click();
+      await winner;
+      await route.continue();
+    }, { times: 1 });
+    const lost = teacher.waitForResponse(pageEndpoint);
+    await button(teacher, '下一页').click();
+    const [winningWrite, losingWrite] = await Promise.all([winner.then(pageWrite), lost.then(pageWrite)]);
+    assert.equal(winningWrite.status, 200);
+    assert.equal(losingWrite.status, 409);
+    const manual = teacher.getByRole('status').filter({ hasText: /冲突后已请求刷新/ });
+    await manual.waitFor();
+    const manualPrompt = await manual.textContent();
+    assert.equal(observed.length, 1);
+
+    // Lose the successful previous-page response after commit, then click the original-key replay.
+    let lostResult: any;
+    await teacher.route(pageEndpoint, async (route: any) => {
+      const response = await route.fetch();
+      lostResult = { status: response.status(), body: await response.json() };
+      await route.abort('failed');
+    }, { times: 1 });
+    await button(teacher, '上一页').click();
+    const replay = teacher.waitForResponse(pageEndpoint);
+    await button(teacher, '使用原请求重试').click();
+    const replayed = await pageWrite(await replay);
+    assert.equal(lostResult.status, 200);
+    assert.equal(replayed.status, 200);
+    assert.equal(replayed.replayed, 'true');
+    assert.deepEqual(replayed.result, lostResult.body);
+    assert.equal(observed.length, 3);
+    assert.deepEqual(observed[1], observed[2]);
+    const response = await fetch(api + roomPath + '/events?after_seq=0', { headers: identity });
+    assert.equal(response.status, 200);
+    const { events } = await response.json();
+    assert.deepEqual(events.map((event: any) => [event.seq, event.type, event.payload.ppt_page_id]), [
+      [1, 'classroom_started', undefined], [2, 'page_changed', page2], [3, 'page_changed', page1],
+    ]);
+    evidence.manualAndReplay = { classroom: id, winningWrite, losingWrite, manualPrompt, observed, replayed, events };
+    assert.deepEqual(errors, []);
+  }
+
+  async function checkFixedText() {
+    relay = spawn(python, ['-B', relayPath, ...relayArgs], { windowsHide: true });
+    relayExited = once(relay, 'close');
+    const acknowledgements = createInterface({ input: relay.stderr! })[Symbol.asyncIterator]();
+    const relayLog: string[] = [];
+    evidence.relayLog = relayLog;
+    const send = (text: string) => relay!.stdin!.write(JSON.stringify({ text }) + '\n', 'utf8');
+    async function sendAndSee(text: string) {
+      send(text);
+      for (;;) {
+        const result = await acknowledgements.next();
+        assert(!result.done, 'Relay exited before accepting a caption');
+        relayLog.push(result.value);
+        if (result.value.startsWith('accepted ')) break;
+        assert(!result.value.startsWith('stopped '), result.value);
+      }
+      await student.locator('.student-caption').getByText(text, { exact: true }).waitFor();
+    }
+    const first = '固定字幕一：请查看当前课件。';
+    const second = '固定字幕二：准备核对第二页。';
+    const third = '固定字幕三：依次完成操作。';
+    send('   ');
+    for (const [index, text] of [first, second, third].entries()) {
+      await sendAndSee(text);
+      await screenshot(`live-${index + 1}`);
+    }
+    assert.equal(deliveries.length, 4);
+    assert.equal(deliveries[0].raw, deliveries[1].raw);
+    assert.deepEqual(deliveries[0].body, deliveries[1].body);
+    assert(deliveries[0].drop && deliveries[1].replayed === 'true');
+    await student.reload();
+    await student.locator('.student-caption').getByText(third, { exact: true }).waitFor();
+    await screenshot('refreshed');
+
+    // Forward the first request only after a real caption commit advances CAS.
+    await flipOnce(() => sendAndSee(first));
+    const last = '翻页后字幕：现在查看第二页。';
+    await sendAndSee(last);
+    await screenshot('page-2');
+
+    // The existing feedback selector exposes the full student caption history.
+    // Its options let us verify rendered identity and count, including equal text.
+    await button(student, '课堂反馈').click();
+    const options = await student.getByLabel('关联字幕').locator('option').evaluateAll(
+      (items: HTMLOptionElement[]) => items.filter(item => item.value).map(item =>
+        ({ id: item.value, label: item.textContent })),
+    );
+    assert.deepEqual(options.map((item: any) => item.label),
+      [first, second, third, first, last].map(text => text + '（版本 1）'));
+    assert.equal(new Set(options.map((item: any) => item.id)).size, 5);
+    await screenshot('student-history');
+    evidence.studentOptions = options;
+
+    teacher.once('dialog', (dialog: any) => dialog.accept());
+    const endResponse = teacher.waitForResponse(origin + base + '/end');
+    await button(teacher, '结束课堂').click();
+    assert.equal((await endResponse).status(), 200);
+    await student.locator('.student-meta').getByText('课堂已结束', { exact: true }).waitFor();
+    send('结课后输入，应拒绝。');
+    send('结课后排队输入，应停止发送。');
+    for (;;) {
+      const result = await acknowledgements.next();
+      if (result.done) break;
+      relayLog.push(result.value);
+    }
+    assert.equal((await relayExited)[0], 1);
+    assert.match(relayLog.at(-1)!, /INVALID_STATE.*classroom is not live/);
+    assert.equal(deliveries.length, 7);
+    assert.equal(deliveries.at(-1).status, 409);
+    assert.equal(JSON.parse(deliveries.at(-1).raw).text, '结课后输入，应拒绝。');
+
+    const captions = await get('captions');
+    const events = await get('events?after_seq=0');
+    const snapshot = await get('snapshot');
+    const appended = events.events.filter((event: any) => event.type === 'caption_appended');
+    const committed = deliveries.filter(item => item.status === 201 && !item.replayed);
+    assert.deepEqual(events.events.map((event: any) => [event.seq, event.type]), [
+      [1, 'classroom_started'], [2, 'caption_appended'], [3, 'caption_appended'],
+      [4, 'caption_appended'], [5, 'caption_appended'], [6, 'page_changed'],
+      [7, 'caption_appended'], [8, 'classroom_ended'],
+    ]);
+    assert.deepEqual(appended.map((event: any) => event.payload.caption), committed.map(item => item.body));
+    assert.deepEqual(snapshot.captions, committed.map(item => item.body));
+    assert.deepEqual(captions.items.map((item: any) => item.id).sort(), options.map((item: any) => item.id).sort());
+    assert.deepEqual(committed.map(item => item.body.ppt_page_id), [page1, page1, page1, page1, page2]);
+    assert.equal(snapshot.status, 'ended');
+    assert.deepEqual(errors, []);
+    Object.assign(evidence, { captions, events, snapshot });
+  }
+} catch (error) {
+  evidence.failure = String(error);
+  throw error;
+} finally {
+  relay?.stdin?.end();
+  await relayExited;
+  if (relayProxy?.listening) await new Promise<void>((resolve, reject) =>
+    relayProxy!.close(error => error ? reject(error) : resolve()));
+  await browser?.close();
+  await vite?.close();
+  demo.stdin.end();
+  const [exit] = await demoExited;
+  evidence.cleanup = demoOutput.find(item => item.api_stopped && item.pg_stopped);
+  await writeFile(new URL(`${runName}-browser-evidence.json`, out), JSON.stringify(evidence, null, 2));
+  if (evidence.passed) {
+    assert.equal(exit, 0);
+    assert.equal(evidence.cleanup?.data_retained, false);
+    console.log(`${runName} Edge/PostgreSQL/relay acceptance passed. See test-results/${runName}-browser-evidence.json`);
+  }
+}
