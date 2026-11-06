@@ -14,6 +14,7 @@ from app.classroom.contracts import SPEC
 from app.content import create_router as content_router
 from app.terms import create_router as terms_router
 from app.feedback import create_router as feedback_router
+from app.pptx.router import create_router as pptx_router
 
 
 def create_app(settings=None):
@@ -81,9 +82,11 @@ def create_app(settings=None):
 
 def create_application(settings=None):
     """Official composition root. create_app remains the composable infrastructure factory."""
+    settings = settings or Settings.from_env()
     app = create_app(settings)
     for factory in (classroom_router, content_router, terms_router, feedback_router):
         app.include_router(factory(app.state.db, app.state.identity))
+    app.include_router(pptx_router(app.state.db, app.state.identity, settings))
     operations = [(method, route.path) for route in app.routes for method in route.methods]
     if len(operations) != len(set(operations)):
         raise RuntimeError('Duplicate application operation')

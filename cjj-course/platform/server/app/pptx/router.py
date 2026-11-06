@@ -1,0 +1,70 @@
+from anyio import CancelScope
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
+
+from app.core.errors import Fault
+from app.core.http import MAX_SAFE_INTEGER, integer_query, query, write_headers
+
+from . import service
+from .multipart import Multipart, request_headers
+
+
+def create_router(db, identity, settings):
+    router = APIRouter(prefix='/api/classroom/v1')
+
+    @router.post('/lessons/{lesson_id}/ppt-imports')
+    async def upload(lesson_id: str, request: Request):
+        actor = identity.authenticate(request.headers)
+        if not request.headers.get('x-csrf-token', '').strip():
+            raise Fault(403, 'CSRF_FAILED')
+        headers = write_headers(request)
+        key = headers[2]
+        if len(key) > 512 or any(not 33 <= ord(char) <= 126 for char in key):
+            raise Fault(400, 'BAD_REQUEST')
+        query(request, set())
+        boundary, length = request_headers(request, settings)
+        try:
+            stage = await run_in_threadpool(service.prepare, db, actor, lesson_id, settings)
+            try:
+                metadata = await Multipart(request, boundary, length, settings).receive(stage)
+                status, task, replayed = await run_in_threadpool(
+                    service.accept, db, actor, lesson_id, request.url.path, headers, metadata, stage)
+            finally:
+                with CancelScope(shield=True):
+                    await run_in_threadpool(stage.close)
+        except OSError:
+            raise Fault(503, 'TEMPORARILY_UNAVAILABLE') from None
+        return JSONResponse(task, status_code=status, headers={'Idempotency-Replayed': 'true'} if replayed else {})
+
+    @router.get('/ppt-imports/{task_id}')
+    def task(task_id: str, request: Request):
+        actor = identity.authenticate(request.headers)
+        with db.transaction(snapshot=True) as conn:
+            return service.get_task(conn, actor, task_id)
+
+    @router.get('/files/{file_id}')
+    def file(file_id: str, request: Request):
+        actor = identity.authenticate(request.headers)
+        with db.transaction(snapshot=True) as conn:
+            return service.get_file(conn, actor, file_id)
+
+    @router.get('/lessons/{lesson_id}/ppt-pages')
+    def pages(lesson_id: str, request: Request):
+        actor = identity.authenticate(request.headers)
+        values = query(request, {'deck_id', 'deck_version', 'limit', 'cursor'})
+        deck_id = values.get('deck_id')
+        if not deck_id or '\0' in deck_id or 'deck_version' not in values:
+            raise Fault(422, 'VALIDATION_ERROR')
+        version = integer_query(values, 'deck_version', maximum=MAX_SAFE_INTEGER)
+        limit = integer_query(values, 'limit', 20, 100)
+        with db.transaction(snapshot=True) as conn:
+            return service.list_pages(conn, actor, lesson_id, deck_id, version, limit, values.get('cursor'))
+
+    @router.get('/ppt-pages/{page_id}')
+    def page(page_id: str, request: Request):
+        actor = identity.authenticate(request.headers)
+        with db.transaction(snapshot=True) as conn:
+            return service.get_page(conn, actor, page_id)
+
+    return router
