@@ -231,3 +231,177 @@ class Package:
         parser.ExternalEntityRefHandler = forbidden
         parser.Parse(content, True)
         return builder.close()
+
+
+def content_types(package):
+    root = package.read(*package.members[TYPES], True)
+    require(root.tag == f'{{{CT}}}Types')
+    defaults, overrides = {}, {}
+    for entry in root:
+        kind = entry.attrib['ContentType'].casefold()
+        inactive(kind)
+        if entry.tag == f'{{{CT}}}Override':
+            path = entry.attrib['PartName']
+            require(path.startswith('/'))
+            name = package_name(path[1:])
+            require(name in package.members and name not in overrides)
+            overrides[name] = kind
+        else:
+            require(entry.tag == f'{{{CT}}}Default')
+            suffix = entry.attrib['Extension'].casefold()
+            require(suffix and suffix not in defaults)
+            defaults[suffix] = kind
+    result = {}
+    for name in package.members:
+        if name == TYPES:
+            continue
+        kind = overrides.get(name, defaults.get(name.rpartition('.')[2].casefold()))
+        require(kind)
+        result[name] = kind
+    return result
+
+
+def target_part(source, target):
+    path = [] if target.startswith('/') else source.split('/')[:-1]
+    for component in target.removeprefix('/').split('/'):
+        if component == '..':
+            require(path, 'UNSAFE_PACKAGE_PATH')
+            path.pop()
+        else:
+            path.append(package_name(component))
+    return '/'.join(path)
+
+
+def relationships(root, name, types):
+    require(name.endswith('.rels') and root.tag == f'{{{PKG}}}Relationships')
+    if name == '_rels/.rels':
+        source = ''
+    else:
+        folder, _, part = name.rpartition('/')
+        require(folder == '_rels' or folder.endswith('/_rels'))
+        source = folder[:-5] + part.removesuffix('.rels')
+        require(source in types and types[source] != REL_TYPE)
+    result = {}
+    for rel in root:
+        require(rel.tag == f'{{{PKG}}}Relationship')
+        require(rel.get('TargetMode', 'Internal') == 'Internal', 'EXTERNAL_RELATIONSHIP')
+        rel_id, kind = rel.attrib['Id'], rel.attrib['Type']
+        require(rel_id and rel_id not in result)
+        inactive(kind)
+        require(kind.rsplit('/', 1)[-1].casefold() not in ('package', 'control'), 'ACTIVE_CONTENT')
+        target = target_part(source, rel.attrib['Target'])
+        require(target in types and types[target] != REL_TYPE, 'MISSING_PACKAGE_PART')
+        result[rel_id] = (kind, target)
+    return source, result
+
+
+def bbox(shape, width, height):
+    transform = shape.find('p:spPr/a:xfrm', NS)
+    if transform is None or any(transform.get(key, '0') not in ('0', 'false')
+                                for key in ('rot', 'flipH', 'flipV')):
+        return None
+    offset, extent = transform.find('a:off', NS), transform.find('a:ext', NS)
+    if offset is None or extent is None:
+        return None
+    try:
+        x, y = (emu(offset.attrib[key]) for key in ('x', 'y'))
+        w, h = (emu(extent.attrib[key]) for key in ('cx', 'cy'))
+    except (KeyError, ValueError):
+        return None
+    if not (0 <= x < x + w <= width and 0 <= y < y + h <= height):
+        return None
+    left, right = ((i * GRID + width // 2) // width for i in (x, x + w))
+    top, bottom = ((i * GRID + height // 2) // height for i in (y, y + h))
+    if left < right and top < bottom:
+        return [left, top, right - left, bottom - top]
+    return None
+
+
+def emu(value):
+    # Bound conversion work even on interpreters without a digit limit.
+    if len(value) > 24 or not re.fullmatch(r'[+-]?[0-9]+', value):
+        raise ValueError('Invalid EMU')
+    return int(value)
+
+
+def read_slide(slide, width, height, limits):
+    tree = slide.find('p:cSld/p:spTree', NS)
+    require(slide.tag == f'{{{P}}}sld' and tree is not None)
+    blocks, regions = [], []
+    for shape in tree.findall('p:sp', NS):
+        paragraphs = []
+        for paragraph in shape.findall('p:txBody/a:p', NS):
+            runs = []
+            for child in paragraph:
+                if child.tag in (f'{{{A}}}r', f'{{{A}}}fld'):
+                    runs.append(child.findtext('a:t', default='', namespaces=NS))
+                elif child.tag == f'{{{A}}}br':
+                    runs.append('\n')
+            paragraphs.append(''.join(runs))
+        block = '\n'.join(paragraphs)
+        if block.strip():
+            blocks.append(block)
+            rect = bbox(shape, width, height)
+            if rect is not None:
+                regions.append(dict(id=f'r{len(blocks):06d}', kind='text', text=block, bbox=rect))
+                require(len(regions) <= limits.regions_per_page, 'REGION_LIMIT')
+    return dict(text='\n'.join(blocks), regions=regions)
+
+
+def parse(data, limits):
+    require(len(data) <= limits.input_bytes, 'INPUT_LIMIT')
+    try:
+        package = Package(data, limits)
+        types = content_types(package)
+        rels, slides, presentations, references = {}, {}, {}, {}
+        for name, kind in types.items():
+            xml = kind.endswith(('+xml', '/xml')) or name.casefold().endswith(('.xml', '.rels'))
+            root = package.read(*package.members[name], xml)
+            if kind == REL_TYPE or name.casefold().endswith('.rels'):
+                source, values = relationships(root, name, types)
+                require(source not in rels)
+                rels[source] = values
+            elif root is not None:
+                ids = {value for element in root.iter() for key, value in element.attrib.items()
+                       if key.startswith(f'{{{R}}}')}
+                if ids:
+                    references[name] = ids
+                if kind == SLIDE:
+                    slides[name] = root
+                elif kind == MAIN:
+                    presentations[name] = root
+        for source, ids in references.items():
+            require(ids <= rels.get(source, {}).keys(), 'MISSING_PACKAGE_PART')
+        roots = [target for kind, target in rels[''].values() if kind == R + '/officeDocument']
+        require(len(roots) == 1 and roots[0] in presentations)
+        main = roots[0]
+        presentation = presentations[main]
+        require(presentation.tag == f'{{{P}}}presentation')
+        ids = presentation.findall('p:sldIdLst/p:sldId', NS)
+        require(ids, 'NO_SLIDES')
+        require(len(ids) <= limits.pages, 'PAGE_LIMIT')
+        size = presentation.find('p:sldSz', NS)
+        require(size is not None)
+        width, height = emu(size.attrib['cx']), emu(size.attrib['cy'])
+        require(0 < width <= 2**31 - 1 and 0 < height <= 2**31 - 1)
+        pages, seen = [], set()
+        text_size = 0
+        for number, slide_id in enumerate(ids, 1):
+            kind, part = rels[main][slide_id.attrib[f'{{{R}}}id']]
+            require(kind == R + '/slide' and part in slides and part not in seen)
+            seen.add(part)
+            page = read_slide(slides[part], width, height, limits)
+            text_size += len(page['text'].encode('utf-8'))
+            require(text_size <= limits.text_bytes, 'TEXT_LIMIT')
+            pages.append(dict(page, page_number=number))
+        return pages
+    except (BadZipFile, StructError, EOFError, zlib.error, UnicodeError) as exc:
+        raise Rejected('INVALID_ZIP') from exc
+    except (expat.ExpatError, LookupError) as exc:
+        # Missing package keys are handled below; Expat can also reject unknown encodings.
+        code = 'MISSING_PACKAGE_PART' if isinstance(exc, KeyError) else 'INVALID_XML'
+        raise Rejected(code) from exc
+    except Rejected:
+        raise
+    except ValueError as exc:
+        raise Rejected('INVALID_PRESENTATION') from exc
