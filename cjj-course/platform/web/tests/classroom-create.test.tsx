@@ -241,3 +241,246 @@ it('requires explicit real initial page and empty pack, posts only five fields w
   const { session, imported, fetcher, posts, verify } = setup();
   session.selectPage(pages, 'old-page'); session.confirmSelection(pages, true);
   await session.create(course, imported);
+  session.selectPage(pages, pages[1].id); await session.create(course, imported);
+  expect(fetcher).not.toHaveBeenCalled();
+  session.confirmSelection(pages, true);
+  fetcher.mockResolvedValueOnce(response(lesson)).mockResolvedValueOnce(response(room, 201)); verify();
+  await session.create(course, imported);
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+    '/api/lessons/lesson', '/api/lessons/lesson/classrooms',
+    `/api/classrooms/${id}/snapshot`, `/api/classrooms/${id}/deck`, `/api/classrooms/${id}/term-pack`,
+  ]);
+  const [, init] = posts()[0];
+  expect(init?.headers).toMatchObject({ 'If-Match': '"8"', 'X-Development-User': 'teacher-010c', 'X-CSRF-Token': 'development-placeholder' });
+  expect(JSON.parse(String(init?.body))).toEqual({ teacher_id: 'teacher-010c', ppt_page_id: pages[1].id, deck_id: 'imported', deck_version: 3, term_refs: [] });
+  expect(session.verified).toBe(true);
+  expect(session.choice(pages)).toBeNull();
+});
+
+it.each([{ id: 'different' }, { course_id: 'different' }, { version: 0 }])('checks the latest lesson before sending any POST (%j)', async patch => {
+  const { session, imported, fetcher, select, posts } = setup();
+  select(); fetcher.mockResolvedValueOnce(response({ ...lesson, ...patch }));
+  await session.create(course, imported);
+  expect(posts()).toHaveLength(0);
+  expect(session.error).toContain('创建准备失败');
+});
+
+it('keeps the original write across panel remounts and treats replay rejection as unresolved', async () => {
+  const { session, imported, fetcher, select, posts, verify } = setup();
+  select(); fetcher.mockResolvedValueOnce(response(lesson)).mockRejectedValueOnce(new TypeError('lost'));
+  await session.create(course, imported);
+  const renderPanel = () => renderToStaticMarkup(<ClassroomCreatePanel session={session} imported={imported} course={course} lesson={lesson} enabled/>);
+  expect(renderPanel()).toContain('使用原请求与幂等键重试创建');
+  session.selectPage(pages, pages[0].id); session.confirmSelection(pages, false);
+  await session.create(course, imported);
+  expect(session.choice(pages)).toMatchObject({ pageId: pages[1].id, confirmed: true });
+  expect(posts()).toHaveLength(1);
+  fetcher.mockResolvedValueOnce(failure(403, 'FORBIDDEN'));
+  await session.replay();
+  expect(renderPanel()).toContain('使用原请求与幂等键重试创建');
+  fetcher.mockResolvedValueOnce(response(room, 201)); verify();
+  await session.replay();
+  expect(posts()).toHaveLength(3);
+  const write = ([url, init]: typeof fetcher.mock.calls[number]) => ({ url, body: init?.body, headers: init?.headers });
+  expect(posts().map(write)).toEqual([write(posts()[0]), write(posts()[0]), write(posts()[0])]);
+  expect(session.verified).toBe(true);
+});
+
+it('keeps a known UUID through repeated failed or mismatched reads and retries only those GETs', async () => {
+  const { session, imported, fetcher, select, posts, verify } = setup();
+  select(); fetcher.mockResolvedValueOnce(response(lesson)).mockResolvedValueOnce(response(room, 201))
+    .mockResolvedValueOnce(response(snapshot)).mockResolvedValueOnce(failure(503, 'READ_FAILED')).mockResolvedValueOnce(response(pack));
+  await session.create(course, imported);
+  expect(session.classroom?.id).toBe(id);
+  for (const [readDeck, readPack, readSnapshot] of [
+    [{ ...deck, items: [...pages].reverse() }, pack, snapshot],
+    [deck, { ...pack, entries: [{}] }, snapshot],
+    [deck, pack, { ...snapshot, version: 1, last_seq: 1 }],
+  ]) {
+    verify(readDeck, readPack, readSnapshot); await session.retryVerification();
+    expect(session.classroom?.id).toBe(id); expect(session.locked).toBe(true); expect(session.replayNeeded).toBe(false);
+    await session.create(course, imported); await session.replay();
+  }
+  verify(); await session.retryVerification();
+  expect(session.verified).toBe(true); expect(posts()).toHaveLength(1);
+  expect(fetcher.mock.calls.slice(2).map(([url]) => url)).toEqual(Array.from({ length: 5 }, () => [
+    `/api/classrooms/${id}/snapshot`, `/api/classrooms/${id}/deck`, `/api/classrooms/${id}/term-pack`,
+  ]).flat());
+});
+
+it('shows actual 409 lesson version, keeps selection and requires a fresh explicit request', async () => {
+  const { session, imported, fetcher, select, posts, verify } = setup();
+  select(); fetcher.mockResolvedValueOnce(response(lesson)).mockResolvedValueOnce(failure(409, 'VERSION_CONFLICT'))
+    .mockResolvedValueOnce(response({ ...lesson, version: 9 }));
+  await session.create(course, imported); await session.replay();
+  expect(session.latestLesson?.version).toBe(9);
+  expect(session.choice(pages)).toMatchObject({ pageId: pages[1].id, confirmed: true });
+  expect(posts()).toHaveLength(1);
+  fetcher.mockResolvedValueOnce(response({ ...lesson, version: 10 })).mockResolvedValueOnce(response(room, 201)); verify();
+  await session.create(course, imported);
+  const headers = posts().map(([, init]) => new Headers(init?.headers));
+  expect(headers.map(value => value.get('If-Match'))).toEqual(['"8"', '"10"']);
+  expect(headers[0].get('Idempotency-Key')).not.toBe(headers[1].get('Idempotency-Key'));
+});
+
+it.each(['classroom', 'lesson', 'identity'])('aborts and ignores an in-flight receipt after %s switch', async kind => {
+  const { session, imported, fetcher, view, scope, notify, select } = setup();
+  let finish: (value: Response) => void = () => {};
+  let signal: AbortSignal | null | undefined;
+  select(); fetcher.mockResolvedValueOnce(response(lesson)).mockImplementationOnce((_, init) => {
+    signal = init?.signal;
+    return new Promise(resolve => { finish = resolve; });
+  });
+  const operation = session.create(course, imported);
+  await vi.waitFor(() => expect(signal).toBeDefined());
+  if (kind === 'classroom') scope.classroomId = 'elsewhere';
+  if (kind === 'lesson') view.snapshot = { ...snapshot, lesson_id: 'other' };
+  if (kind === 'identity') scope.api = new ClassroomApi('student-demo', '/api', fetcher, 'persistent-development', 'source');
+  session.dispose();
+  const notifications = notify.mock.calls.length;
+  finish(response(room, 201)); await operation; await session.replay();
+  expect(signal?.aborted).toBe(true); expect(session.classroom).toBeUndefined();
+  expect(notify).toHaveBeenCalledTimes(notifications); expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+it('manually paginates and deduplicates; only reviewed terms with all sources in this deck can be chosen', async () => {
+  const { session, imported, fetcher } = setup();
+  const source = term.sources[0];
+  const old = { ...source, ppt_page_id: 'other-deck-page-1' }; // Same page number, deck version, region and quote.
+  const invalid: Partial<Term>[] = [
+    { inclusion: 'candidate' }, { explanation_review: 'pending' }, { explanation_review: 'rejected' },
+    { sources: [] }, { sources: [old] }, { sources: [source, old] },
+    { sources: [{ ...source, deck_version: 2 }] }, { sources: [{ ...source, region_id: 'unknown' }] },
+    { sources: [{ ...source, quote: '不在原文' }] }, { sources: [{ ...source, quote: '  ' }] },
+  ];
+  const others = invalid.map((patch, index) => ({ ...term, ...patch, id: `invalid-${index}` }));
+  expect(session.termOptions(pages)).toBeNull();
+  fetcher.mockResolvedValueOnce(failure(503, 'LIST_UNAVAILABLE'));
+  await session.loadTerms(course, imported);
+  expect(session.termListError).toContain('LIST_UNAVAILABLE');
+  fetcher.mockResolvedValueOnce(response({ items: [{ ...term, version: 2 }, ...others], next_cursor: 'next' }))
+    .mockResolvedValueOnce(response({ items: [term, term], next_cursor: null }));
+  await session.loadTerms(course, imported);
+  expect(session.termListError).toBe('');
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+    '/api/courses/course/terms?limit=100', '/api/courses/course/terms?limit=100', '/api/courses/course/terms?limit=100&cursor=next',
+  ]);
+  expect(session.termOptions(pages)?.filter(option => !option.reason).map(option => option.term)).toEqual([term]);
+  expect(session.choice(pages)).toBeNull();
+  others.forEach(item => session.selectTerm(pages, item.id, item.version, true));
+  session.selectTerm(pages, term.id, 2, true);
+  expect(session.choice(pages)).toBeNull();
+});
+
+it('retains a selected version on refresh and invalidates confirmation on explicit replacement, page change and removal', async () => {
+  const { session, imported, load, chooseTerms } = setup();
+  await load(term);
+  chooseTerms(term);
+  const latest = { ...term, version: 4, explanation: '新解释' };
+  await load(latest);
+  expect(session.choice(pages)).toMatchObject({ confirmed: true, terms: [term] });
+  const panel = renderToStaticMarkup(<ClassroomCreatePanel session={session} imported={imported} course={course} enabled/>);
+  expect(panel).toContain('列表版本为 v4，仍保留已选 v3');
+  session.selectTerm(pages, latest.id, latest.version, true);
+  expect(session.choice(pages)).toMatchObject({ confirmed: false, terms: [latest] });
+  session.confirmSelection(pages, true);
+  session.selectPage(pages, pages[0].id);
+  expect(session.choice(pages)).toMatchObject({ confirmed: false, terms: [latest], pageId: pages[0].id });
+  session.confirmSelection(pages, true);
+  session.selectTerm(pages, latest.id, latest.version, false);
+  expect(session.choice(pages)).toMatchObject({ confirmed: false, terms: [] });
+});
+
+it('preflights exact selected versions after a list update and accepts reordered frozen entries, fields and sources', async () => {
+  const { session, imported, fetcher, load, chooseTerms, posts, verify } = setup();
+  const other = { ...term, id: 'term-a', version: 5, name: '术语乙' };
+  await load(term, other);
+  chooseTerms(term, other);
+  await load({ ...term, version: 4 }, other);
+  fetcher.mockResolvedValueOnce(response(term)).mockResolvedValueOnce(response(other))
+    .mockResolvedValueOnce(response(lesson)).mockResolvedValueOnce(response(room, 201));
+  const { sources, ...termFields } = entry(term);
+  verify(deck, { ...pack, entries: [entry(other), { sources, ...termFields }] },
+    { ...termSnapshot, term_usage: [{ term_id: other.id, state: 'unseen' }, ...termSnapshot.term_usage] });
+  await session.create(course, imported);
+  expect(fetcher.mock.calls.slice(2, 6).map(([url]) => url)).toEqual([
+    '/api/terms/term-z?version=3', '/api/terms/term-a?version=5', '/api/lessons/lesson', '/api/lessons/lesson/classrooms',
+  ]);
+  expect(JSON.parse(String(posts()[0][1]?.body)).term_refs).toEqual([
+    { term_id: term.id, term_version: 3 }, { term_id: other.id, term_version: 5 },
+  ]);
+  expect(session.verified).toBe(true);
+  expect(session.frozenTerms).toEqual([term, other]);
+});
+
+it('blocks wrong-version exact reads and invalidated import targets; preserves selection for explicit retry', async () => {
+  const { session, imported, fetcher, load, chooseTerms, posts, verify } = setup();
+  await load(term); chooseTerms(term);
+  fetcher.mockResolvedValueOnce(response({ ...term, version: 4 }));
+  await session.create(course, imported);
+  expect(session.error).toContain('与原选择不匹配');
+  let release!: (response: Response) => void;
+  fetcher.mockResolvedValueOnce(response(term)).mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+  const preparing = session.create(course, imported);
+  await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+  imported.pages = null;
+  release(response(lesson)); await preparing;
+  expect(session.error).toContain('导入课件或术语选择已变化');
+  expect(posts()).toHaveLength(0);
+  imported.pages = [...pages];
+  expect(session.choice(imported.pages)).toMatchObject({ confirmed: true, terms: [term] });
+  fetcher.mockResolvedValueOnce(response(term)).mockResolvedValueOnce(response(lesson)).mockResolvedValueOnce(response(room, 201));
+  verify(deck, termPack, termSnapshot);
+  await session.create(course, imported);
+  expect(posts()).toHaveLength(1);
+  expect(session.verified).toBe(true);
+});
+
+it('preserves selected version through 409, explicit resubmit, unknown write and original-key replay', async () => {
+  const { session, imported, fetcher, load, chooseTerms, posts, verify } = setup();
+  await load(term); chooseTerms(term);
+  fetcher.mockResolvedValueOnce(response(term)).mockResolvedValueOnce(response(lesson))
+    .mockResolvedValueOnce(failure(409, 'VERSION_CONFLICT')).mockResolvedValueOnce(response({ ...lesson, version: 9 }));
+  await session.create(course, imported);
+  expect(session.latestLesson?.version).toBe(9);
+  expect(session.choice(pages)?.terms).toEqual([term]);
+  await load({ ...term, version: 4 });
+  fetcher.mockResolvedValueOnce(response(term)).mockResolvedValueOnce(response({ ...lesson, version: 9 })).mockRejectedValueOnce(new TypeError('lost'));
+  await session.create(course, imported);
+  expect(session.replayNeeded).toBe(true);
+  const readsBeforeReplay = fetcher.mock.calls.length;
+  fetcher.mockResolvedValueOnce(response(room, 201)); verify(deck, termPack, termSnapshot);
+  await session.replay();
+  expect(fetcher.mock.calls[readsBeforeReplay][0]).toBe('/api/lessons/lesson/classrooms');
+  expect(posts().map(([, init]) => new Headers(init?.headers).get('If-Match'))).toEqual(['"8"', '"9"', '"9"']);
+  expect(posts()[2][1]).toMatchObject({ body: posts()[1][1]?.body, headers: posts()[1][1]?.headers });
+  expect(session.frozenTerms).toEqual([term]);
+});
+
+it('holds the known UUID and retries only GET for mismatched frozen term fields or initial usage', async () => {
+  const { session, imported, fetcher, load, chooseTerms, posts, verify } = setup();
+  await load(term); chooseTerms(term);
+  const good = entry(term);
+  const changes = [
+    { term_id: 'other' }, { term_version: 4 }, { explanation: '不同解释' }, { explanation_review: 'pending' },
+    { sign_resource: { ...good.sign_resource, review: 'confirmed' } },
+    { sign_resource: { ...good.sign_resource, status: 'available', resource_id: 'r', resource_version: 2 } },
+    { sources: good.sources.slice(1) }, { sources: [{ ...good.sources[0], quote: '不同引文' }, good.sources[1]] },
+  ];
+  fetcher.mockResolvedValueOnce(response(term)).mockResolvedValueOnce(response(lesson)).mockResolvedValueOnce(response(room, 201));
+  verify(deck, termPack, { ...termSnapshot, term_usage: [{ term_id: term.id, state: 'seen' }] });
+  await session.create(course, imported);
+  expect(session.error).toContain('初始术语使用状态');
+  for (const change of changes) {
+    verify(deck, { ...pack, entries: [{ ...good, ...change }] }, termSnapshot);
+    await session.retryVerification();
+    expect(session.error).toContain('冻结术语包');
+    expect(session.classroom?.id).toBe(id);
+    expect(session.replayNeeded).toBe(false);
+    expect(session.locked).toBe(true);
+  }
+  verify(deck, termPack, termSnapshot);
+  await session.retryVerification();
+  expect(session.verified).toBe(true);
+  expect(posts()).toHaveLength(1);
+});
