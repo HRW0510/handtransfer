@@ -268,3 +268,177 @@ def test_stream_framing_and_limits(db, local):
 
     asyncio.run(fragmented())
     assert facts(db.runtime) == (2, 2, 2, 1, 1) and not list(root.glob('*.part'))
+
+
+def test_disconnect_and_receive_timeout(db, local):
+    _, _, root, settings = local
+
+    async def interrupted(disconnect):
+        app = create_application(replace(settings, pptx_receive_seconds=1))
+        transport = httpx.ASGITransport(app=app)
+
+        if disconnect:
+            async def disconnected(scope, receive, send):
+                consumed = False
+
+                async def next_message():
+                    nonlocal consumed
+                    if not consumed:
+                        consumed = True
+                        return {'type': 'http.request', 'body': multipart()[:1000], 'more_body': True}
+                    return {'type': 'http.disconnect'}
+
+                await app(scope, next_message, send)
+            transport = httpx.ASGITransport(app=disconnected)
+
+        async def stalled():
+            yield multipart()[:1000]
+            await asyncio.sleep(30)
+
+        async with httpx.AsyncClient(transport=transport, base_url='http://test') as cl:
+            return await cl.post(UPLOAD, headers=upload_headers(), content=stalled())
+
+    for disconnect in (True, False):
+        error(asyncio.run(interrupted(disconnect)), 400, 'BAD_REQUEST')
+        assert facts(db.runtime) == (1, 1, 1, 0, 0) and not list(root.iterdir())
+
+
+def test_storage_unavailable_and_rollback(db, local, monkeypatch):
+    _, client, root, settings = local
+    for path in ('', str(root / 'missing'), 'relative'):
+        with TestClient(create_application(replace(settings, pptx_storage_root=path))) as unavailable:
+            error(send(unavailable), 503, 'TEMPORARILY_UNAVAILABLE')
+
+    def disk_full(*args):
+        raise OSError('private disk error')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(storage.Stage, 'write', disk_full)
+        error(send(client), 503, 'TEMPORARILY_UNAVAILABLE')
+        assert not list(root.iterdir())
+
+    reserve = service.reserve
+
+    def rollback(*args):
+        reserve(*args)
+        assert len(list(root.glob('*.pptx'))) == 1
+        raise psycopg.OperationalError('forced rollback after promotion and DB writes')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, 'reserve', rollback)
+        error(send(client), 503, 'TEMPORARILY_UNAVAILABLE')
+        assert facts(db.runtime) == (1, 1, 1, 0, 0) and not list(root.iterdir())
+    checked(send(client), 'ImportTask', 202)
+
+
+@pytest.mark.parametrize('committed', [False, True])
+def test_unknown_commit_and_collector(db, local, monkeypatch, committed):
+    app, client, root, settings = local
+    original = app.state.db.transaction
+
+    @contextmanager
+    def lose_commit(*, snapshot=False):
+        with original(snapshot=snapshot) as conn:
+            yield conn
+            if not snapshot and not committed:
+                raise psycopg.OperationalError('connection lost before commit')
+        if not snapshot:
+            raise psycopg.OperationalError('connection lost after commit')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(app.state.db, 'transaction', lose_commit)
+        error(send(client), 503, 'TEMPORARILY_UNAVAILABLE')
+    [candidate] = list(root.iterdir())
+    assert candidate.suffix == '.pptx' and hashlib.sha256(candidate.read_bytes()).hexdigest() == SHA
+    assert facts(db.runtime) == ((2, 2, 2, 1, 1) if committed else (1, 1, 1, 0, 0))
+    with db.runtime.transaction() as conn:
+        scope = storage.storage_scope(conn)
+    other = root / ('050d-' + '0' * 32 + '-' + uuid4().hex + '.pptx')
+    other.touch()
+    foreign = root / 'keep.pptx'
+    foreign.touch()
+    fresh = root / (scope + uuid4().hex + '.pptx')
+    fresh.touch()
+    stale = root / (scope + uuid4().hex + '.part')
+    stale.touch()
+    with db.runtime.transaction() as conn:
+        active = storage.Stage(root, scope, len(SOURCE), conn)
+    active.write(SOURCE)
+    locked = root / (scope + uuid4().hex + '.pptx')
+    locked.touch()
+    old = time.time() - 120
+    for path in (candidate, other, foreign, stale, active.path, locked):
+        os.utime(path, (old, old))
+    try:
+        with pytest.raises(ValueError):
+            storage.collect_orphans(db.runtime, settings, root=root.parent, grace_seconds=60)
+        with pytest.raises(ValueError):
+            storage.collect_orphans(db.runtime, settings, root=root, grace_seconds=0)
+        with db.runtime.transaction() as conn:
+            storage.key_lock(conn, locked.stem)
+            removed = storage.collect_orphans(db.runtime, settings, root=root, grace_seconds=60)
+            assert removed == {'part': 1, 'pptx': int(not committed)}
+            assert locked.exists()
+        assert active.path.exists() and other.exists() and foreign.exists() and fresh.exists()
+        assert not stale.exists() and candidate.exists() == committed
+        assert storage.collect_orphans(db.runtime, settings, root=root, grace_seconds=60) == {'part': 0, 'pptx': 1}
+    finally:
+        active.close()
+    result = send(client)
+    task = checked(result, 'ImportTask', 202)
+    assert result.headers.get('idempotency-replayed') == ('true' if committed else None)
+    assert checked(client.get(BASE + '/ppt-imports/' + task['id'], headers=headers()), 'ImportTask') == task
+    assert not list(root.glob('*.part')) and facts(db.runtime) == (2, 2, 2, 1, 1)
+
+
+def test_ready_pagination_scope_and_frozen_history(db, local):
+    _, client, _, _ = local
+    frozen_url = BASE + '/classrooms/room-a/deck'
+    frozen = checked(client.get(frozen_url, headers=headers(user='student-010c')), 'Deck')
+    assert frozen['items'][0]['id'] == 'page-a'
+    task = checked(send(client), 'ImportTask', 202)
+    queued = {'deck_id': task['deck_id'], 'deck_version': task['deck_version']}
+    with db.admin.transaction() as conn:
+        conn.execute("""INSERT INTO ppt_page(id,lesson_id,deck_id,deck_version,page_number,text,source_file_id)
+            VALUES ('unpublished','lesson-a',%s,%s,1,'unpublished',%s)""",
+            (task['deck_id'], task['deck_version'], task['file_id']))
+        conn.execute("""INSERT INTO deck_version(lesson_id,deck_id,deck_version,source_file_id,status)
+            VALUES ('lesson-a','deck-a',2,'file-a','ready')""")
+        conn.execute("""INSERT INTO ppt_page(id,lesson_id,deck_id,deck_version,page_number,text,source_file_id)
+            VALUES ('a-last','lesson-a','deck-a',2,3,'last','file-a'),
+                   ('z-first','lesson-a','deck-a',2,1,'first','file-a'),
+                   ('middle','lesson-a','deck-a',2,2,'middle','file-a')""")
+        conn.execute("UPDATE course_member SET revoked_at=now() WHERE course_id='course-b' AND user_id='teacher-010c'")
+    def get(path, **params):
+        return client.get(path, params=params, headers=headers())
+
+    for missing in ({}, {'deck_id': 'deck-a'}, {'deck_version': 2}):
+        error(get(PAGES, **missing), 422, 'VALIDATION_ERROR')
+    error(get(PAGES, deck_id='deck-b', deck_version=1), 404, 'NOT_FOUND')
+    error(get(BASE + '/files/file-b'), 404, 'NOT_FOUND')
+    error(get(BASE + '/ppt-pages/page-b'), 404, 'NOT_FOUND')
+    error(get(BASE + '/ppt-pages/unpublished'), 404, 'NOT_FOUND')
+    error(client.get(BASE + '/ppt-pages/page-a', headers=headers(user='student-010c')), 403, 'FORBIDDEN')
+    assert checked(get(PAGES, **queued), 'PageList') == {'items': [], 'next_cursor': None}
+    task_url = BASE + '/ppt-imports/' + task['id']
+    assert checked(get(task_url), 'ImportTask')['ppt_page_ids'] == []
+    ready = {'deck_id': 'deck-a', 'deck_version': 2}
+    first = checked(get(PAGES, **ready, limit=1), 'PageList')
+    assert [page['id'] for page in first['items']] == ['z-first']
+    cursor = first['next_cursor']
+    second = checked(get(PAGES, **ready, limit=2, cursor=cursor), 'PageList')
+    assert [page['id'] for page in second['items']] == ['middle', 'a-last']
+    assert second['next_cursor'] is None
+    error(get(PAGES, deck_id='deck-a', deck_version=1, cursor=cursor), 400, 'BAD_REQUEST')
+    error(get(PAGES, **queued, cursor=cursor), 400, 'BAD_REQUEST')
+    error(get(PAGES, **ready, cursor='not-a-cursor'), 400, 'BAD_REQUEST')
+    page = checked(get(BASE + '/ppt-pages/page-a'), 'Page')
+    assert page['source_file_id'] == 'file-a' and page['regions'][0]['bbox'] == [0, 0, 1, 1]
+    assert checked(client.get(frozen_url, headers=headers(user='student-010c')), 'Deck') == frozen
+
+    # Seed the future worker's terminal state to verify poll projection.
+    with db.admin.transaction() as conn:
+        conn.execute("UPDATE deck_version SET status='ready' WHERE deck_id=%s", (task['deck_id'],))
+        conn.execute("UPDATE ppt_import SET status='ready',version=2 WHERE id=%s", (task['id'],))
+    assert checked(get(task_url), 'ImportTask')['ppt_page_ids'] == ['unpublished']
+    assert checked(send(client), 'ImportTask', 202) == task
