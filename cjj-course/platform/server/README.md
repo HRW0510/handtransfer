@@ -1,6 +1,6 @@
 # 持久化课堂后端（045 待项目经理审核）
 
-官方统一入口已挂载课堂、内容、术语、反馈 REST。事务/ACL 与正式迁移沿用010C；生产身份仍默认拒绝。完整开发启动及下一单对接契约见文末045章节。WS、真实Cookie/CSRF、worker、媒体供应方仍未实现。
+官方统一入口已挂载课堂、内容、术语、反馈和 PPTX 持久接收 REST。事务、ACL 与正式迁移沿用 010C。生产身份默认拒绝。开发启动和 PPTX 配置见文末。
 
 ## 干净环境
 
@@ -60,7 +60,7 @@ $env:CLASSROOM_DEV_IDENTITY='false'
 .venv/Scripts/python.exe -m alembic current
 ```
 
-`010c_001` 固化完整32表、索引、延迟FK和历史保护触发器，去掉原 SQL 顶层 BEGIN/COMMIT，交由 Alembic 单事务管理。测试保持与 spec 正文一致；二次 upgrade 无操作，失败升级整事务回滚。迁移唯一 owner 仍为010C，后续模块提交迁移需求，由基础设施负责人维护。运行进程永不自动迁移。
+`010c_001` 固化完整32表、索引、延迟FK和历史保护触发器，去掉原 SQL 顶层 BEGIN/COMMIT，交由 Alembic 单事务管理。测试保持与 spec 正文一致。当前 head 为 `050e_001`，按 050D 审核批准范围补充 PPTX 调度字段、索引和预留约束。迁移遇到历史重复预留或负 attempt 会整体回滚，交迁移 owner 核对。API 和 worker 均由迁移 owner 先升级，运行进程永不自动迁移。
 
 上线后的回退策略为前向修复/受控备份恢复。downgrade 内置双重限制：库名必须 `c010c_` 前缀且 `CLASSROOM_DISPOSABLE_ROLLBACK` 精确等于库名；测试仅在自己刚建的库中临时启用该值。此处不提供面向真实环境的破坏性重置命令。
 
@@ -78,11 +78,11 @@ $env:CLASSROOM_DEV_IDENTITY='false'
 
 SQL 拒绝：错误复合引用、非法枚举/成对空值/状态时间、两个 active publication、历史 UPDATE/DELETE、publication 内容 UPDATE。SQL 不自动保证：有效成员角色、owner 一致性、ready页完整性/deck ready后保护、term sources/quote/课次语义、quiz页与冻结deck、JSON内容与引用字段一致、合并无环、不重开/冻结绑定不变、active状态双向一致、事件与状态语义、outbox完整配对、sign 当前版本选择。已有 ACL/事件/当前字幕基础覆盖其中部分，其余明确留给040课堂/050内容/070反馈及060适配业务用例；不得仅凭32表已迁移宣称这些规则已完成。
 
-测试使用驱动事务示范 start/end/字幕修订，不构成这些业务路由实现。没有验证生产 Cookie/CSRF、外部 Adapter、WS、多实例协调、备份恢复、worker租约恢复、容量、真实身份或真实数据上线。
+010C 测试使用驱动事务示范 start/end/字幕修订。生产 Cookie/CSRF、外部 Adapter、WS、备份恢复、字幕 worker、生产容量和真实身份仍待专项验证。
 
 ## 045 官方统一入口
 
-在 server 目录执行 `.venv/Scripts/python.exe -m app`，内部使用 `app.main:create_application`，固定监听 `127.0.0.1`，默认端口8010（可用 CLASSROOM_PORT 改端口）。四模块共用 Database 和 IdentityAdapter，共34项业务operation：课堂14、内容11、术语5、反馈4。operationId映射批准OpenAPI；未实现的7项规范操作仍404。原 create_app 保留为基础设施组合工厂供模块独立组装；它不是官方业务入口。不要向 create_application 再 include 同路径router。
+在 server 目录执行 `.venv/Scripts/python.exe -m app`，内部使用 `app.main:create_application`，固定监听 `127.0.0.1`，端口默认 8010，可用 CLASSROOM_PORT 调整。统一入口共挂载 39 项业务操作，涵盖课堂 14 项、内容 11 项、术语 5 项、反馈 4 项和 PPTX 5 项。operationId 映射批准的 OpenAPI。create_app 供模块独立组装。
 
 普通启动不迁移、不seed、不创建/重置数据库。CLASSROOM_DATABASE_URL 是运行角色 psycopg DSN；CLASSROOM_MIGRATION_URL 是迁移owner的SQLAlchemy DSN，二者分离。示例.env不会自动加载。默认 production 身份拒绝业务401，X-Mock-User、客户端role和Cookie不能当作登录。development+dev_identity才接受两名虚构用户；production/test启用开发开关会拒绝启动。
 
@@ -116,4 +116,44 @@ Ctrl+C、duration到期或初始化异常会停止本次API进程树/PG；只按
 - 超时/丢响应只重发原method/path/body/If-Match/Idempotency-Key，不能更换键或版本；重放头Idempotency-Replayed:true。409不自动重试，刷新后由用户解决冲突再发起新操作。反馈PATCH后GET /feedback/{id}核对。
 - 学生snapshot中active_quiz非空进入B，关闭后为空回A。术语/小测后续版本不改变冻结包/发布历史。反馈正文字段为text，可带ppt_page_id、成对caption_id/caption_text_version、成对term_id/term_version，引用实际冻结上下文。
 
-生产认证、真实Cookie/CSRF、WS、worker、媒体供应方、PPT导入及部署均未完成；本单不代表前端已接持久化后端。
+## 050D 隔离开发的 PPTX 持久接收
+
+在显式开发身份环境下，把 CLASSROOM_PPTX_STORAGE_ROOT 指向一个已创建的本地私有绝对目录。限制目录访问权限，仅允许 API、worker 和回收命令的运行账户访问。每套隔离数据库使用专用目录。配置缺失、不可用或磁盘写入失败时，上传返回 503 TEMPORARILY_UNAVAILABLE。读取任务、File 元数据及页使用数据库快照。
+
+| 环境变量 | 默认值 |
+|---|---:|
+| CLASSROOM_PPTX_MAX_FILE_BYTES | 20 MiB |
+| CLASSROOM_PPTX_MAX_BODY_BYTES | 21 MiB |
+| CLASSROOM_PPTX_MAX_PARTS | 1，设 0 拒绝全部部件 |
+| CLASSROOM_PPTX_MAX_PART_HEADER_BYTES | 8 KiB |
+| CLASSROOM_PPTX_RECEIVE_SECONDS | 30 秒 |
+
+- 上传使用标准浏览器的单文件 multipart/form-data，字段名为 file。限制按实际接收字节计数。超限返回 413。断流、超时或不完整的 multipart 返回 400。仅接受 `.pptx` 后缀，part 类型可为 PPTX MIME、application/octet-stream 或省略，且文件必须以 ZIP 本地文件头签名开始。文件名使用 UTF-8，做 NFC 和首尾空白规范化，最大 255 字节。MIME 取小写类型，省略时归为 application/octet-stream。
+- 在 `/api/classroom/v1/lessons/{id}/ppt-imports` 上传，写头沿用开发 CSRF、原始课次 If-Match 和 Idempotency-Key。上传键接受 1–512 个可见 ASCII 字符。202 返回 queued ImportTask。轮询 `/api/classroom/v1/ppt-imports/{id}`，通过 `file_id` 查询 `/api/classroom/v1/files/{id}`。同键用原始 If-Match 和同一规范内容重试可取得原 202 与重放头。
+- `/api/classroom/v1/lessons/{id}/ppt-pages` 要求 `deck_id` 和 `deck_version`。ready 版本按页码和 ID 翻页，未 ready 返回空列表。`/api/classroom/v1/ppt-pages/{id}` 读取已发布页。这五个操作均按课程 owner 鉴权。
+
+同一配置下可定向执行回收，宽限期以秒计，须为正整数。下例用 300 秒。命令扫描配置根目录本层，按数据库名、OID、数据库服务端地址和端口限定对象名称范围，取与写方相同的键锁后重新查 File 引用。数据库连接端点变更前需单独核对旧对象范围。
+
+```powershell
+.venv/Scripts/python.exe -m scripts.collect_pptx_orphans --root $env:CLASSROOM_PPTX_STORAGE_ROOT --grace-seconds 300
+```
+
+## 050E 隔离开发的 PPTX worker
+
+在后端目录启动，复用官方 API 的 `CLASSROOM_ENV=development`、runtime 数据库 URL 和本地私有存储配置。worker 由以下命令显式启用，每个实例串行处理任务。加 `--once` 处理至多一项到期任务后退出，常驻模式可用 Ctrl+C 结束。软退出会终止正在运行的解析子进程，并在租约仍有效时按退避重排队。强制退出后由另一个实例在租约到期时恢复。
+
+```powershell
+.venv/Scripts/python.exe -B -m app.pptx.worker --enable --once
+```
+
+| 环境变量前缀 | 配置后缀与默认值 |
+|---|---|
+| `CLASSROOM_PPTX_` | `LEASE_SECONDS=30`、`RENEW_SECONDS=10`、`MAX_ATTEMPTS=3`、`BACKOFF_SECONDS=5,15`、`POLL_SECONDS=0.5` |
+| `CLASSROOM_PPTX_` | `TIMEOUT_SECONDS=10`、`MEMORY_BYTES=268435456` |
+| `CLASSROOM_PPTX_PARSE_` | `INPUT_BYTES=20971520`、`ENTRIES=2000`、`EXPANDED_BYTES=104857600`、`RATIO=200` |
+| `CLASSROOM_PPTX_PARSE_` | `XML_BYTES=2097152`、`XML_DEPTH=64`、`XML_NODES=250000`（每包） |
+| `CLASSROOM_PPTX_PARSE_` | `PAGES=100`、`REGIONS_PER_PAGE=200`、`TEXT_BYTES=1048576`、`OUTPUT_BYTES=4194304` |
+
+同一队列的 worker 应使用相同尝试预算和退避配置。领取与写入使用 PostgreSQL 时钟，任务状态、attempt 和租约保护续租与提交。确定性文件错误、摘要不符和限额错误直接终止。临时 IO 或进程故障消耗尝试预算，耗尽时任务为 `failed`，错误码 `RETRY_EXHAUSTED`。任务 GET 用 200 返回该状态与错误码。源文件按既有回收策略保留。
+
+解析进程只接收通过字节数和 SHA-256 核验的源文件快照，通过受限 stdout 返回结构化结果。Windows Job Object 约束内存、子进程数和退出清理，POSIX 路径使用地址空间限额和墙钟计时器。解析器的 Python 审计钩子阻止套接字和启动子进程。开发隔离仍使用 worker 的 OS 帐号，生产帐号、出网隔离和容量需单独审批。首版提取顶层文本、保留隐藏页及空白页。图片等静态对象通过包校验后略过，缺可靠几何的形状只贡献页文本。ready 课件在创建课堂时显式传 deck 版本和该版本的初始页。
