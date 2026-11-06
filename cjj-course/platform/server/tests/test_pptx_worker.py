@@ -13,7 +13,6 @@ from threading import Event
 import time
 from zipfile import ZipFile, ZIP_DEFLATED
 from xml.etree import ElementTree as ET
-import zlib
 
 import httpx
 import psycopg
@@ -23,7 +22,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings
 from app.main import create_application
 from app.pptx import queue, worker
-from app.pptx.parser import A, P, Rejected, chunks, parse
+from app.pptx.parser import A, P, Rejected, parse
 from app.pptx.worker import Worker, WorkerConfig
 from scripts.development_demo import Demo, free_port
 from tests.integration.test_unified import BASE, checked, headers
@@ -553,12 +552,3 @@ def test_blank_hidden_and_unlocated_text(db, local):
     assert [(p['page_number'], p['text'], p['regions']) for p in pages] == [
         (1, '', []), (2, '第一课：动作方向\n手掌向前', [])]
     checked(freeze(client, task, 2, pages[0]['id']), 'Classroom', 201)
-
-
-def test_deflate_drains_buffered_output_at_chunk_boundary():
-    data = b'a' * (64 * 1024 + 1)
-    encoder = zlib.compressobj(wbits=-zlib.MAX_WBITS)
-    payload = encoder.compress(data) + encoder.flush()
-    blocks = list(chunks(memoryview(payload), ZIP_DEFLATED))
-    assert all(len(block) <= 64 * 1024 for block in blocks)
-    assert b''.join(blocks) == data

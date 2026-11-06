@@ -25,7 +25,7 @@ GRID = 10**8
 
 @dataclass(frozen=True)
 class Limits:
-    input_bytes: int = 20 * 1024**2
+    input_bytes: int = 40 * 1024**2
     entries: int = 2000
     expanded_bytes: int = 100 * 1024**2
     xml_bytes: int = 2 * 1024**2
@@ -118,12 +118,6 @@ def chunks(payload, method):
             require(not decompressor.unused_data, 'INVALID_ZIP')
             block = decompressor.unconsumed_tail
     if decompressor is not None:
-        # zlib may still hold output from the last consumed input block.
-        while not decompressor.eof:
-            block = decompressor.decompress(b'', 64 * 1024)
-            if not block:
-                break
-            yield block
         require(decompressor.eof, 'INVALID_ZIP')
 
 

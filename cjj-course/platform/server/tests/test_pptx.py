@@ -170,7 +170,7 @@ def test_fingerprint_cas_and_next_deck(db, local):
 
 
 def test_preflight_and_revocation(db, local, monkeypatch):
-    app, client, root, _ = local
+    app, client, root, settings = local
 
     async def never_read(path, request_headers):
         async def body():
@@ -192,7 +192,7 @@ def test_preflight_and_revocation(db, local, monkeypatch):
         (UPLOAD, valid | {'Content-Length': '+123'}, 400, 'BAD_REQUEST'),
         (UPLOAD, valid | {'Content-Type': 'multipart/form-data; boundary=x; boundary=y'}, 400, 'BAD_REQUEST'),
         (UPLOAD, valid | {'Content-Encoding': 'gzip'}, 415, 'UNSUPPORTED_MEDIA'),
-        (UPLOAD, valid | {'Content-Length': '22020097'}, 413, 'FILE_TOO_LARGE'),
+        (UPLOAD, valid | {'Content-Length': str(settings.pptx_max_body_bytes + 1)}, 413, 'FILE_TOO_LARGE'),
         (UPLOAD + '?unexpected=1', valid, 400, 'BAD_REQUEST'),
         (UPLOAD, upload_headers(user='student-010c'), 403, 'FORBIDDEN'),
         (UPLOAD.replace('lesson-a', 'missing'), valid, 404, 'NOT_FOUND'),

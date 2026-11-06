@@ -10,6 +10,7 @@ from app.core.db import Database
 from app.core.errors import Fault
 from app.identity.adapters import FictionalDevelopmentIdentity, ProductionIdentity
 from app.classroom import create_router as classroom_router
+from app.classroom.caption_ingest import create_router as caption_ingest_router
 from app.classroom.contracts import SPEC
 from app.content import create_router as content_router
 from app.terms import create_router as terms_router
@@ -87,13 +88,15 @@ def create_application(settings=None):
     for factory in (classroom_router, content_router, terms_router, feedback_router):
         app.include_router(factory(app.state.db, app.state.identity))
     app.include_router(pptx_router(app.state.db, app.state.identity, settings))
-    operations = [(method, route.path) for route in app.routes for method in route.methods]
-    if len(operations) != len(set(operations)):
-        raise RuntimeError('Duplicate application operation')
     normalize = lambda path: re.sub(r'\{[^}]+\}', '{}', path)
     approved = {(method.upper(), normalize('/api/classroom/v1' + path)): operation['operationId']
                 for path, methods in SPEC['paths'].items() for method, operation in methods.items()}
     for route in app.routes:
         if route.path.startswith('/api/classroom/v1'):
             route.operation_id = approved[(next(iter(route.methods)), normalize(route.path))]
+    if settings.environment == 'development' and settings.dev_identity and settings.dev_caption_ingest:
+        app.include_router(caption_ingest_router(app.state.db, app.state.identity))
+    operations = [(method, route.path) for route in app.routes for method in route.methods]
+    if len(operations) != len(set(operations)):
+        raise RuntimeError('Duplicate application operation')
     return app

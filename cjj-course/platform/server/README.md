@@ -78,7 +78,7 @@ $env:CLASSROOM_DEV_IDENTITY='false'
 
 SQL 拒绝：错误复合引用、非法枚举/成对空值/状态时间、两个 active publication、历史 UPDATE/DELETE、publication 内容 UPDATE。SQL 不自动保证：有效成员角色、owner 一致性、ready页完整性/deck ready后保护、term sources/quote/课次语义、quiz页与冻结deck、JSON内容与引用字段一致、合并无环、不重开/冻结绑定不变、active状态双向一致、事件与状态语义、outbox完整配对、sign 当前版本选择。已有 ACL/事件/当前字幕基础覆盖其中部分，其余明确留给040课堂/050内容/070反馈及060适配业务用例；不得仅凭32表已迁移宣称这些规则已完成。
 
-010C 测试使用驱动事务示范 start/end/字幕修订。生产 Cookie/CSRF、外部 Adapter、WS、备份恢复、字幕 worker、生产容量和真实身份仍待专项验证。
+测试使用驱动事务示范 start/end/字幕修订，不构成这些业务路由实现。没有验证生产 Cookie/CSRF、外部 Adapter、WS、多实例协调、备份恢复、worker租约恢复、容量、真实身份或真实数据上线。
 
 ## 045 官方统一入口
 
@@ -122,8 +122,8 @@ Ctrl+C、duration到期或初始化异常会停止本次API进程树/PG；只按
 
 | 环境变量 | 默认值 |
 |---|---:|
-| CLASSROOM_PPTX_MAX_FILE_BYTES | 20 MiB |
-| CLASSROOM_PPTX_MAX_BODY_BYTES | 21 MiB |
+| CLASSROOM_PPTX_MAX_FILE_BYTES | 40 MiB |
+| CLASSROOM_PPTX_MAX_BODY_BYTES | 41 MiB |
 | CLASSROOM_PPTX_MAX_PARTS | 1，设 0 拒绝全部部件 |
 | CLASSROOM_PPTX_MAX_PART_HEADER_BYTES | 8 KiB |
 | CLASSROOM_PPTX_RECEIVE_SECONDS | 30 秒 |
@@ -150,7 +150,7 @@ Ctrl+C、duration到期或初始化异常会停止本次API进程树/PG；只按
 |---|---|
 | `CLASSROOM_PPTX_` | `LEASE_SECONDS=30`、`RENEW_SECONDS=10`、`MAX_ATTEMPTS=3`、`BACKOFF_SECONDS=5,15`、`POLL_SECONDS=0.5` |
 | `CLASSROOM_PPTX_` | `TIMEOUT_SECONDS=10`、`MEMORY_BYTES=268435456` |
-| `CLASSROOM_PPTX_PARSE_` | `INPUT_BYTES=20971520`、`ENTRIES=2000`、`EXPANDED_BYTES=104857600`、`RATIO=200` |
+| `CLASSROOM_PPTX_PARSE_` | `INPUT_BYTES=41943040`、`ENTRIES=2000`、`EXPANDED_BYTES=104857600`、`RATIO=200` |
 | `CLASSROOM_PPTX_PARSE_` | `XML_BYTES=2097152`、`XML_DEPTH=64`、`XML_NODES=250000`（每包） |
 | `CLASSROOM_PPTX_PARSE_` | `PAGES=100`、`REGIONS_PER_PAGE=200`、`TEXT_BYTES=1048576`、`OUTPUT_BYTES=4194304` |
 
