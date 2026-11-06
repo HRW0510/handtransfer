@@ -3,3 +3,10 @@
 @media(max-width:700px){.student-header{padding:16px;gap:12px;flex-wrap:wrap}.student-brand{font-size:16px}.student-identity h1{font-size:16px}.student-avatar{display:none}.student-chip{font-size:10px}.student-meta{padding:12px 16px;gap:8px 16px}.student-status{padding:8px 16px}.student-a{display:flex;flex-direction:column}.student-terms{order:2;border:0;padding:20px 16px}.student-term{display:inline-block;width:100%}.student-center{padding:12px;order:1}.student-screen{height:510px;min-height:0}.student-main-pane{padding:24px 18px 180px}.student-ppt h2{font-size:21px}.student-ppt-text{font-size:17px}.student-caption{left:4%;width:92%;bottom:12px}.student-caption p{font-size:15px}.student-sign-symbol{font-size:40px}.student-pip{gap:5px;padding:25px 8px 8px}.student-pip .student-sign-symbol{font-size:25px}.student-pip strong{font-size:10px}.student-player-controls{padding:12px 10px}.student-footer{padding:14px 16px;flex-direction:column;align-items:flex-start}.student-b{grid-template-columns:minmax(0,1fr);padding:12px}.student-panel{padding:18px}.student-quiz-banner{padding:16px;flex-direction:column;align-items:flex-start;gap:6px}.student-preview{padding:8px 16px;gap:8px 16px}.student-preview label{max-width:100%}.student-preview select{max-width:150px}}
 .student-app:fullscreen{overflow:auto;width:100%;height:100%;background:#f1f5fa}
 .student-app .student-player-controls button:hover{background:#354b6d;color:#fff}
+.student-page-terms{margin-bottom:16px;padding:16px 20px;border:1px solid #dce5f0;border-radius:12px;background:#fff}
+.student-page-terms h2{font-size:17px;margin:0 0 8px}
+.student-page-terms ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.student-page-terms li{border-top:1px solid #e6ecf4;padding-top:8px}
+.student-app .student-page-term-link{font-weight:700;padding:1px 7px}
+.student-page-terms p{margin:4px 0 0}
+.student-page-terms small{color:#526781}
