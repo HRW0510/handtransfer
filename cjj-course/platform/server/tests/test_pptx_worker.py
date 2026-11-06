@@ -446,3 +446,119 @@ def test_two_worker_instances_recover_lost_commit(db, local, monkeypatch):
     ('missing_target', 'MISSING_PACKAGE_PART'), ('crc', 'INVALID_ZIP'), ('hardlink', 'SOURCE_INTEGRITY_FAILED'),
     ('encrypted', 'UNSUPPORTED_ZIP_ENTRY'), ('multidisk', 'INVALID_ZIP'),
 ])
+def test_failure_visible_and_unfreezable(db, local, monkeypatch, case, code):
+    _, client, root, _ = local
+    data = SOURCE
+    config = WorkerConfig()
+    bounded = dict(expanded=('expanded_bytes', 1), xmlbytes=('xml_bytes', 64), pages=('pages', 1),
+                   output=('output_bytes', 100), text=('text_bytes', 2), entries=('entries', 1),
+                   ratio=('ratio', 1), depth=('xml_depth', 2), nodes=('xml_nodes', 2),
+                   input=('input_bytes', 1), regions=('regions_per_page', 1))
+    if case in bounded:
+        field, value = bounded[case]
+        config = replace(config, limits=replace(config.limits, **{field: value}))
+    elif case == 'badzip':
+        data = data[:-25]
+    elif case == 'path':
+        data = with_zip(extra=[('../outside.xml', b'<unsafe/>')])
+    elif case == 'macro':
+        data = with_zip(extra=[('ppt/vbaProject.bin', b'fictional')])
+    elif case in ('crc', 'encrypted', 'multidisk'):
+        damaged = bytearray(data)
+        central = data.index(b'PK\x01\x02')
+        if case == 'crc':
+            damaged[14] ^= 1
+            damaged[central + 16] ^= 1
+        elif case == 'encrypted':
+            damaged[6] |= 1
+            damaged[central + 8] |= 1
+        else:
+            damaged[data.rindex(b'PK\x05\x06') + 4] = 1
+        data = bytes(damaged)
+    elif case in ('relationship_path', 'external', 'missing_target'):
+        def rel(root):
+            entry = root[0]
+            entry.set('Target', {'relationship_path': '../../../escaped.xml',
+                                 'external': 'https://example.invalid/fictional',
+                                 'missing_target': 'missing.xml'}[case])
+            if case == 'external':
+                entry.set('TargetMode', 'External')
+        data = edit_xml('ppt/_rels/presentation.xml.rels', rel)
+    elif case == 'zero':
+        data = edit_xml('ppt/presentation.xml', lambda root: root.find(f'{{{P}}}sldIdLst').clear())
+    elif case in ('dtd', 'broken_xml'):
+        data = with_zip(lambda name, content: {
+            'dtd': '<?xml version="1.0" encoding="utf-16"?><!DOCTYPE slide><slide/>'.encode('utf-16'),
+            'broken_xml': b'<slide',
+        }[case] if name == 'ppt/slides/slide2.xml' else content)
+    elif case == 'timeout':
+        config = replace(config, timeout_seconds=.001)
+    task = checked(send(client, body=multipart(data=data)), 'ImportTask', 202)
+    if case in ('digest', 'hardlink'):
+        path, = root.glob('*.pptx')
+        if case == 'digest':
+            path.write_bytes(b'X' + data[1:])
+        else:
+            os.link(path, root / 'private-test-link')
+    children = []
+    if case == 'timeout':
+        launch = subprocess.Popen
+
+        def remember(*args, **kwargs):
+            child = launch(*args, **kwargs)
+            children.append(child)
+            return child
+
+        monkeypatch.setattr(subprocess, 'Popen', remember)
+    assert Worker(db.runtime, root, config, Event()).run_once()
+    failed = task_get(client, task)
+    assert (failed['status'], failed['error_code'], failed['ppt_page_ids']) == ('failed', code, [])
+    row = internal(db, task)
+    assert (row['deck_status'], row['lease_until'], row['pages'], row['regions']) == ('failed', None, 0, 0)
+    assert page_list(client, task)['items'] == []
+    error(freeze(client, task, 2, 'placeholder'), 422, 'FREEZE_NOT_READY')
+    if case == 'timeout':
+        assert len(children) == 1 and children[0].poll() is not None
+        assert len(list(root.iterdir())) == 1
+
+
+def test_blank_hidden_and_unlocated_text(db, local):
+    _, client, root, _ = local
+
+    def change(part, content):
+        if part not in ('ppt/presentation.xml', 'ppt/slides/slide1.xml', 'ppt/slides/slide2.xml'):
+            return content
+        element = ET.fromstring(content)
+        if part == 'ppt/presentation.xml':
+            ids = element.find(f'{{{P}}}sldIdLst')
+            ids[:] = list(reversed(ids))
+        else:
+            tree = element.find(f'{{{P}}}cSld/{{{P}}}spTree')
+            for shape in tree.findall(f'{{{P}}}sp'):
+                if part.endswith('slide2.xml'):
+                    tree.remove(shape)
+                else:
+                    prop = shape.find(f'{{{P}}}spPr')
+                    prop.remove(prop.find(f'{{{A}}}xfrm'))
+            if part.endswith('slide2.xml'):
+                element.set('show', '0')
+        return ET.tostring(element, encoding='utf-8')
+
+    task = checked(send(client, body=multipart(data=with_zip(change))), 'ImportTask', 202)
+    assert Worker(db.runtime, root, WorkerConfig(), Event()).run_once()
+    ready = task_get(client, task)
+    assert ready['status'] == 'ready'
+    pages = page_list(client, task)['items']
+    assert [page['id'] for page in pages] == ready['ppt_page_ids']
+    assert [(p['page_number'], p['text'], p['regions']) for p in pages] == [
+        (1, '', []), (2, '第一课：动作方向\n手掌向前', [])]
+    checked(freeze(client, task, 2, pages[0]['id']), 'Classroom', 201)
+
+
+def test_deflate_drains_buffered_output_at_chunk_boundary():
+    data = b'a' * (64 * 1024 + 1)
+    encoder = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+    payload = encoder.compress(data) + encoder.flush()
+    blocks = list(chunks(memoryview(payload), ZIP_DEFLATED))
+    assert all(len(block) <= 64 * 1024 for block in blocks)
+    assert b''.join(blocks) == data
