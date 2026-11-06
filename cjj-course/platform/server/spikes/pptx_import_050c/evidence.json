@@ -1,0 +1,119 @@
+{
+  "scope": "050C fictional fixture only; UTF-8 Transitional OOXML; local text shapes",
+  "runtime": {
+    "python": "3.9.13",
+    "expat": "expat_2.4.7",
+    "zlib": "1.2.12"
+  },
+  "source": {
+    "filename": "fixture.pptx",
+    "size_bytes": 21994,
+    "sha256": "81a1e8a50cc3216f79ac02e3fee8b3c0d7a19a1dcbd124ac18ff20cfea09add5"
+  },
+  "slide_size_emu": [
+    9525000,
+    4762500
+  ],
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "第一课：动作方向\n手掌向前",
+      "source_file_id": "fixture-file-050c",
+      "source_part": "ppt/slides/slide1.xml",
+      "regions": [
+        {
+          "id": "r0001",
+          "kind": "text",
+          "text": "第一课：动作方向",
+          "bbox": [
+            0.1,
+            0.1,
+            0.4,
+            0.2
+          ]
+        },
+        {
+          "id": "r0002",
+          "kind": "text",
+          "text": "手掌向前",
+          "bbox": [
+            0.2,
+            0.5,
+            0.5,
+            0.2
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "text": "第二课：动作节奏\n缓慢重复",
+      "source_file_id": "fixture-file-050c",
+      "source_part": "ppt/slides/slide2.xml",
+      "regions": [
+        {
+          "id": "r0001",
+          "kind": "text",
+          "text": "第二课：动作节奏",
+          "bbox": [
+            0.05,
+            0.2,
+            0.6,
+            0.2
+          ]
+        },
+        {
+          "id": "r0002",
+          "kind": "text",
+          "text": "缓慢重复",
+          "bbox": [
+            0.3,
+            0.6,
+            0.5,
+            0.2
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case": "reversed_slide_list_same_zip_order",
+      "result": "passed",
+      "parts": [
+        "ppt/slides/slide2.xml",
+        "ppt/slides/slide1.xml"
+      ]
+    },
+    {
+      "case": "truncated_zip",
+      "result": "rejected",
+      "error_code": "INVALID_ZIP"
+    },
+    {
+      "case": "max_pages=1",
+      "result": "rejected",
+      "error_code": "PAGE_LIMIT"
+    },
+    {
+      "case": "parent_path",
+      "result": "rejected",
+      "error_code": "UNSAFE_PACKAGE_PATH"
+    },
+    {
+      "case": "second_slide_invalid_xml",
+      "result": "rejected",
+      "error_code": "INVALID_XML"
+    },
+    {
+      "case": "external_relationship",
+      "result": "rejected",
+      "error_code": "EXTERNAL_RELATIONSHIP"
+    },
+    {
+      "case": "xml_dtd",
+      "result": "rejected",
+      "error_code": "XML_DTD_FORBIDDEN"
+    }
+  ]
+}
