@@ -248,3 +248,243 @@ try {
   await teacher.getByLabel('来源页与区块 1', { exact: true }).selectOption(`${second.id}\0${region.id}`);
   await teacher.getByLabel('原文引文 1', { exact: true }).fill(termName);
   const draft = await post<Term>(teacher, `/courses/${original.course_id}/terms`, 201, () => button(teacher, '保存术语新版本').click());
+  await teacher.getByText(/术语 v1 已持久化并通过指定版本 GET 核对/).waitFor();
+  equal(draft.inclusion, 'candidate');
+  await teacher.getByLabel('收录状态', { exact: true }).selectOption('included');
+  const included = await write<Term>(teacher, 'PATCH', `/terms/${draft.id}`, 200, () => button(teacher, '保存术语新版本').click());
+  await teacher.getByText(/术语 v2 已持久化并通过指定版本 GET 核对/).waitFor();
+  equal(included.explanation_review, 'pending');
+  const term = await post<Term>(teacher, `/terms/${draft.id}/review`, 200, () => button(teacher, `确认专业解释 ${draft.id}`).click());
+  await teacher.getByText(/术语 v3 的专业解释审核已持久化并核对/).waitFor();
+  equal(term.version, 3);
+  equal(term.explanation_review, 'confirmed');
+  deepStrictEqual(term.sources, [source]);
+  evidence.term = { draft, included, term };
+
+  await button(teacher, '课件与课堂').click();
+  await button(coverage, '检查术语覆盖').click();
+  const termLabel = `${termName} · v${term.version}`;
+  await candidate(termLabel).getByText(`第 2 页 · 区块 ${region.id}（${region.kind}） · 自动命中`, { exact: false }).waitFor();
+  ok((await candidate(termLabel).innerText()).includes('此课件可选用此术语版本'));
+  await capture(teacher, 'teacher-reviewed-coverage');
+  await button(teacher, '读取课程术语（仅 GET）').click();
+  await teacher.getByRole('checkbox', { name: termLabel, exact: true }).check();
+  await teacher.getByLabel('初始页', { exact: true }).selectOption(first.id);
+  await teacher.getByRole('checkbox', { name: '我确认冻结以上术语版本及初始页', exact: true }).check();
+  const newRoom = await post<Classroom>(teacher, `/lessons/${lesson}/classrooms`, 201, () => button(teacher, '创建未开课课堂').click());
+  ok(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(newRoom.id));
+  ok(newRoom.id !== cid);
+  await teacher.getByText(/创建成功 · 未开课/).waitFor();
+  equal(await teacher.getByTestId('created-classroom-id').innerText(), newRoom.id);
+  const teacherLink = teacher.getByRole('link', { name: '进入新课堂' });
+  const newTeacherLink = new URL(await teacherLink.getAttribute('href'), base).href;
+  await button(teacher, '复制学生连接链接').click();
+  await teacher.getByText('已复制学生连接链接', { exact: true }).waitFor();
+  const newStudentLink = await teacher.evaluate(() => navigator.clipboard.readText());
+  for (const [href, user] of [[newTeacherLink, 'teacher-010c'], [newStudentLink, 'student-010c']]) {
+    const url = new URL(href);
+    equal(url.origin, base);
+    equal(url.searchParams.get('classroom'), newRoom.id);
+    equal(url.searchParams.get('user'), user);
+  }
+  await student.goto(newStudentLink);
+  await teacherLink.click();
+  equal(teacher.url(), newTeacherLink);
+  equal(student.url(), newStudentLink);
+  await teacher.getByText(firstText, { exact: true }).waitFor();
+  await studentBody(firstText).waitFor();
+  await capture(teacher, 'teacher-new');
+  await capture(student, 'student-new');
+  const created = await readState(newRoom.id);
+  equal(created.lesson_id, lesson);
+  equal(created.status, 'not_started');
+  equal(created.version, 0);
+  equal(created.last_seq, 0);
+  equal(created.current_ppt_page_id, first.id);
+  const roomPath = `/classrooms/${newRoom.id}`;
+  const studentRead = <T>(suffix: string) => read<T>(roomPath + suffix, 'student-010c');
+  const pack = await studentRead<TermPack>('/term-pack');
+  deepStrictEqual(pack.entries, [{ term_id: term.id, term_version: term.version, explanation,
+    explanation_review: 'confirmed', sign_resource: term.sign_resource, sources: [source] }]);
+  evidence.browser = { links, queued, ready, file, seedFeedback: feedback, newRoom, created, pack, newTeacherLink, newStudentLink };
+
+  const pageTerms = (number: number) => student.getByRole('region', { name: `第 ${number} 页术语解释`, exact: true });
+  await pageTerms(1).getByText('本页暂无已确认的术语解释', { exact: true }).waitFor();
+  await post(teacher, roomPath + '/start', 200, () => button(teacher, '开始课堂').click());
+  await student.getByText('课堂进行中', { exact: true }).waitFor();
+  await checkDockerCaptions({ audio, base, roomId: newRoom.id, teacher, student, first, second, evidence,
+    snapshot: () => studentRead<Snapshot>('/snapshot'), events: () => studentRead<EventBatch>('/events?after_seq=0'),
+    webLogs: () => compose('logs', '--no-log-prefix', 'web'), capture: label => capture(student, label) });
+  await studentBody(chinese).waitFor();
+  await pageTerms(2).getByText(explanation, { exact: true }).waitFor();
+  await capture(student, 'student-page-2-explanation');
+  await post(teacher, roomPath + '/page', 200, () => button(teacher, '上一页').click());
+  await studentBody(firstText).waitFor();
+  await pageTerms(1).getByText('本页暂无已确认的术语解释', { exact: true }).waitFor();
+  equal(await student.getByText(explanation, { exact: true }).count(), 0);
+  await capture(student, 'student-return-page-1');
+
+  await button(teacher, 'D 准备与修订').click();
+  await button(teacher, '小测准备').click();
+  await button(teacher, '新建小测').click();
+  const quizTitle = '090B 动作方向跟练';
+  await teacher.getByLabel('小测标题', { exact: true }).fill(quizTitle);
+  await teacher.getByLabel('小测说明', { exact: true }).fill('根据当前课件跟练');
+  await teacher.getByLabel('小测正文', { exact: true }).fill('保持手掌向前，做一次动作。');
+  await teacher.getByLabel('跟练步骤 1', { exact: true }).fill('检查手掌方向');
+  await teacher.getByRole('checkbox', { name: /第 1 页 · 第一课/ }).check();
+  const quiz = await post<Quiz>(teacher, `/lessons/${lesson}/quizzes`, 201, () => button(teacher, '保存为新版本（不发布）').click());
+  await teacher.getByText(/小测 v1 已持久化并通过指定版本 GET 核对/).waitFor();
+  equal(quiz.lesson_id, lesson);
+  deepStrictEqual(quiz.ppt_page_ids, [first.id]);
+  await button(teacher, 'C 授课').click();
+  const quizPicker = teacher.getByLabel('选择小测版本', { exact: true });
+  if (process.env.DEMO_090B_PROBE_OLD_QUIZ === '1') {
+    await quizPicker.selectOption({ label: 'Fictional quiz · v1' });
+    const before = await readState(newRoom.id);
+    const legacy = await post(teacher, roomPath + '/quizzes/publish', 422, () => button(teacher, '发布小测').click());
+    equal(legacy.error.code, 'INVALID_REFERENCE');
+    deepStrictEqual(await readState(newRoom.id), before);
+    evidence.oldQuizProbe = { error: legacy.error, activeQuiz: before.active_quiz, lastSeq: before.last_seq };
+    await capture(teacher, 'teacher-old-quiz-rejected');
+  }
+  await quizPicker.selectOption({ label: `${quiz.title} · v${quiz.version}` });
+  await post(teacher, roomPath + '/quizzes/publish', 200, () => button(teacher, '发布小测').click());
+  const studentQuiz = student.getByTestId('student-quiz');
+  await studentQuiz.getByRole('heading', { name: quizTitle, exact: true }).waitFor();
+  await studentQuiz.getByText('检查手掌方向', { exact: false }).waitFor();
+  await capture(student, 'student-quiz-B');
+  await capture(teacher, 'teacher-published-quiz');
+  await post(teacher, roomPath + '/quizzes/close', 200, () => button(teacher, '结束小测').click());
+  await studentQuiz.waitFor({ state: 'detached' });
+  await student.getByTestId('student-mode').getByText('A · 现场学习', { exact: true }).waitFor();
+  await studentBody(firstText).waitFor();
+  await button(student, '课堂反馈').click();
+  await student.getByText(`关联课件页：${first.id}`, { exact: true }).waitFor();
+  await student.getByLabel('反馈类型', { exact: true }).selectOption('other');
+  const feedbackText = '090B 跟练已完成，请再示范第 1 页的手掌方向。';
+  await student.getByLabel('反馈内容（1–1000字）').fill(feedbackText);
+  const submitted = await post<Feedback>(student, roomPath + '/feedback', 201, () => button(student, '提交反馈').click());
+  equal(submitted.classroom_id, newRoom.id);
+  equal(submitted.author_id, 'student-010c');
+  equal(submitted.ppt_page_id, first.id);
+  equal(submitted.status, 'open');
+  await student.getByText('反馈已提交至本机 PostgreSQL 开发实例。', { exact: true }).waitFor();
+  await capture(student, 'student-feedback');
+  await button(teacher, 'D 准备与修订').click();
+  await button(teacher, '课后修订').click();
+  const feedbackCard = teacher.getByRole('article').filter({ hasText: feedbackText });
+  await feedbackCard.getByRole('heading', { name: '其他反馈 · 待处理' }).waitFor();
+  const resolution = '已核对第 1 页，安排再次示范。';
+  await feedbackCard.getByLabel(`处理说明 ${submitted.id}`).fill(resolution);
+  const [resolved, feedbackReadback] = await Promise.all([
+    write<Feedback>(teacher, 'PATCH', `/feedback/${submitted.id}`, 200, () => button(teacher, `确认处理 ${submitted.id}`).click()),
+    teacher.waitForResponse((r: any) => r.ok() && r.request().method() === 'GET' && new URL(r.url()).pathname === prefix + roomPath + '/feedback'),
+  ]);
+  deepStrictEqual((await feedbackReadback.json()).items, [resolved]);
+  await feedbackCard.getByText(`实际处理说明：${resolution} · 处理人 teacher-010c`, { exact: true }).waitFor();
+  equal(resolved.status, 'resolved');
+  equal(resolved.resolved_by, 'teacher-010c');
+  equal(resolved.resolution, resolution);
+  equal(resolved.version, submitted.version + 1);
+  equal(resolved.classroom_id, newRoom.id);
+  equal(resolved.ppt_page_id, first.id);
+  await capture(teacher, 'teacher-feedback-resolved');
+  await button(teacher, 'C 授课').click();
+  teacher.once('dialog', (dialog: any) => dialog.accept());
+  await post(teacher, roomPath + '/end', 200, () => button(teacher, '结束课堂').click());
+  await student.getByText('课堂已结束', { exact: true }).waitFor();
+  await capture(student, 'student-ended');
+  const ended = await readState(newRoom.id);
+  equal(ended.classroom_id, newRoom.id);
+  equal(ended.status, 'ended');
+  equal(ended.current_ppt_page_id, first.id);
+  equal(ended.active_quiz_id, null);
+  equal(ended.active_publication_id, null);
+  const { events } = await studentRead<EventBatch>('/events?after_seq=0');
+  deepStrictEqual(events.map(event => event.type), ['classroom_started', 'caption_appended', 'page_changed', 'caption_appended',
+    'page_changed', 'quiz_published', 'quiz_closed', 'classroom_ended']);
+  deepStrictEqual(events.map(event => event.seq), [1, 2, 3, 4, 5, 6, 7, 8]);
+  ok(events.every(event => event.classroom_id === newRoom.id));
+  const published = events.find(event => event.type === 'quiz_published')!;
+  const closed = events.find(event => event.type === 'quiz_closed')!;
+  deepStrictEqual(published.payload.quiz, quiz);
+  equal(closed.payload.publication_id, published.payload.publication_id);
+  equal(closed.payload.reason, 'teacher_closed');
+  equal(ended.last_seq, events.at(-1)?.seq);
+  evidence.mainFlow = { quiz, submitted, resolved, feedbackReadbackRequestId: feedbackReadback.headers()['x-request-id'], ended, events };
+  evidence.limits = await checkUploadLimits();
+
+  async function verifyRetained() {
+    deepStrictEqual(await readState(cid), original);
+    deepStrictEqual(await readState(newRoom.id), ended);
+    deepStrictEqual((await read<List<Feedback>>(roomPath + '/feedback')).items, [resolved]);
+    deepStrictEqual(await studentRead<TermPack>('/term-pack'), pack);
+    const saved = (await read(classroomPath + '/feedback')).items.find((item: any) => item.id === feedback.id);
+    deepStrictEqual(saved, feedback);
+  }
+  compose('stop');
+  compose('up', '-d');
+  await waitReady();
+  await verifyRetained();
+  compose('stop', 'worker');
+  await teacher.goto(links.Teacher);
+  await teacher.getByText('Fictional source 2', { exact: true }).waitFor();
+  await openPrepare();
+  const pending = await upload();
+  equal((await read(`/ppt-imports/${pending.id}`)).status, 'queued');
+  const dbBefore = compose('ps', '-q', 'db');
+  compose('up', '-d', '--force-recreate', 'db', 'init', 'api', 'web');
+  const dbAfter = compose('ps', '-q', 'db');
+  ok(dbBefore && dbAfter && dbBefore !== dbAfter, 'Database container was not replaced');
+  await waitReady();
+  deepStrictEqual(seedLog(), seed);
+  await verifyRetained();
+  equal((await read(`/ppt-imports/${pending.id}`)).status, 'queued');
+  compose('up', '-d', '--force-recreate', '--no-deps', 'worker');
+  let finalTask;
+  for (let i = 0; i < 60; i++) {
+    finalTask = await read(`/ppt-imports/${pending.id}`);
+    if (['ready', 'failed'].includes(finalTask.status)) break;
+    await delay(500);
+  }
+  equal(finalTask.status, 'ready', JSON.stringify(finalTask));
+  equal(finalTask.ppt_page_ids.length, 2);
+  const preservedFile = await read(`/files/${finalTask.file_id}`);
+  equal(preservedFile.sha256, file.sha256);
+  const beforeRerun = await read(`/lessons/${lesson}`);
+  deepStrictEqual(seedFrom(compose('run', '--rm', '--no-deps', 'init')), seed);
+  deepStrictEqual(await read(`/lessons/${lesson}`), beforeRerun);
+  await verifyRetained();
+  evidence.recreation = { dbBefore, dbAfter, pending, finalTask, preservedFile, seed, feedbackPreserved: true };
+  deepStrictEqual(errors, []);
+  evidence.passed = true;
+} catch (error) {
+  evidence.failure = (error as Error).stack;
+  throw error;
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      compose('down', '--volumes', '--rmi', 'local');
+      for (const name of ['admin-password', 'runtime-password']) {
+        await unlink(local(`../../../${secrets}/${name}`)).catch(error => { if (error.code !== 'ENOENT') throw error; });
+      }
+      await rmdir(local(`../../../${secrets}`)).catch(error => { if (error.code !== 'ENOENT') throw error; });
+      const cleanup = {
+        containers: run('docker', 'ps', '-aq', '--filter', projectLabel),
+        volumes: run('docker', 'volume', 'ls', '--quiet', '--filter', projectLabel),
+        networks: run('docker', 'network', 'ls', '--quiet', '--filter', projectLabel),
+        secretDirectoryAbsent: await access(local(`../../../${secrets}`)).then(() => false, error => {
+          if (error.code !== 'ENOENT') throw error;
+          return true;
+        }),
+      };
+      evidence.cleanup = cleanup;
+      deepStrictEqual(cleanup, { containers: '', volumes: '', networks: '', secretDirectoryAbsent: true });
+    } finally {
+      await writeFile(results + 'docker-demo-090B-evidence.json', JSON.stringify(evidence, null, 2));
+    }
+  }
+}
