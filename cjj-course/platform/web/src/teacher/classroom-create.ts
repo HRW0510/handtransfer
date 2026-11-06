@@ -248,3 +248,68 @@ export class ClassroomCreateSession {
       this.changed();
     } catch (error) {
       if (!this.current(signal)) return;
+      if (error instanceof ApiError && error.status === 409 && error.detail.code === 'VERSION_CONFLICT') {
+        this.pending = null;
+        this.error = '课次版本冲突（409）。请核对最新课次与原选择，再明确创建。';
+        try {
+          const lesson = await this.readLesson(signal);
+          if (this.current(signal)) this.latestLesson = lesson;
+        } catch (readError) {
+          if (this.current(signal)) this.error += ` 最新课次读取失败：${(readError as Error).message}`;
+        }
+      } else if (!replay && error instanceof ApiError && rejected[error.status]?.includes(error.detail.code)) {
+        this.pending = null;
+        this.error = `创建请求被拒绝：${error.message}`;
+      } else {
+        this.error = `创建结果未知：${(error as Error).message}。只能使用原请求与幂等键重试。`;
+      }
+      return;
+    }
+    await this.verify(signal);
+  }
+
+  async retryVerification() {
+    if (this.receipt && !this.verified) await this.run(signal => this.verify(signal));
+  }
+
+  private async verify(signal: AbortSignal) {
+    const { classroom, target } = this.receipt!;
+    const id = classroom.id, api = this.api!;
+    try {
+      const [raw, deck, pack] = await Promise.all([api.snapshot(id, signal), api.deck(id, signal), api.termPack(id, signal)]);
+      if (!this.current(signal)) return;
+      const snapshot = parseSnapshot(raw, id);
+      if (snapshot.course_id !== this.scope.course || snapshot.lesson_id !== classroom.lesson_id ||
+        snapshot.current_ppt_page_id !== classroom.current_ppt_page_id || snapshot.term_pack_id !== classroom.term_pack_id ||
+        snapshot.deck_id !== classroom.deck_id || snapshot.deck_version !== classroom.deck_version ||
+        snapshot.status !== classroom.status || snapshot.version !== classroom.version || snapshot.last_seq !== 0 ||
+        snapshot.started_at !== null || snapshot.ended_at !== null || snapshot.active_quiz !== null ||
+        snapshot.captions.length) throw new Error('新课堂快照与创建响应或初始状态不匹配');
+      if (deck?.deck_id !== target.deckId || deck.deck_version !== target.deckVersion || deck.next_cursor !== null ||
+        !Array.isArray(deck.items) || deck.items.length !== target.pageIds.length ||
+        deck.items.some((page, index) => page?.id !== target.pageIds[index] || page.page_number !== index + 1 ||
+          page.lesson_id !== classroom.lesson_id || page.deck_id !== target.deckId || page.deck_version !== target.deckVersion ||
+          page.source_file_id !== target.sourceFileId)) {
+        throw new Error('冻结课件与已核对版本或有序页清单不匹配');
+      }
+      const expectedEntries = new Map(target.terms.map(term => [term.id, entryFields(packEntry(term))]));
+      if (pack?.id !== classroom.term_pack_id || pack.classroom_id !== id || pack.lesson_id !== classroom.lesson_id ||
+        !Array.isArray(pack.entries) || pack.entries.length !== expectedEntries.size ||
+        pack.entries.some(entry => entryFields(entry) !== expectedEntries.get(entry?.term_id) || !expectedEntries.delete(entry.term_id))) {
+        throw new Error('冻结术语包的归属、条目或指定版本内容不匹配');
+      }
+      const unseen = new Set(target.terms.map(term => term.id));
+      if (snapshot.term_usage.length !== unseen.size ||
+        snapshot.term_usage.some(usage => usage.state !== 'unseen' || !unseen.delete(usage.term_id))) {
+        throw new Error('初始术语使用状态与冻结条目不匹配');
+      }
+      this.verified = true;
+      this.selection = null;
+    } catch (error) {
+      if (this.current(signal)) {
+        this.error = `新课堂已创建，冻结资源待核对：${(error as Error).message}。重试仅发送 GET。`;
+        this.abort?.abort();
+      }
+    }
+  }
+}
