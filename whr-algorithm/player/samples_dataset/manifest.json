@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-11-06T16:04:25",
+  "count": 5,
+  "note": "来自 NationalCSL-DP 公开数据集（仅看效果用）",
+  "items": [
+    {
+      "term_id": "C003",
+      "zh": "感谢",
+      "named": true,
+      "gloss": "THANKS_VARIANT",
+      "file": "C003.json",
+      "frames": 17,
+      "fps": 15
+    },
+    {
+      "term_id": "C004",
+      "zh": "对不起",
+      "named": true,
+      "gloss": "SORRY",
+      "file": "C004.json",
+      "frames": 17,
+      "fps": 15
+    },
+    {
+      "term_id": "C005",
+      "zh": "没关系",
+      "named": true,
+      "gloss": "NEVER_MIND",
+      "file": "C005.json",
+      "frames": 17,
+      "fps": 15
+    },
+    {
+      "term_id": "C008",
+      "zh": "再见",
+      "named": true,
+      "gloss": "GOODBYE",
+      "file": "C008.json",
+      "frames": 17,
+      "fps": 15
+    },
+    {
+      "term_id": "C012",
+      "zh": "下课",
+      "named": true,
+      "gloss": "CLASS_END",
+      "file": "C012.json",
+      "frames": 12,
+      "fps": 15
+    }
+  ]
+}
