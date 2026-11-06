@@ -245,3 +245,204 @@ def internal(db, task):
                 WHERE (p.deck_id,p.deck_version)=(t.deck_id,t.deck_version)) AS regions
             FROM ppt_import t JOIN deck_version d USING (lesson_id,deck_id,deck_version) WHERE t.id=%s''',
             (task['id'],)).fetchone()
+
+
+def test_two_workers_and_atomic_publication(db, local, monkeypatch):
+    _, client, _, _ = local
+    task = checked(send(client), 'ImportTask', 202)
+    config = WorkerConfig()
+    parsed = parse(SOURCE, config.limits)
+    first = queue.claim(db.runtime, config)
+    assert first['attempt'] == 1 and queue.renew(db.runtime, first, config)
+    due(db, task, 'lease_until')
+    with db.admin.transaction() as c:
+        c.execute('SELECT id FROM ppt_import WHERE id=%s FOR UPDATE', (task['id'],))
+        assert queue.claim(db.runtime, config) is None
+    second = queue.claim(db.runtime, config)
+    assert second['attempt'] == 2
+    assert not queue.renew(db.runtime, first, config)
+    assert not queue.retry_or_fail(db.runtime, first, 'OLD', config)
+    assert not queue.retry_or_fail(db.runtime, first, 'OLD', config, retry=True)
+    assert not queue.publish(db.runtime, first, parsed, config.limits)
+
+    original = queue.insert_page
+
+    def interrupt(conn, page):
+        original(conn, page)
+        assert task_get(client, task)['status'] == 'processing'
+        assert page_list(client, task)['items'] == []
+        error(freeze(client, task, 2, page['id']), 422, 'FREEZE_NOT_READY')
+        error(client.get(BASE + '/ppt-pages/' + page['id'], headers=headers()), 404, 'NOT_FOUND')
+        assert (internal(db, task)['pages'], internal(db, task)['regions']) == (0, 0)
+        raise RuntimeError('fault after first page and regions')
+
+    with monkeypatch.context() as m:
+        m.setattr(queue, 'insert_page', interrupt)
+        with pytest.raises(RuntimeError, match='fault after first'):
+            queue.publish(db.runtime, second, parsed, config.limits)
+    assert (internal(db, task)['pages'], internal(db, task)['regions']) == (0, 0)
+    for invalid in ('page_number', 'bbox'):
+        bad = deepcopy(parsed)
+        if invalid == 'page_number':
+            bad[1]['page_number'] = 3
+        else:
+            bad[0]['regions'][0]['bbox'] = [10**8, 0, 1, 1]
+        with pytest.raises(Rejected, match='INVALID_PARSE_RESULT'):
+            queue.publish(db.runtime, second, bad, config.limits)
+    wrong_source = dict(second, file_id='file-a')
+    with pytest.raises(Rejected, match='INVALID_RESERVATION'):
+        queue.publish(db.runtime, wrong_source, parsed, config.limits)
+
+    # Expire under the publisher's own transaction lock, exercising the
+    # final clock guard after inserts, separately from the injected exception.
+    def expire_during_insert(conn, page):
+        original(conn, page)
+        conn.execute("UPDATE ppt_import SET lease_until=clock_timestamp() WHERE id=%s", (task['id'],))
+
+    with monkeypatch.context() as m:
+        m.setattr(queue, 'insert_page', expire_during_insert)
+        assert not queue.publish(db.runtime, second, parsed, config.limits)
+    assert (internal(db, task)['pages'], internal(db, task)['regions']) == (0, 0)
+
+    class LostCommitReply:
+        @contextmanager
+        def transaction(self):
+            with db.runtime.transaction() as conn:
+                yield conn
+            raise psycopg.OperationalError('injected loss after COMMIT')
+
+    with pytest.raises(psycopg.OperationalError, match='injected loss'):
+        queue.publish(LostCommitReply(), second, parsed, config.limits)
+    ready = task_get(client, task)
+    assert ready['status'] == 'ready' and ready['version'] == 4
+    assert_pages(client, ready, page_list(client, task)['items'])
+    assert not queue.publish(db.runtime, second, parsed, config.limits)
+    assert queue.claim(db.runtime, config) is None
+    assert (internal(db, task)['pages'], internal(db, task)['regions']) == (2, 4)
+    print('050E fault injection: attempts 1→2, stale writes rejected; rollback 0/0; lost COMMIT ready 2/4')
+
+
+def test_worker_exit_backoff_and_final_crash(db, local, monkeypatch):
+    _, client, root, _ = local
+    task = checked(send(client), 'ImportTask', 202)
+    config = WorkerConfig()
+    stop = Event()
+    old_worker = Worker(db.runtime, root, config, stop)
+
+    def interrupted(*_args):
+        stop.set()
+        raise InterruptedError
+
+    with monkeypatch.context() as m:
+        m.setattr(worker, 'isolated_parse', interrupted)
+        assert old_worker.run_once() and not old_worker.run_once()
+    waiting = internal(db, task)
+    assert (waiting['status'], waiting['attempt'], waiting['version'], waiting['lease_until']) == (
+        'queued', 1, 3, None)
+    assert (waiting['available_at'] - waiting['updated_at']).total_seconds() == pytest.approx(5, abs=.1)
+    new_worker = Worker(db.runtime, root, config, Event())
+    assert not new_worker.run_once()
+    due(db, task, 'available_at')
+    second = queue.claim(db.runtime, config)
+    assert second['attempt'] == 2
+    assert queue.retry_or_fail(db.runtime, second, 'RETRY_EXHAUSTED', config, retry=True)
+    waiting = internal(db, task)
+    assert (waiting['available_at'] - waiting['updated_at']).total_seconds() == pytest.approx(15, abs=.1)
+    due(db, task, 'available_at')
+
+    # This deliberately instrumented claimant is a real process. A marker
+    # acknowledges a committed final claim before we forcibly stop the process.
+    code = '''from pathlib import Path
+import os
+from threading import Event
+from app.core.db import Database
+from app.pptx.queue import claim
+from app.pptx.worker import WorkerConfig
+task = claim(Database(os.environ["CLASSROOM_DATABASE_URL"]), WorkerConfig())
+marker = Path(os.environ["CLAIM_MARKER"])
+scratch = marker.with_suffix(".tmp")
+scratch.write_text(str(task["attempt"]))
+scratch.replace(marker)
+Event().wait(30)
+'''
+    marker = root / 'claim-marker'
+    pythonpath = str(Path(sys.executable).parents[1] / 'Lib/site-packages')
+    child = subprocess.Popen([sys._base_executable, '-B', '-c', code],
+                             cwd=Path(__file__).resolve().parents[1],
+                             env=dict(os.environ, CLASSROOM_DATABASE_URL=db.runtime.dsn,
+                                      CLAIM_MARKER=str(marker), PYTHONPATH=pythonpath),
+                             creationflags=subprocess.CREATE_NO_WINDOW)
+    try:
+        deadline = time.monotonic() + 10
+        while not marker.exists():
+            assert child.poll() is None and time.monotonic() < deadline
+            time.sleep(.025)
+        assert marker.read_text() == '3'
+    finally:
+        child.kill()
+        child.wait(timeout=10)
+        marker.unlink(missing_ok=True)
+    assert internal(db, task)['status'] == 'processing'
+    due(db, task, 'lease_until')
+    assert new_worker.run_once()
+    failed = task_get(client, task)
+    row = internal(db, task)
+    assert (failed['status'], failed['error_code'], failed['version'], row['attempt'],
+            row['lease_until'], row['deck_status']) == ('failed', 'RETRY_EXHAUSTED', 7, 3, None, 'failed')
+    assert not new_worker.run_once()
+    assert page_list(client, task)['items'] == []
+    error(freeze(client, task, 2, 'placeholder'), 422, 'FREEZE_NOT_READY')
+    # A replacement worker can consume fresh work after both failure paths.
+    next_task = checked(send(client, version=2, key='after-crash'), 'ImportTask', 202)
+    assert new_worker.run_once()
+    assert task_get(client, next_task)['status'] == 'ready'
+    print('050E backoff 5/15 s, hard stop after committed attempt 3, task v7 failed, replacement task ready')
+
+
+def test_two_worker_instances_recover_lost_commit(db, local, monkeypatch):
+    _, client, root, _ = local
+    task = checked(send(client), 'ImportTask', 202)
+    config = WorkerConfig()
+    waiting, release = Event(), Event()
+    old = Worker(db.runtime, root, config, Event())
+    new = Worker(db.runtime, root, config, Event())
+    real_publish = queue.publish
+
+    def delayed_publish(database, claimed, parsed, limits):
+        if claimed['attempt'] == 1:
+            waiting.set()
+            assert release.wait(15)
+            assert not real_publish(database, claimed, parsed, limits)
+            return False
+        assert real_publish(database, claimed, parsed, limits)
+        raise psycopg.OperationalError('injected lost COMMIT response')
+
+    monkeypatch.setattr(queue, 'publish', delayed_publish)
+    with ThreadPoolExecutor(2) as pool:
+        stale = pool.submit(old.run_once)
+        try:
+            assert waiting.wait(15)
+            due(db, task, 'lease_until')
+            assert pool.submit(new.run_once).result(timeout=15)
+        finally:
+            release.set()
+        assert stale.result(timeout=15)
+    assert not new.run_once()
+    ready = task_get(client, task)
+    assert (ready['status'], ready['version']) == ('ready', 4)
+    assert_pages(client, ready, page_list(client, task)['items'])
+    assert (internal(db, task)['pages'], internal(db, task)['regions']) == (2, 4)
+
+
+@pytest.mark.parametrize('case,code', [
+    ('badzip', 'INVALID_ZIP'), ('path', 'UNSAFE_PACKAGE_PATH'),
+    ('relationship_path', 'UNSAFE_PACKAGE_PATH'), ('external', 'EXTERNAL_RELATIONSHIP'),
+    ('macro', 'ACTIVE_CONTENT'), ('expanded', 'ZIP_EXPANSION_LIMIT'),
+    ('xmlbytes', 'XML_BYTES_LIMIT'), ('pages', 'PAGE_LIMIT'), ('digest', 'SOURCE_INTEGRITY_FAILED'),
+    ('timeout', 'PARSE_TIMEOUT'), ('zero', 'NO_SLIDES'), ('dtd', 'XML_DTD_FORBIDDEN'),
+    ('broken_xml', 'INVALID_XML'), ('output', 'OUTPUT_LIMIT'), ('text', 'TEXT_LIMIT'),
+    ('entries', 'ZIP_ENTRY_LIMIT'), ('ratio', 'ZIP_RATIO_LIMIT'), ('depth', 'XML_DEPTH_LIMIT'),
+    ('nodes', 'XML_NODE_LIMIT'), ('input', 'INPUT_LIMIT'), ('regions', 'REGION_LIMIT'),
+    ('missing_target', 'MISSING_PACKAGE_PART'), ('crc', 'INVALID_ZIP'), ('hardlink', 'SOURCE_INTEGRITY_FAILED'),
+    ('encrypted', 'UNSUPPORTED_ZIP_ENTRY'), ('multidisk', 'INVALID_ZIP'),
+])
