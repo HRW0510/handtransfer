@@ -1,0 +1,67 @@
+{
+  "project": "cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6",
+  "base": "http://127.0.0.1:54679",
+  "errors": [],
+  "seed": {
+    "classroom": "7fb5b0fc-5a74-4cf6-95d5-41d805ac8590",
+    "teacher": "teacher-010c",
+    "student": "student-010c",
+    "migration": "050e_001",
+    "storage_scope": "050d-91db39da37e37ecfe577aec4acb40d60-"
+  },
+  "ps": "{\"Command\":\"\\\"python -m scripts.d…\\\"\",\"CreatedAt\":\"2026-11-07 00:27:05 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"78850c315ddc\",\"Image\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-api\",\"Labels\":\"desktop.docker.io/mounts/0/Target=/run/secrets/runtime_password,com.docker.compose.container-number=1,com.docker.compose.depends_on=init:service_completed_successfully:false,db:service_healthy:false,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\\\\runtime-password,desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=776bf032cdd5492623bfdb7b5fe5c19874081c996f674c133d818338b5ec9e85,com.docker.compose.image=sha256:5024bb69d360e5cc99718224f1b5ca9d22d994f30ab811845ec01b546cc91a6e,com.docker.compose.oneoff=False,com.docker.compose.project=cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.service=api,com.docker.compose.version=5.6.1\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,cjj-090b-715fd…,cjj-090b-715fd…\",\"Name\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-api-1\",\"Names\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-api-1\",\"Networks\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6_backend\",\"Ports\":\"\",\"Project\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\",\"Publishers\":[],\"RunningFor\":\"10 seconds ago\",\"Service\":\"api\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 4 seconds (healthy)\"}\n{\"Command\":\"\\\"docker-entrypoint.s…\\\"\",\"CreatedAt\":\"2026-11-07 00:27:05 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"4ebc99bcccc9\",\"Image\":\"postgres:16-bookworm\",\"Labels\":\"com.docker.compose.depends_on=,com.docker.compose.image=sha256:5983db9a9c6ad225a48a46cfe2e03e6680b1826662befd0465eb05b34cb1c64e,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\\\\admin-password,desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/mounts/0/Target=/run/secrets/admin_password,com.docker.compose.config-hash=e2157563b92f1647787d87daeacc5707cd830d9e365fa20ad3548ad110fc666d,com.docker.compose.project=cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,com.docker.compose.service=db,com.docker.compose.version=5.6.1,desktop.docker.io/ports.scheme=v2,com.docker.compose.container-number=1\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,cjj-090b-715fd…,cjj-090b-715fd…\",\"Name\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-db-1\",\"Names\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-db-1\",\"Networks\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6_backend\",\"Ports\":\"5432/tcp\",\"Project\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\",\"Publishers\":[{\"URL\":\"\",\"TargetPort\":5432,\"PublishedPort\":0,\"Protocol\":\"tcp\"}],\"RunningFor\":\"10 seconds ago\",\"Service\":\"db\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 9 seconds (healthy)\"}\n{\"Command\":\"\\\"python -m scripts.d…\\\"\",\"CreatedAt\":\"2026-11-07 00:27:05 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"\",\"ID\":\"c9ebe165d1ed\",\"Image\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-init\",\"Labels\":\"com.docker.compose.config-hash=c91192cc4486e23588a5683dfd29e2b9ae9d667abf7f38861b18435f3d9ae00a,com.docker.compose.project=cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6,com.docker.compose.service=init,desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/mounts/1/SourceKind=hostFile,desktop.docker.io/mounts/1/Target=/run/secrets/runtime_password,com.docker.compose.container-number=1,desktop.docker.io/mounts/1/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\\\\runtime-password,desktop.docker.io/ports.scheme=v2,com.docker.compose.depends_on=db:service_healthy:false,com.docker.compose.image=sha256:0089a8906764ef0efcbe79343d6d467d7c4c683fe20e2a7890a5b3dd2eaa8048,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.version=5.6.1,com.docker.compose.oneoff=False,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\\\\admin-password,desktop.docker.io/mounts/0/Target=/run/secrets/admin_password\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,/run/desktop/m…,cjj-090b-715fd…,cjj-090b-715fd…\",\"Name\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-init-1\",\"Names\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-init-1\",\"Networks\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6_backend\",\"Ports\":\"\",\"Project\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\",\"Publishers\":[],\"RunningFor\":\"10 seconds ago\",\"Service\":\"init\",\"Size\":\"0B\",\"State\":\"exited\",\"Status\":\"Exited (0) 4 seconds ago\"}\n{\"Command\":\"\\\"/docker-entrypoint.…\\\"\",\"CreatedAt\":\"2026-11-07 00:27:05 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"\",\"ID\":\"f6bf5d371335\",\"Image\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-web\",\"Labels\":\"com.docker.compose.service=web,maintainer=NGINX Docker Maintainers \\u003cdocker-maint@nginx.com\\u003e,com.docker.compose.config-hash=378ed4c574a82a30dc769656ba0fb739be86c0c5cd70bdf21102e26c24ad757c,com.docker.compose.container-number=1,com.docker.compose.image=sha256:df97956620b7bdac427866d2cc0a913d46e71368284811e5d495348fcca8bb3d,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.version=5.6.1,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/8080/tcp=127.0.0.1:54679,com.docker.compose.depends_on=api:service_healthy:false,com.docker.compose.project=cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course\",\"LocalVolumes\":\"0\",\"Mounts\":\"\",\"Name\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-web-1\",\"Names\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-web-1\",\"Networks\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6_backend,cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6_frontend\",\"Ports\":\"127.0.0.1:54679-\\u003e8080/tcp\",\"Project\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\",\"Publishers\":[{\"URL\":\"127.0.0.1\",\"TargetPort\":8080,\"PublishedPort\":54679,\"Protocol\":\"tcp\"}],\"RunningFor\":\"10 seconds ago\",\"Service\":\"web\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 2 seconds\"}\n{\"Command\":\"\\\"python -m scripts.d…\\\"\",\"CreatedAt\":\"2026-11-07 00:27:05 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"\",\"ID\":\"5c57f9851aee\",\"Image\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-worker\",\"Labels\":\"com.docker.compose.config-hash=8abac2d781055ba9050cd0ce09fa37bfffa290b13153ddec22d73d9f00060a73,com.docker.compose.depends_on=init:service_completed_successfully:false,db:service_healthy:false,com.docker.compose.image=sha256:c1cab55083ae2abf0f248218f15d16acd6931f495f6b3a6a034561d9d10ddcf4,com.docker.compose.oneoff=False,com.docker.compose.project=cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,com.docker.compose.version=5.6.1,desktop.docker.io/mounts/0/Target=/run/secrets/runtime_password,com.docker.compose.container-number=1,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.service=worker,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\\\\runtime-password,desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/ports.scheme=v2\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,cjj-090b-715fd…,cjj-090b-715fd…\",\"Name\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-worker-1\",\"Names\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6-worker-1\",\"Networks\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6_backend\",\"Ports\":\"\",\"Project\":\"cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6\",\"Publishers\":[],\"RunningFor\":\"10 seconds ago\",\"Service\":\"worker\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 4 seconds\"}",
+  "engine": "29.9.2",
+  "compose": "5.6.1",
+  "edge": "156.0.4314.58",
+  "writes": [
+    {
+      "method": "POST",
+      "path": "/classrooms/7fb5b0fc-5a74-4cf6-95d5-41d805ac8590/start",
+      "status": 200,
+      "requestId": "b44fdaf7-7d03-4bec-95bd-82658d3ede04",
+      "ifMatch": "\"0\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/7fb5b0fc-5a74-4cf6-95d5-41d805ac8590/page",
+      "status": 200,
+      "requestId": "320dc373-257d-4a4c-a518-c59605cb3df4",
+      "ifMatch": "\"1\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/7fb5b0fc-5a74-4cf6-95d5-41d805ac8590/quizzes/publish",
+      "status": 200,
+      "requestId": "21c170e3-263a-4dce-9db0-f0b24d6a6cb7",
+      "ifMatch": "\"2\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/7fb5b0fc-5a74-4cf6-95d5-41d805ac8590/quizzes/close",
+      "status": 200,
+      "requestId": "71ce4c7a-7cc0-4ddc-92c3-696388d52647",
+      "ifMatch": "\"3\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/7fb5b0fc-5a74-4cf6-95d5-41d805ac8590/feedback",
+      "status": 201,
+      "requestId": "1144bedd-d8fe-4070-8003-a0cee91a30f8",
+      "ifMatch": "\"4\""
+    },
+    {
+      "method": "POST",
+      "path": "/lessons/demo045-lesson/ppt-imports",
+      "status": 202,
+      "requestId": "4485da25-ec0f-4245-8f57-5456bb32f3ac",
+      "ifMatch": "\"2\""
+    }
+  ],
+  "failure": "AssertionError [ERR_ASSERTION]: /lessons/demo045-lesson/ppt-pages: HTTP 422\n    at read (file:///D:/AI/hand/cjj-course/platform/web/tests/browser-docker-demo.ts:47:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///D:/AI/hand/cjj-course/platform/web/tests/browser-docker-demo.ts:218:20",
+  "cleanup": {
+    "containers": "",
+    "volumes": "",
+    "networks": "",
+    "secretDirectoryAbsent": true
+  }
+}
