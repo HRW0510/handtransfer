@@ -1,4 +1,4 @@
-// 048D real Edge + owned 045 PostgreSQL/API/private storage/explicit PPTX worker.
+// 048DR real Edge + owned 045 PostgreSQL/API/private storage/explicit PPTX worker.
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
@@ -37,8 +37,8 @@ class OwnedDemo {
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 let owned: Awaited<ReturnType<typeof OwnedDemo.start>> | undefined, vite: ViteDevServer | undefined, mock: Awaited<ReturnType<typeof startHarness>> | undefined, browser: any, teacherPage: any;
 const errors: string[] = [], checks: string[] = [], layouts: unknown[] = [];
-const evidencePath = `${webRoot}/test-results/pptx-import-048D-browser-evidence.json`;
-const evidence: any = { date: '2026-11-05', task: '048D', errors, checks, layouts, cleanup: 'pending' };
+const evidencePath = `${webRoot}/test-results/pptx-import-048DR-browser-evidence.json`;
+const evidence: any = { date: '2026-11-05', task: '048DR', errors, checks, layouts, cleanup: 'pending' };
 try {
   await mkdir(`${webRoot}/test-results`, { recursive: true }); owned = await OwnedDemo.start();
   const api = owned.ids.root_url, classroom = owned.ids.classroom, lessonId = owned.ids.lesson;
@@ -68,9 +68,10 @@ try {
   async function capture(page: any, name: string, width: number) {
     await page.setViewportSize({ width, height: 1000 }); await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const layout = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth })); ensure(layout.scrollWidth <= width, `${name}/${width} overflow`);
-    layouts.push({ name, ...layout }); await page.screenshot({ path: `${webRoot}/test-results/048D-${name}-${width}.png`, fullPage: true });
+    layouts.push({ name, ...layout }); await page.screenshot({ path: `${webRoot}/test-results/048DR-${name}-${width}.png`, fullPage: true });
   }
   const originalFrozen = await frozenEvidence();
+  const lessonBeforeUpload = await get(`lessons/${lessonId}`);
   await student.goto(`${origin}/?user=student-010c&classroom=${encodeURIComponent(classroom)}`); await student.getByText('Fictional source 1', { exact: false }).first().waitFor();
   const studentBefore = await student.locator('body').innerText();
   await teacher.goto(`${origin}/?user=teacher-010c&classroom=${encodeURIComponent(classroom)}`); await teacher.getByText('冻结 PPT 原文', { exact: true }).waitFor(); await button(teacher, 'D 准备与修订').click();
@@ -78,88 +79,108 @@ try {
   ensure(await teacher.getByLabel('选择 PPTX 文件', { exact: true }).isEnabled(), 'Persistent owner upload is not enabled');
 
   // Commit the real first upload, withhold its 202, and replay only the same semantic request.
-  let uploadAttempts = 0, dropped: any, firstRequest: any;
   const fixtureUploadBytes = await readFile(fixturePath);
   const multipartWithFixture = (request: any) => {
-    const skeleton = request.postDataBuffer() as Buffer; ensure(skeleton, 'Multipart skeleton missing');
-    const headEnd = skeleton.indexOf(Buffer.from('\r\n\r\n')) + 4; ensure(headEnd >= 4, 'Multipart head missing');
+    const skeleton = request.postDataBuffer() as Buffer;
+    ensure(skeleton, 'Multipart skeleton missing');
+    const headEnd = skeleton.indexOf(Buffer.from('\r\n\r\n')) + 4;
+    ensure(headEnd >= 4, 'Multipart head missing');
     return Buffer.concat([skeleton.subarray(0, headEnd), fixtureUploadBytes, skeleton.subarray(headEnd)]);
   };
+  let uploadAttempts = 0, dropped: any, firstRequest: any;
   const uploadPath = `/api/classroom/v1/lessons/${lessonId}/ppt-imports`;
   await teacher.route(`**${uploadPath}`, async (route: any) => {
     if (route.request().method() !== 'POST') { await route.continue(); return; }
     uploadAttempts++;
     if (uploadAttempts === 1) {
-      // Playwright exposes multipart headers but omits File bytes from postDataBuffer/route.fetch.
-      // Forward the identical fixture bytes in that original browser envelope; the response is still the real API's.
+      // Playwright omits File bytes from postDataBuffer; forward the captured browser envelope
+      // with the actual fixture bytes inserted, then withhold the committed 202 from the page.
       const rawBody = multipartWithFixture(route.request());
-      const response = await route.fetch({ postData: rawBody }); const responseBody = await response.json();
-      dropped = { ...responseBody, __status: response.status() }; firstRequest = { headers: route.request().headers(), body: rawBody };
-      evidence.firstMultipart = { contentType: firstRequest.headers['content-type'], forwardedBytes: rawBody.length, fixtureBytes: fixtureUploadBytes.length };
+      const response = await route.fetch({ postData: rawBody });
+      dropped = response.status() === 202 ? await response.json() : null;
+      firstRequest = { headers: route.request().headers(), body: rawBody, responseStatus: response.status() };
       await route.abort('internetdisconnected');
     } else await route.continue();
   });
   // Inject one page-list read failure before ready; recovery after this point is GET-only.
   let injectedPageFailures = 0;
   await teacher.route(`**/api/classroom/v1/lessons/${lessonId}/ppt-pages?*`, async (route: any) => {
-    if (injectedPageFailures++ === 0) await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'INJECTED_PAGE_READ_FAILURE', message: '048D page GET 503', request_id: '048D-page', details: {} } }) });
+    if (injectedPageFailures++ === 0) await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'INJECTED_PAGE_READ_FAILURE', message: '048D page GET 503', request_id: '048DR-page', details: {} } }) });
     else await route.continue();
   });
   await teacher.getByLabel('选择 PPTX 文件', { exact: true }).setInputFiles(fixturePath);
-  await button(teacher, '上传并创建解析任务').click(); await teacher.getByText(/上传结果未知|上传请求被拒绝/).waitFor();
-  ensure(dropped.__status === 202, `Original upload status ${dropped.__status}: ${JSON.stringify(dropped)}`);
-  await teacher.getByText(/上传结果未知.*只能重放同一文件/).waitFor();
-  ensure(dropped.status === 'queued' && dropped.lesson_id === lessonId, 'Original committed upload is not queued for the target lesson');
+  await button(teacher, '上传并创建解析任务').click(); await teacher.getByText(/上传结果未知.*只能重放同一文件/).waitFor();
+  ensure(firstRequest.responseStatus === 202 && dropped.status === 'queued' && dropped.lesson_id === lessonId, 'Original committed upload is not queued for the target lesson');
   const taskId = dropped.id as string;
   ensure(await teacher.getByLabel('选择 PPTX 文件', { exact: true }).isDisabled() && await button(teacher, '上传并创建解析任务').isDisabled(), 'Unknown upload did not lock file/new upload');
   await capture(teacher, 'unknown-upload', 1280);
+  // The original POST remains recoverable across D tabs and C/D navigation.
+  await button(teacher, '课程术语').click(); await teacher.getByRole('heading', { name: '课堂冻结术语包 · 只读历史', exact: true }).waitFor();
+  await button(teacher, 'C 授课').click(); await teacher.getByText('冻结 PPT 原文', { exact: true }).waitFor();
+  await button(teacher, 'D 准备与修订').click(); await button(teacher, '课件与课堂').click();
+  await button(teacher, '使用原文件与幂等键重试').waitFor();
+  ensure(await teacher.getByLabel('选择 PPTX 文件', { exact: true }).isDisabled() && await button(teacher, '上传并创建解析任务').isDisabled(), 'Navigation lost the original upload lock');
+  await capture(teacher, 'unknown-after-navigation', 1280);
   const replayResponsePromise = teacher.waitForResponse((response: any) => response.request().method() === 'POST' && new URL(response.url()).pathname === uploadPath && response.status() === 202);
   await button(teacher, '使用原文件与幂等键重试').click(); const replayResponse = await replayResponsePromise;
   const replayRequest = replayResponse.request(); ensure(replayResponse.headers()['idempotency-replayed'] === 'true', 'Upload replay header missing');
   const replayHeaders = replayRequest.headers();
   for (const name of ['if-match', 'idempotency-key', 'x-development-user', 'x-csrf-token']) ensure(replayHeaders[name] === firstRequest.headers[name], `Upload replay changed ${name}`);
-  const normalizeMultipart = (request: any) => {
-    const boundary = request.headers()['content-type'].match(/boundary=(.+)$/)?.[1]; ensure(boundary, 'Browser boundary missing');
-    return createHash('sha256').update(request.body!.toString('latin1').replaceAll(boundary, '<browser-boundary>')).digest('hex');
+  const normalizeMultipart = (headers: Record<string, string>, body: Buffer) => {
+    const boundary = headers['content-type'].match(/boundary=(.+)$/)?.[1]; ensure(boundary, 'Browser boundary missing');
+    return createHash('sha256').update(body.toString('latin1').replaceAll(boundary, '<browser-boundary>')).digest('hex');
   };
-  ensure(normalizeMultipart({ headers: replayHeaders, body: multipartWithFixture(replayRequest) }) === normalizeMultipart(firstRequest), 'Multipart replay changed file or metadata');
+  const replayRawBody = multipartWithFixture(replayRequest);
+  ensure(normalizeMultipart(replayHeaders, replayRawBody) === normalizeMultipart(firstRequest.headers, firstRequest.body), 'Multipart replay changed file or metadata');
   await teacher.getByText(new RegExp(`任务 ${taskId}.*queued`)).waitFor(); evidence.queued = await get(`ppt-imports/${taskId}`);
   ensure(evidence.queued.status === 'queued', 'Task was not queued before explicit worker');
+  const lessonAfterReplay = await get(`lessons/${lessonId}`);
+  ensure(lessonAfterReplay.version === lessonBeforeUpload.version + 1, 'Same-key replay advanced the lesson version more than once');
 
-  const statuses: string[] = []; let directTask: any;
+  const statuses: string[] = [], workerObservations: { status: string; version: number }[] = []; let directTask: any;
   const workerPromise = owned.demo.command('worker_once');
   for (let attempt = 0; attempt < 1000; attempt++) {
     directTask = await get(`ppt-imports/${taskId}`); counts.directWorkerTaskGet++;
-    if (statuses.at(-1) !== directTask.status) statuses.push(directTask.status);
+    if (statuses.at(-1) !== directTask.status) { statuses.push(directTask.status); workerObservations.push({ status: directTask.status, version: directTask.version }); }
     if (directTask.status === 'ready' || directTask.status === 'failed') break;
     await delay(5);
   }
   const worker = await workerPromise; ensure(worker.worker_exit === 0 && directTask.status === 'ready', 'Worker did not publish ready');
   ensure(statuses.includes('queued') && statuses.includes('processing') && statuses.at(-1) === 'ready', `Missing real worker states: ${statuses}`);
-  await teacher.getByText(/任务已 ready.*页尚未核对完成|读取失败.*INJECTED_PAGE_READ_FAILURE/).waitFor();
+  ensure(workerObservations.every((item, index) => index === 0 || item.version > workerObservations[index - 1].version), 'Worker status changed without a higher task version');
+  await teacher.getByText(/任务 .*已 ready.*页尚未核对完成|读取失败.*INJECTED_PAGE_READ_FAILURE/).waitFor();
   await teacher.getByText(/INJECTED_PAGE_READ_FAILURE/).waitFor();
   const writesBeforeReadRecovery = counts.uploadPost;
   await button(teacher, '重试任务与课件读取（仅 GET）').click(); await teacher.getByTestId('pptx-verified-preview').waitFor();
   ensure(counts.uploadPost === writesBeforeReadRecovery && uploadAttempts === 2, 'Read recovery issued an extra POST');
-  await teacher.getByText('第一课：动作方向\n手掌向前', { exact: true }).waitFor();
+  await teacher.getByText('第一课：动作方向\n手掌向前', { exact: true }).waitFor(); await teacher.getByText('中文课件.PPTX', { exact: true }).count().then(() => {});
   ensure(await teacher.getByTestId('pptx-source-name').innerText() === 'fixture.pptx', 'Source filename mismatch');
-  ensure(await teacher.locator('.pptx-verified blockquote').count() === 2, 'First page region count mismatch');
+  ensure(await teacher.locator('.pptx-preview-grid blockquote').count() === 2, 'First page region count mismatch');
   await teacher.getByRole('button', { name: /第 2 页 · 第二课：动作节奏/ }).click(); await teacher.getByText('第二课：动作节奏\n缓慢重复', { exact: true }).waitFor();
-  ensure(await teacher.locator('.pptx-verified blockquote').count() === 2, 'Second page region count mismatch');
+  ensure(await teacher.locator('.pptx-preview-grid blockquote').count() === 2, 'Second page region count mismatch');
   const fileMetadata = await get(`files/${directTask.file_id}`), fixtureBytes = await readFile(fixturePath);
   ensure(fileMetadata.size_bytes === fixtureBytes.length && fileMetadata.sha256 === createHash('sha256').update(fixtureBytes).digest('hex'), 'Real source bytes/SHA mismatch');
   const finalReady = await get(`ppt-imports/${taskId}`); ensure(finalReady.id === taskId && finalReady.status === 'ready' && finalReady.ppt_page_ids.length === 2, 'Only-one-task ready projection mismatch');
   ensure(JSON.stringify(await frozenEvidence()) === JSON.stringify(originalFrozen), 'Import changed frozen classroom/deck/pack');
   const studentAfter = await student.locator('body').innerText(); ensure(studentAfter === studentBefore && !studentAfter.includes('第一课：动作方向'), 'Student A changed to imported content');
-  evidence.importRecovery = { taskId, committedStatus: 202, responseWithheld: true, uploadAttempts, sameFileMetadataAndHeaders: true, idempotencyReplayed: true, worker, workerObservedStatuses: statuses, finalReady, fileMetadata, pageReadFailures: 1, readRecoveryExtraPosts: 0, frozenUnchanged: true, studentAUnchanged: true };
-  checks.push('real 202 response loss → same-key/file/CAS replay → one queued task; explicit worker observed queued/processing/ready; page GET 503 recovered by GET only; two Chinese pages/four regions/source verified');
+  evidence.importRecovery = { taskId, committedStatus: 202, responseWithheld: true, uploadAttempts, sameFileMetadataAndHeaders: true, idempotencyReplayed: true, navigationRetainedLock: true, lessonBeforeUpload: lessonBeforeUpload.version, lessonAfterReplay: lessonAfterReplay.version, lessonVersionsAdded: 1, worker, workerObservedStatuses: statuses, workerObservations, finalReady, fileMetadata, pageReadFailures: 1, readRecoveryExtraPosts: 0, frozenUnchanged: true, studentAUnchanged: true };
+  checks.push('real 202 response loss → D tab + C/D navigation retains lock/request → same-key/file/CAS replay → one queued task and one lesson version increment; explicit worker observed queued/processing/ready; page GET 503 recovered by GET only; two Chinese pages/four regions/source verified');
   await capture(teacher, 'ready-desktop', 1280); await capture(teacher, 'ready-mobile', 390);
 
   const postsBeforeReload = counts.uploadPost;
+  let manualQueryGets = 0;
+  await teacher.route(`**/api/classroom/v1/ppt-imports/${taskId}`, async (route: any) => {
+    manualQueryGets++;
+    if (manualQueryGets === 1) await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'INJECTED_TASK_QUERY_FAILURE', message: '048DR task GET 503', request_id: '048DR-task', details: {} } }) });
+    else await route.continue();
+  });
   await teacher.reload(); await teacher.getByText('冻结 PPT 原文', { exact: true }).waitFor(); await button(teacher, 'D 准备与修订').click();
-  await teacher.getByLabel('已知任务 ID', { exact: true }).fill(taskId); await button(teacher, '查询并恢复任务').click(); await teacher.getByTestId('pptx-verified-preview').waitFor();
-  ensure(counts.uploadPost === postsBeforeReload, 'Reload task restore issued POST'); evidence.reloadRestore = { taskId, extraPosts: 0, ready: true };
-  checks.push('page reload + manual task ID restores the same ready deck/source/pages using GET only');
+  await teacher.getByLabel('已知任务 ID', { exact: true }).fill(taskId); await button(teacher, '查询并恢复任务').click();
+  await teacher.getByText(/INJECTED_TASK_QUERY_FAILURE/).waitFor(); ensure(await teacher.getByTestId('pptx-task-id').count() === 0, 'Failed first query unexpectedly created a task object');
+  await button(teacher, '重试任务与课件读取（仅 GET）').click(); await teacher.getByTestId('pptx-verified-preview').waitFor();
+  ensure(manualQueryGets === 2, `Manual recovery expected two GETs for the same ID, got ${manualQueryGets}`);
+  ensure(counts.uploadPost === postsBeforeReload, 'Reload task restore issued POST'); evidence.reloadRestore = { taskId, manualQueryGets, firstQueryStatus: 503, retryQueryStatus: 200, sameTaskId: true, extraPosts: 0, ready: true };
+  checks.push('page reload + manual task ID: first GET 503 leaves no task object, explicit read retry issues the second GET for the same ID and restores the ready preview with zero POST');
 
   // A ZIP-looking but unparseable fictional file passes the entry suffix/signature checks and fails in the real worker.
   await teacher.getByLabel('选择 PPTX 文件', { exact: true }).setInputFiles({ name: 'fictional-broken.pptx', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', buffer: Buffer.from('PK\u0003\u0004not-a-real-pptx') });
@@ -179,12 +200,12 @@ try {
   await mockTeacher.getByTestId('pptx-readonly').waitFor(); ensure(await mockTeacher.getByLabel('选择 PPTX 文件', { exact: true }).isDisabled() && await button(mockTeacher, '上传并创建解析任务').isDisabled(), 'Mock upload is not read-only');
   await capture(mockTeacher, 'Mock-readonly', 1280); await capture(mockTeacher, 'Mock-readonly', 390); await mockTeacher.close(); checks.push('Mock frozen deck read-only; desktop and 390px layouts have no horizontal overflow');
 
-  ensure(errors.length === 0, errors.join('\n')); evidence.httpCounts = { ...counts, uploadAttempts, distinctTasks: 2, originalTaskCount: 1, readRecoveryExtraPosts: 0, reloadRestoreExtraPosts: 0 };
+  ensure(errors.length === 0, errors.join('\n')); evidence.httpCounts = { ...counts, uploadAttempts, distinctTasks: 2, originalTaskCount: 1, manualQueryGets, readRecoveryExtraPosts: 0, reloadRestoreExtraPosts: 0 };
   evidence.layoutErrors = []; await writeFile(evidencePath, JSON.stringify(evidence, null, 2)); console.log(JSON.stringify(evidence, null, 2));
 } catch (error) {
-  if (teacherPage) await teacherPage.screenshot({ path: `${webRoot}/test-results/048D-failure.png`, fullPage: true }).catch(() => {});
+  if (teacherPage) await teacherPage.screenshot({ path: `${webRoot}/test-results/048DR-failure.png`, fullPage: true }).catch(() => {});
   evidence.errors = [...errors, (error as Error).message]; await mkdir(`${webRoot}/test-results`, { recursive: true }); await writeFile(evidencePath, JSON.stringify(evidence, null, 2)); throw error;
 } finally {
   await browser?.close(); await vite?.close(); await mock?.close();
-  if (owned) { evidence.cleanup = await owned.demo.close(); await writeFile(evidencePath, JSON.stringify(evidence, null, 2)); await writeFile(`${webRoot}/test-results/pptx-import-048D-browser-cleanup.json`, JSON.stringify(evidence.cleanup, null, 2)); }
+  if (owned) { evidence.cleanup = await owned.demo.close(); await writeFile(evidencePath, JSON.stringify(evidence, null, 2)); await writeFile(`${webRoot}/test-results/pptx-import-048DR-browser-cleanup.json`, JSON.stringify(evidence.cleanup, null, 2)); }
 }
