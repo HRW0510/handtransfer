@@ -248,3 +248,218 @@ try {
     ok(await teacher.getByRole('checkbox', { name: /待审核术语.*不可选.*专业解释待审核/ }).isDisabled());
     ok(await teacher.getByRole('checkbox', { name: /Fictional term.*不可选.*来源与本次课件/ }).isDisabled());
     equal(posts.length, writesBeforeList);
+    await selectTerm.check();
+    evidence.terms = { ...confirmedTerm, v3: chosen, pending, oldTerm: await get(`terms/${ids.term}?version=1`),
+      optionChecks: { defaultUnchecked: true, pendingDisabled: true, oldSourceDisabled: true, listFailure: 503, listRetryExtraPosts: 0 } };
+  }
+  await initialPage.selectOption(ready.ppt_page_ids[1]);
+  ok(await create.isDisabled());
+  await confirmation.check();
+  await capture(teacher, 'D-confirm', 1280);
+  if (withTerms) await capture(teacher, 'D-confirm', 390);
+  const lessonBefore = await get(`lessons/${lessonId}`);
+  const roomsBefore = (await demoCommand('classroom_ids', lessonId)).classroom_ids;
+  const baselineRooms = crossLesson ? [] : [oldId];
+  deepStrictEqual(roomsBefore, baselineRooms);
+
+  let receipt: any, firstStatus = 0, createAttempts = 0, injectedReads = 0;
+  const deckStatuses: number[] = [];
+  await teacher.route('**/api/classroom/v1/classrooms/*/deck', async (route: any) => {
+    if (receipt && new URL(route.request().url()).pathname === `${apiPrefix}classrooms/${receipt.id}/deck` && !injectedReads) {
+      injectedReads++;
+      await route.fulfill({ status: 503, json: { error: { code: 'INJECTED_DECK_GET', message: `${task} read failure`, request_id: task, details: {} } } });
+    } else await route.continue();
+  });
+  await teacher.route(`**${createPath}`, async (route: any) => {
+    createAttempts++;
+    if (createAttempts !== 1) { await route.continue(); return; }
+    const response = await route.fetch();
+    firstStatus = response.status();
+    if (firstStatus === 201) receipt = await response.json();
+    await route.abort('internetdisconnected');
+  });
+  teacher.on('response', (response: any) => {
+    if (receipt && new URL(response.url()).pathname === `${apiPrefix}classrooms/${receipt.id}/deck`) deckStatuses.push(response.status());
+  });
+  const readsBeforeCreate = browserReads.length;
+  await create.click();
+  await teacher.getByText(/创建结果未知/).waitFor();
+  equal(firstStatus, 201);
+  ok(receipt.id && receipt.id !== oldId);
+  const roomsAfterFirst = (await demoCommand('classroom_ids', lessonId)).classroom_ids;
+  deepStrictEqual(roomsAfterFirst, [...baselineRooms, receipt.id].sort());
+  if (crossLesson) ok(await target.isDisabled());
+  await button(teacher, '课程术语').click();
+  if (withTerms) {
+    await button(teacher, `编辑当前术语 ${chosen.id}`).click();
+    await teacher.getByLabel('专业解释', { exact: true }).fill(newerExplanation);
+    await button(teacher, '保存术语新版本').click();
+    await teacher.getByText(/术语 v4 已持久化并通过指定版本 GET 核对/).waitFor();
+    await button(teacher, `确认专业解释 ${chosen.id}`).click();
+    await teacher.getByText(/术语 v5 的专业解释审核已持久化并核对/).waitFor();
+    latest = await get(`terms/${chosen.id}`);
+    equal(latest.version, 5); equal(latest.explanation_review, 'confirmed');
+    equal(latest.explanation, newerExplanation);
+    evidence.terms.latestBeforeReplay = latest;
+  }
+  await button(teacher, 'C 授课').click();
+  await prepare(teacher);
+  await button(teacher, '课件与课堂').click();
+  const replay = button(teacher, '使用原请求与幂等键重试创建');
+  await replay.waitFor();
+  ok(await create.isDisabled() && await initialPage.isDisabled() && await confirmation.isDisabled() && await upload.isDisabled());
+  if (crossLesson) { ok(await target.isDisabled()); equal(await target.inputValue(), lessonId); }
+  equal(await initialPage.inputValue(), ready.ppt_page_ids[1]);
+  ok(await confirmation.isChecked());
+  await capture(teacher, 'D-unknown-after-navigation', 390);
+  const replayResponse = teacher.waitForResponse((response: any) => new URL(response.url()).pathname === createPath && response.status() === 201);
+  await replay.click();
+  const replayed = await replayResponse;
+  equal(replayed.headers()['idempotency-replayed'], 'true');
+  deepStrictEqual(await replayed.json(), receipt);
+  await teacher.getByText(/INJECTED_DECK_GET/).waitFor();
+  equal(await teacher.getByTestId('created-classroom-id').innerText(), receipt.id);
+  ok(await create.isDisabled());
+  if (crossLesson) ok(await target.isDisabled());
+  equal(await replay.count(), 0);
+  equal(await teacher.getByRole('link', { name: '进入新课堂' }).count(), 0);
+  await capture(teacher, 'D-known-uuid-read-failure', 1280);
+  const postsBeforeVerification = posts.length;
+  await button(teacher, '重试新课堂核对（仅 GET）').click();
+  await teacher.getByText(/创建成功 · 未开课/).waitFor();
+  if (withTerms) await teacher.getByRole('list', { name: '已冻结术语版本' }).getByText(`${chosenName} · ${chosen.id} · v3`, { exact: true }).waitFor();
+  equal(posts.length, postsBeforeVerification);
+  equal(await teacher.getByLabel('真实课堂 UUID').inputValue(), oldId);
+  equal(teacher.url(), oldUrl);
+  if (crossLesson) {
+    equal(receipt.lesson_id, lessonId);
+    ok(await target.isEnabled());
+    equal(await teacher.getByTestId('snapshot-lesson-id').innerText(), sourceLessonId);
+    deepStrictEqual(await get(`lessons/${sourceLessonId}`), sourceLessonBefore);
+    deepStrictEqual((await demoCommand('classroom_ids', sourceLessonId)).classroom_ids, [oldId]);
+  }
+  const createPosts = posts.filter(item => item.path === createPath);
+  equal(createPosts.length, 2);
+  equal(createAttempts, 2);
+  equal(createPosts[0].body, createPosts[1].body);
+  for (const header of ['if-match', 'idempotency-key', 'x-development-user', 'x-csrf-token', 'content-type']) {
+    ok(createPosts[0].headers[header]);
+    equal(createPosts[0].headers[header], createPosts[1].headers[header]);
+  }
+  equal(createPosts[0].headers['if-match'], `"${lessonBefore.version}"`);
+  const body = JSON.parse(createPosts[0].body);
+  const refs = withTerms ? [{ term_id: chosen.id, term_version: chosen.version }] : [];
+  deepStrictEqual(body, { teacher_id: 'teacher-010c', ppt_page_id: ready.ppt_page_ids[1], deck_id: ready.deck_id, deck_version: ready.deck_version, term_refs: refs });
+  const creationReads = browserReads.slice(readsBeforeCreate).filter(path => path === `${apiPrefix}lessons/${lessonId}` || path.startsWith(`${apiPrefix}classrooms/${receipt.id}/`));
+  equal(creationReads.filter(path => path === `${apiPrefix}lessons/${lessonId}`).length, 1);
+  for (const resource of ['snapshot', 'deck', 'term-pack']) {
+    equal(creationReads.filter(path => path.endsWith(`/${receipt.id}/${resource}`)).length, 2);
+  }
+  deepStrictEqual(deckStatuses, [503, 200]);
+  const exactTermReads = withTerms ? browserReads.slice(readsBeforeCreate).filter(path => path === `${apiPrefix}terms/${chosen.id}?version=3`) : [];
+  if (withTerms) equal(exactTermReads.length, 1);
+  const lessonAfter = await get(`lessons/${lessonId}`);
+  equal(lessonAfter.version, lessonBefore.version + 1);
+  const roomsAfterReplay = (await demoCommand('classroom_ids', lessonId)).classroom_ids;
+  deepStrictEqual(roomsAfterReplay, roomsAfterFirst);
+  evidence.creation = { firstStatus, replayStatus: replayed.status(), replayHeader: 'true', posts: createPosts.length,
+    sameRequest: true, ifMatch: createPosts[0].headers['if-match'], idempotencyKey: createPosts[0].headers['idempotency-key'],
+    body, receipt, lessonBefore: lessonBefore.version, lessonAfter: lessonAfter.version, creationReads, injectedReads, deckStatuses: [...deckStatuses],
+    roomsBefore, roomsAfterFirst, roomsAfterReplay, exactTermReads, readRetryExtraPosts: posts.length - postsBeforeVerification };
+  await capture(teacher, 'D-success', 1280);
+  await capture(teacher, 'D-success', 390);
+
+  await button(teacher, '复制课堂 UUID').click();
+  await teacher.getByText('已复制课堂 UUID', { exact: true }).waitFor();
+  equal(await teacher.evaluate(() => navigator.clipboard.readText()), receipt.id);
+  await button(teacher, '复制学生连接链接').click();
+  await teacher.getByText('已复制学生连接链接', { exact: true }).waitFor();
+  const studentLink = await teacher.evaluate(() => navigator.clipboard.readText());
+  equal(new URL(studentLink).searchParams.get('user'), 'student-010c');
+  equal(new URL(studentLink).searchParams.get('classroom'), receipt.id);
+  const student = await newPage();
+  await student.goto(studentLink);
+  await student.getByText(chinesePage, { exact: true }).waitFor();
+  if (withTerms) {
+    await student.getByRole('button', { name: /缓慢重复.*解释已确认/ }).click();
+    const card = student.getByRole('dialog', { name: '术语解释' });
+    await card.getByText(explanation, { exact: true }).waitFor();
+    equal(await card.getByText(newerExplanation, { exact: true }).count(), 0);
+    await card.getByText(/专业解释已确认/).waitFor();
+    await capture(student, 'A-frozen-explanation', 1280);
+  }
+  await teacher.getByRole('link', { name: '进入新课堂' }).click();
+  await teacher.getByText(chinesePage, { exact: true }).waitFor();
+  ok(await button(teacher, '开始课堂').isEnabled());
+  equal(await teacher.getByLabel('真实课堂 UUID').inputValue(), receipt.id);
+  await capture(teacher, 'C-new', 1280);
+  await capture(student, 'A-new', 390);
+  const created = await frozen(receipt.id);
+  const studentSnapshot = await get(`classrooms/${receipt.id}/snapshot`, 'student-010c');
+  equal(studentSnapshot.current_ppt_page_id, body.ppt_page_id);
+  equal(created.snapshot.status, 'not_started');
+  equal(created.snapshot.version, 0);
+  equal(created.snapshot.last_seq, 0);
+  equal(created.snapshot.current_ppt_page_id, body.ppt_page_id);
+  equal(created.snapshot.term_pack_id, created.pack.id);
+  equal(created.snapshot.lesson_id, lessonId);
+  equal(studentSnapshot.lesson_id, lessonId);
+  equal(created.pack.lesson_id, lessonId);
+  deepStrictEqual(created.deck.items.map((page: any) => page.id), ready.ppt_page_ids);
+  const entries = withTerms ? [{ ...refs[0], explanation: chosen.explanation, explanation_review: chosen.explanation_review,
+    sign_resource: chosen.sign_resource, sources: chosen.sources }] : [];
+  deepStrictEqual(created.pack.entries, entries);
+  deepStrictEqual(created.snapshot.term_usage, refs.map(ref => ({ term_id: ref.term_id, state: 'unseen' })));
+  await teacher.getByLabel('真实课堂 UUID').fill(oldId);
+  await button(teacher, '连接课堂').click();
+  await teacher.getByText(/Fictional source 1/).first().waitFor();
+  const oldAfter = await frozen(oldId);
+  // server_time is the timestamp of each GET. Compare every persisted snapshot field.
+  const { server_time: beforeReadTime, ...before } = oldBefore.snapshot;
+  const { server_time: afterReadTime, ...after } = oldAfter.snapshot;
+  deepStrictEqual(after, before);
+  deepStrictEqual(oldAfter.deck, oldBefore.deck);
+  deepStrictEqual(oldAfter.pack, oldBefore.pack);
+  if (crossLesson) {
+    deepStrictEqual(await oldLessonResources(), sourceResourcesBefore);
+    evidence.sourceLesson = { before: sourceLessonBefore, after: await get(`lessons/${sourceLessonId}`),
+      quizzesAndFeedbackEqual: true, classrooms: [oldId] };
+  }
+  if (!withTerms) deepStrictEqual(posts.map(post => post.path), [uploadPath, createPath, createPath]);
+  evidence.frozen = { oldBefore, oldAfter, beforeReadTime, afterReadTime, oldPersistedFieldsEqual: true, created, studentSnapshot };
+  evidence.navigation = { teacherEntered: true, studentLink, clipboardUuid: receipt.id, sourceReopened: true,
+    ...(withTerms ? { studentExplanation: explanation, studentSawConfirmed: true } : {}) };
+
+  mock = await startHarness();
+  const mockPage = await newPage();
+  await mockPage.goto(`${mock.origin}/?user=teacher-demo&classroom=class-demo`);
+  await mockPage.getByText('冻结 PPT 原文', { exact: true }).waitFor();
+  await prepare(mockPage);
+  await mockPage.getByTestId('pptx-readonly').waitFor();
+  ok(await button(mockPage, '创建未开课课堂').isDisabled());
+  ok(await mockPage.getByLabel('初始页', { exact: true }).isDisabled());
+  ok(await button(mockPage, '读取课程术语（仅 GET）').isDisabled());
+  ok(await mockPage.getByLabel('备课目标课次', { exact: true }).isDisabled());
+  await capture(mockPage, 'Mock-readonly', 1280);
+  await capture(mockPage, 'Mock-readonly', 390);
+  deepStrictEqual(evidence.pageErrors, []);
+  evidence.passed = true;
+} catch (error) {
+  evidence.failure = (error as Error).message;
+  await teacher?.screenshot({ path: `${results}${task}-failure.png`, fullPage: true, timeout: 5000 }).catch(() => {});
+  throw error;
+} finally {
+  if (child.exitCode === null) child.stdin.end(JSON.stringify({ command: 'close' }) + '\n');
+  try {
+    await Promise.all([browser?.close(), vite?.close(), mock?.close()]);
+    const [exitCode] = await exit;
+    const cleanup = await nextDemoMessage();
+    evidence.cleanup = { exitCode, ...cleanup };
+    ok(exitCode === 0 && cleanup.api_stopped && cleanup.pg_stopped && cleanup.data_retained === false, 'Demo cleanup was not confirmed');
+  } finally {
+    evidence.httpCounts = { posts: posts.map(post => post.path), browserGets: browserReads.length, directGets: directReads.length };
+    await writeFile(`${results}classroom-create-${task}-browser-evidence.json`, JSON.stringify(evidence, null, 2));
+    await writeFile(`${results}classroom-create-${task}-browser-cleanup.json`, JSON.stringify(evidence.cleanup, null, 2));
+    console.log(JSON.stringify({ passed: evidence.passed, creation: evidence.creation, layouts: evidence.layouts, cleanup: evidence.cleanup }));
+  }
+}
