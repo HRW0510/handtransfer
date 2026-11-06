@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Commands, ControlResult, Course, CoursePatchBody, Deck, Feedback, FileMetadata, ImportTask, Lesson, LessonPatchBody, LessonWriteBody, List, MockUser, Page, Quiz, QuizContentBody, Term, TermPack, TermPatchBody, TermWriteBody } from './types.ts';
+import type { ApiErrorBody, Commands, ControlResult, Course, CoursePatchBody, CreateClassroom, Deck, Feedback, FileMetadata, ImportTask, Lesson, LessonPatchBody, LessonWriteBody, List, MockUser, Page, Quiz, QuizContentBody, Term, TermPack, TermPatchBody, TermWriteBody } from './types.ts';
 
 export type ClientMode = 'mock' | 'persistent-development';
 export type DevelopmentUser = 'teacher-010c' | 'student-010c';
@@ -20,7 +20,7 @@ export function requestIdentity(user: MockUser, mode: ClientMode): RequestIdenti
 export const isClassroomUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly detail: ApiErrorBody['error']) { super(`${detail.message}（${detail.code}）`); }
+  constructor(readonly status: number, readonly detail: ApiErrorBody['error'], readonly verified = false) { super(`${detail.message}（${detail.code}）`); }
 }
 export class NetworkError extends Error { constructor() { super('网络请求失败；写入结果可能未知，请使用原请求重试'); } }
 export interface WriteRequest {
@@ -53,8 +53,22 @@ export class ClassroomApi {
     try { response = await fetcher(this.base + path, { ...init, signal, cache: 'no-store', credentials: 'omit' }); }
     catch (e) { if (signal?.aborted) throw e; throw new NetworkError(); }
     let value: any;
-    try { value = await response.json(); } catch { throw new ApiError(response.status, { code: 'INVALID_RESPONSE', message: '服务端未返回有效 JSON', request_id: '', details: {} }); }
-    if (!response.ok) throw new ApiError(response.status, value?.error ?? { code: 'HTTP_ERROR', message: '课堂请求失败', request_id: '', details: {} });
+    const pageWrite = this.mode === 'persistent-development' && init.method === 'POST' &&
+      path === this.path(this.classroomId, 'page');
+    if (pageWrite && !signal?.aborted && (response.status === 408 || response.status >= 500)) throw new NetworkError();
+    try { value = await response.json(); } catch (error) {
+      if (pageWrite && !signal?.aborted && (response.ok || !(error instanceof SyntaxError))) throw new NetworkError();
+      throw new ApiError(response.status, { code: 'INVALID_RESPONSE', message: '服务端未返回有效 JSON', request_id: '', details: {} });
+    }
+    if (!response.ok) {
+      const detail = value?.error;
+      const verified = typeof detail?.code === 'string' && typeof detail.message === 'string' &&
+        typeof detail.request_id === 'string' && !!detail.request_id && detail.request_id === response.headers.get('X-Request-ID') &&
+        !!detail.details && typeof detail.details === 'object' && !Array.isArray(detail.details);
+      throw new ApiError(response.status, detail ?? { code: 'HTTP_ERROR', message: '课堂请求失败', request_id: '', details: {} }, verified);
+    }
+    if (pageWrite && (response.status !== 200 || value?.classroom_id !== this.classroomId ||
+        !Number.isSafeInteger(value.version) || value.version !== value.last_seq)) throw new NetworkError();
     if (expectedStatus !== undefined && response.status !== expectedStatus) throw new ApiError(response.status, { code: 'INVALID_RESPONSE', message: `服务端未返回预期的 HTTP ${expectedStatus}`, request_id: '', details: {} });
     return value as T;
   }
@@ -95,6 +109,9 @@ export class ClassroomApi {
     return this.contentWrite('POST', `/courses/${encodeURIComponent(courseId)}/lessons`, body, courseVersion);
   }
   lesson(id: string, signal?: AbortSignal) { return this.read<Lesson>(`/lessons/${encodeURIComponent(id)}`, signal); }
+  prepareClassroomCreate(lessonId: string, body: CreateClassroom, lessonVersion: number) {
+    return this.contentWrite('POST', `/lessons/${encodeURIComponent(lessonId)}/classrooms`, body, lessonVersion);
+  }
   prepareLessonEdit(lessonId: string, body: LessonPatchBody, lessonVersion: number): WriteRequest {
     return this.contentWrite('PATCH', `/lessons/${encodeURIComponent(lessonId)}`, body, lessonVersion);
   }
@@ -144,8 +161,6 @@ export class ClassroomApi {
   }
   executePptxUpload(request: PptxUploadRequest, signal?: AbortSignal) {
     if (!this.ownsPptxUpload(request)) return Promise.reject(new Error('上传请求的模式、身份、课次或课堂已切换，请重新操作'));
-    // A new FormData is intentional on replay: the browser may choose a new boundary,
-    // while the immutable Blob and every semantic request header stay identical.
     const body = new FormData(); body.append('file', request.file, request.fileName);
     return this.request<ImportTask>(request.path, { method: 'POST', body, headers: {
       ...this.headers(request.identity), 'X-CSRF-Token': 'development-placeholder',
@@ -176,12 +191,12 @@ export class ClassroomApi {
       request.identity.header === this.identity.header && request.identity.value === this.identity.value &&
       (!this.classroomId || request.classroomId === this.classroomId);
   }
-  execute<T = ControlResult | Feedback>(request: WriteRequest, signal?: AbortSignal) {
+  execute<T = ControlResult | Feedback>(request: WriteRequest, signal?: AbortSignal, expectedStatus?: number) {
     if (!this.owns(request)) return Promise.reject(new Error('写请求的模式、身份、目标或课堂已切换，请重新操作'));
     return this.request<T>(request.path, { method: request.method, body: request.body, headers: {
       'Content-Type': 'application/json', ...this.headers(request.identity),
       ...(request.mode === 'persistent-development' ? { 'X-CSRF-Token': 'development-placeholder' } : {}),
       'If-Match': request.ifMatch, 'Idempotency-Key': request.idempotencyKey,
-    } }, signal);
+    } }, signal, expectedStatus);
   }
 }

@@ -16,6 +16,14 @@ export interface ImportTask extends Entity {
   ppt_page_ids: string[]; error_code: string | null;
 }
 export interface TermRef { term_id: string; term_version: number; }
+export interface CreateClassroom {
+  teacher_id: string; ppt_page_id: string; deck_id: string; deck_version: number; term_refs: TermRef[];
+}
+export interface Classroom extends Entity {
+  lesson_id: string; teacher_id: string; status: Status; started_at: string | null; ended_at: string | null;
+  current_ppt_page_id: string; deck_id: string; deck_version: number; term_pack_id: string;
+  active_quiz_id: string | null; active_quiz_version: number | null; active_publication_id: string | null;
+}
 export interface TermSource { ppt_page_id: string; deck_version: number; region_id: string; quote: string }
 export type SignStatus = 'missing' | 'pending' | 'available' | 'failed' | 'text_only';
 export interface SignResource { status: SignStatus; resource_id: string | null; resource_version: number | null; review: 'pending' | 'confirmed' }
