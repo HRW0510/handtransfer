@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>glb 人形 · 手语重定向</title>
+<style>
+  html,body{margin:0;height:100%;background:#eef2f7;font:13px/1.5 "Microsoft YaHei",system-ui,sans-serif;color:#2c3a4e}
+  #wrap{position:fixed;inset:0;display:flex}
+  #cv{width:100%;height:100%;display:block}
+  #snap{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;display:none}
+  #hud{position:fixed;left:14px;top:12px;display:flex;gap:8px;z-index:3}
+  select,button{background:#fff;border:1px solid #c9d4e2;border-radius:8px;padding:5px 10px;font-size:13px}
+  #log{position:fixed;left:14px;bottom:12px;font-size:12px;color:#5b6b80;white-space:pre;z-index:3}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<img id="snap" alt="">
+<div id="hud">
+  <select id="sample"></select>
+  <button id="play">播放 / 暂停</button>
+  <button id="snapBtn">冻结这一帧</button>
+</div>
+<div id="log"></div>
+<script>window.onerror=function(m,src,l){var e=document.getElementById("log");e.textContent+="PAGEERR "+m+" @"+(src||"").split("/").pop()+":"+l+"\n";};</script>
+
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script src="humanoid_glb.js?v=1794294845"></script>
+<script>
+const cv = document.getElementById('cv');
+const snap = document.getElementById('snap');
+const logEl = document.getElementById('log');
+const LOG = (s) => { logEl.textContent += s + '\n'; };
+
+let h, playing = false;
+const sel = document.getElementById('sample');
+
+function fit() {
+  const r = cv.getBoundingClientRect();
+  cv.width = Math.max(1, Math.round(r.width * (window.devicePixelRatio || 1)));
+  cv.height = Math.max(1, Math.round(r.height * (window.devicePixelRatio || 1)));
+  if (h) h.resize();
+}
+
+async function boot() {
+  h = new HumanoidGLB(cv, { scale: 0.21 });
+  fit();
+  await h.load('assets/Soldier.glb');
+  LOG('names=' + h._boneNames);
+  LOG('bones=' + h.viewInfo.bones + ' height=' + h.viewInfo.height.toFixed(2) + 'm dist=' + h.viewInfo.dist.toFixed(2));
+
+  for (const id of ['C001','C002','C003','C004','C005','C008','C012']) {
+    const o = document.createElement('option'); o.value = id; o.textContent = id; sel.appendChild(o);
+  }
+  await pick('C001');
+  setTimeout(freeze, 400);
+}
+
+async function pick(id) {
+  const res = await fetch('./samples/' + id + '.json');
+  const data = await res.json();
+  h.setFrames(data.frames);
+  LOG('loaded ' + id + ' · ' + data.frames.length + ' 帧 · dim=' + (data.frames[0].length));
+  h.poseAt(Math.floor(data.frames.length * 0.45));
+  LOG('aim ' + JSON.stringify(h._aimStat));
+  const b = h.bones['LeftArm'];
+  LOG('LeftArm q=' + (b ? b.quaternion.toArray().map(x=>x.toFixed(2)).join(',') : 'none'));
+  LOG('apply=' + (h._n||0) + ' err=' + (h.poseError||'none') + ' aim=' + JSON.stringify(h._aimStat));
+  LOG('Larm=' + h.bones.LeftArm.quaternion.toArray().map(x=>x.toFixed(2)).join(','));
+  freeze();
+}
+
+function freeze() {
+  try {
+    snap.src = cv.toDataURL('image/png');
+    snap.style.display = 'block';
+    LOG('snap ' + snap.src.length);
+  } catch (e) { LOG('snap err ' + e.message); }
+}
+
+boot().catch(e => LOG('ERR ' + e.message + '\n' + (e.stack||'').split('\n').slice(0,4).join('\n')));
+document.getElementById('play').onclick = () => {
+  snap.style.display = 'none';
+  playing = !playing;
+  if (playing) h.play({ loop: true }); else h.stop();
+};
+document.getElementById('snapBtn').onclick = freeze;
+sel.onchange = () => { h.stop(); playing = false; pick(sel.value); };
+window.addEventListener('resize', () => { fit(); if (h && h.frames) h.poseAt(20); });
+</script>
+</body>
+</html>
