@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>probe</title></head><body>
+<pre id="o"></pre>
+<script src="assets/fflate.min.js" onerror="document.getElementById('o').textContent += 'SCRIPT 404\n'"></script>
+<script>
+const o = document.getElementById('o');
+o.textContent += 'after tag: typeof fflate=' + typeof fflate + '\n';
+o.textContent += 'self===window: ' + (self === window) + '\n';
+o.textContent += 'self.fflate=' + typeof self.fflate + '\n';
+o.textContent += 'has unzlibSync=' + (self.fflate && typeof self.fflate.unzlibSync) + '\n';
+o.textContent += 'keys[fflate]=' + Object.keys(self).filter(k => /ffl/i.test(k)).join(',') + '\n';
+</script>
+</body></html>

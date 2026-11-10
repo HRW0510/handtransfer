@@ -26,6 +26,29 @@
     leftAnkle: 27, rightAnkle: 28,
   };
 
+
+  // 不同资产的骨骼命名不一样（Mixamo: LeftArm / UE: L_Upperarm / Maya: L_Arm）。
+  // 这里给出"标准名 → 候选名"的映射，_install 时按实际存在的名字补齐 alias。
+  const BONE_ALIAS = {
+    Hips: ['Hips', 'Pelvis'],
+    Spine: ['Spine01', 'Spine', 'Spine1', 'spine_01'],
+    Spine1: ['Spine02', 'Spine1', 'Spine2', 'spine_02'],
+    Neck: ['Neck', 'NeckTwist01', 'neck_01'],
+    Head: ['Head', 'head'],
+    LeftShoulder: ['L_Clavicle', 'LeftShoulder', 'clavicle_l'],
+    RightShoulder: ['R_Clavicle', 'RightShoulder', 'clavicle_r'],
+    LeftArm: ['L_Upperarm', 'LeftArm', 'upperarm_l', 'Left_UpperArm'],
+    RightArm: ['R_Upperarm', 'RightArm', 'upperarm_r', 'Right_UpperArm'],
+    LeftForeArm: ['L_Forearm', 'LeftForeArm', 'lowerarm_l', 'Left_LowerArm'],
+    RightForeArm: ['R_Forearm', 'RightForeArm', 'lowerarm_r', 'Right_LowerArm'],
+    LeftHand: ['L_Hand', 'LeftHand', 'hand_l'],
+    RightHand: ['R_Hand', 'RightHand', 'hand_r'],
+    LeftUpLeg: ['L_Thigh', 'LeftUpLeg', 'thigh_l'],
+    RightUpLeg: ['R_Thigh', 'RightUpLeg', 'thigh_r'],
+    LeftLeg: ['L_Calf', 'LeftLeg', 'calf_l'],
+    RightLeg: ['R_Calf', 'RightLeg', 'calf_r'],
+  };
+
   const HAND_CHAINS = {
     Thumb: [1, 2, 3, 4], Index: [5, 6, 7, 8], Middle: [9, 10, 11, 12],
     Ring: [13, 14, 15, 16], Pinky: [17, 18, 19, 20],
@@ -167,6 +190,13 @@
         }
       }
 
+      // 建立别名（标准名 → 资产里的真实骨骼名）
+      this.alias = {};
+      Object.keys(BONE_ALIAS).forEach((k) => {
+        const hit = BONE_ALIAS[k].find((c) => this.bones[c]);
+        if (hit) this.alias[k] = hit;
+      });
+
       // 记录静止姿态（父空间）
       const up = new T.Vector3(0, 1, 0);
       Object.keys(this.bones).forEach((n) => {
@@ -245,10 +275,10 @@
       // 这里改用骨骼世界坐标来取景。
       const box = new T.Box3();
       const v = new T.Vector3();
-      const names = ['Hips', 'Spine2', 'Neck', 'Head', 'LeftHand', 'RightHand', 'LeftFoot', 'RightFoot'];
+      const names = ['Hips', 'Spine1', 'Neck', 'Head', 'LeftHand', 'RightHand', 'LeftLeg', 'RightLeg'];
       let n = 0;
       names.forEach((nm) => {
-        const b = this.bones[nm];
+        const b = this.bones[(this.alias && this.alias[nm]) || nm];
         if (!b) return;
         b.getWorldPosition(v);
         box.expandByPoint(v);
@@ -301,8 +331,9 @@
     }
 
     _aim(name, dirWorld) {
-      const b = this.bones[name];
-      const rest = this.rest[name];
+      const real = (this.alias && this.alias[name]) || name;
+      const b = this.bones[real];
+      const rest = this.rest[real];
       this._aimStat = this._aimStat || { called: 0, done: 0, miss: [] };
       this._aimStat.called++;
       if (!b || !rest || !dirWorld || dirWorld.lengthSq() < 1e-9) {
