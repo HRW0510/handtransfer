@@ -62,5 +62,27 @@ require('./skeleton-player.js');
   await p.load('./samples/_demo/HELLO.json');
   p.setStyle('glow'); p.setStyle('figure');
   console.log('单帧 + 切风格 OK，NaN=' + nanCount);
+
+  // 非手动标记：四种标记分别画一遍，确认不产生 NaN、且接口可读回
+  const combos = [
+    ['brow_up'], ['head_tilt'], ['head_shake'], ['mouth_open'],
+    ['brow_up', 'head_tilt', 'head_shake', 'mouth_open'],
+  ];
+  const p2 = new window.SkeletonPlayer(canvas, { style: 'figure' });
+  await p2.load('./samples/_demo/HELLO.json');
+  let bad = 0;
+  for (const c of combos) {
+    calls.length = 0;
+    p2.setNmm(c);
+    const back = p2.getNmm();
+    if (back.join(',') !== c.join(',')) { bad++; console.log('!! getNmm 不一致', c, back); }
+    p2.play({ loop: true });
+    await new Promise(r => setTimeout(r, 120));
+    p2.stop();
+    console.log(`[nmm] ${c.join('+')}: ${calls.length} draw calls, NaN=${nanCount}`);
+  }
+  p2.setNmm([]);
+  console.log('表情层 OK，NaN=' + nanCount + '，接口错误=' + bad);
+  if (bad) process.exit(3);
   process.exit(nanCount ? 2 : 0);
 })().catch(e => { console.error('EXCEPTION:', e); process.exit(1); });

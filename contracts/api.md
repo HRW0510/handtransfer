@@ -103,6 +103,8 @@
 | `segments[].degraded` | bool | 这一段不是手语就为 true |
 | `segments[].reason` | string \| null | 降级原因：`not_in_vocab` / `no_asset` / `unverified_vocabulary` |
 | `segments[].review_status` | `L0`..`L3` \| null | 这个词条的审核等级，没命中为 `null` |
+| `segments[].nmm` | string[] \| 缺省 | 该句的非手动标记，按句判定后挂到句内每一段，见下方「非手动标记」 |
+| `nmm` | string[] | 整句的标记并集，播放器可一次性拿到；为空数组表示无标记 |
 | `degraded` | bool | 任何一段 `degraded=true` 就为 true |
 | `elapsed_ms` | number | 服务端耗时，宿主可上报 |
 
@@ -122,6 +124,21 @@ subtitle    三种情况都落到这里，但 reason 不同：
 **铁律：任何一段降级，`degraded` 必须为 true，宿主界面上必须可见，且 `reason` 要能解释给用户听。**
 
 不许悄悄降级——这是"诚实"的唯一技术保证。
+
+### 非手动标记（nmm，v0.2 增量）
+
+手语里疑问、否定、程度不只靠手，还靠眉、头、嘴。关键点里没有这些参数，所以由**句式规则**在服务端判出来，随片段下发：
+
+| 标记 | 触发（当前规则） | 渲染 |
+|---|---|---|
+| `brow_up` | 句末 `？`/`?`，或含 `吗`/`呢` | 双眉抬高 |
+| `head_tilt` | 含 `为什么`/`怎么`/`哪`/`谁`/`多少` | 头部固定倾斜 |
+| `head_shake` | 含 `不`/`没`/`别`/`未`/`无` | 头部左右摆动 |
+| `mouth_open` | 含 `很`/`非常`/`太`/`特别` | 嘴部张开 |
+
+**口径（对材料与答辩一致）**：这是*规则驱动的示意性表情*，用来让疑问句和否定句在动作上可区分；它**不是**从数据里学出来的 NMM 语义建模，语法依据仍需聋人用户验证。规则表在 `whr-algorithm/server/mock_t2s.py::rule_nmm()`，客户端同规则实现在 `whr-algorithm/player/skeleton-demo.html::ruleNmm()`，两边必须同步改。
+
+`nmm` 缺失时播放器按"无标记"处理，不影响老宿主。
 
 ### `GET /v1/health`
 

@@ -91,6 +91,7 @@
       this.frames = [];
       this.fps = this.opts.fps;
       this.termId = '';
+      this.nmm = new Set();
       this._raf = null;
       this._stopped = true;
       this._t0 = 0;
@@ -127,6 +128,17 @@
       this.opts.style = style;
       if (this.frames.length) this._drawAt(this._lastT || 0);
     }
+
+    /* 非手动标记（nmm）：由句式规则给出，关键点里没有这些参数。
+     * 支持：brow_up 挑眉 / head_tilt 倾头 / head_shake 摇头 / mouth_open 张嘴
+     * 口径：这是规则驱动的示意性表情，不是从数据里学出来的 NMM 建模。 */
+    setNmm(list) {
+      this.nmm = new Set((list || []).filter(Boolean));
+      if (this.frames.length) this._drawAt(this._lastT || 0);
+      return this;
+    }
+
+    getNmm() { return Array.from(this.nmm); }
 
     /* ---------------- 画布与映射 ---------------- */
 
@@ -464,6 +476,19 @@
       if (!c) return;
       const r = this._headR(pose);
       const ctx = this.ctx, dpr = this._dpr;
+      const nmm = this.nmm || new Set();
+
+      // 头部姿态：倾头是固定角度，摇头按帧号做左右摆动（暂停时停在最后一相）
+      let angle = 0;
+      if (nmm.has('head_tilt')) angle += 0.22;
+      if (nmm.has('head_shake')) angle += 0.15 * Math.sin((this._lastT || 0) * 1.7);
+
+      ctx.save();
+      if (angle) {
+        ctx.translate(c[0], c[1]);
+        ctx.rotate(angle);
+        ctx.translate(-c[0], -c[1]);
+      }
 
       // 脸
       ctx.save();
@@ -492,19 +517,49 @@
       if (pose[2]) this._dot(pose[2], C.eye, er, false);
       if (pose[5]) this._dot(pose[5], C.eye, er, false);
 
-      // 嘴
+      // 眉毛：只在调用 setNmm('brow_up') 时画，抬高一点
+      if (nmm.has('brow_up')) {
+        const eL = pose[2] || [c[0] - r * 0.30, c[1] - r * 0.08];
+        const eR = pose[5] || [c[0] + r * 0.30, c[1] - r * 0.08];
+        const up = r * 0.42, len = r * 0.30;
+        ctx.save();
+        ctx.strokeStyle = C.hair;
+        ctx.lineWidth = Math.max(r * 0.075, 1.6 * dpr);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(eL[0] - len, eL[1] - up); ctx.lineTo(eL[0] + len, eL[1] - up - r * 0.06);
+        ctx.moveTo(eR[0] - len, eR[1] - up - r * 0.06); ctx.lineTo(eR[0] + len, eR[1] - up);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 嘴：陈述是一条下弯的线，mouth_open 时画成椭圆
       const mouth = mid(pose[9], pose[10]);
       if (mouth) {
         ctx.save();
         ctx.strokeStyle = 'rgba(150,80,70,0.9)';
+        ctx.fillStyle = 'rgba(120,52,48,0.85)';
         ctx.lineWidth = Math.max(r * 0.055, 1.2 * dpr);
         ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(mouth[0] - r * 0.16, mouth[1] + r * 0.04);
-        ctx.quadraticCurveTo(mouth[0], mouth[1] + r * 0.12, mouth[0] + r * 0.16, mouth[1] + r * 0.04);
-        ctx.stroke();
+        if (nmm.has('mouth_open')) {
+          ctx.beginPath();
+          if (typeof ctx.ellipse === 'function') {
+            ctx.ellipse(mouth[0], mouth[1] + r * 0.10, r * 0.17, r * 0.13, 0, 0, Math.PI * 2);
+          } else {
+            ctx.arc(mouth[0], mouth[1] + r * 0.10, r * 0.15, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(mouth[0] - r * 0.16, mouth[1] + r * 0.04);
+          ctx.quadraticCurveTo(mouth[0], mouth[1] + r * 0.12, mouth[0] + r * 0.16, mouth[1] + r * 0.04);
+          ctx.stroke();
+        }
         ctx.restore();
       }
+
+      ctx.restore();
     }
 
     _hands(pose, hands) {

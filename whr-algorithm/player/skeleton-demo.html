@@ -730,6 +730,16 @@ input[type=range]::-moz-range-thumb{
     });
   }
 
+  /* 句式 → 非手动标记（规则，不是学出来的）。与 server/mock_t2s.py 的规则保持一致。 */
+  function ruleNmm(text) {
+    const out = [];
+    if (/[？?]|吗|呢/.test(text)) out.push('brow_up');
+    if (/为什么|怎么|哪|谁|多少/.test(text)) { out.push('brow_up'); out.push('head_tilt'); }
+    if (/不|没|别|未|无/.test(text)) out.push('head_shake');
+    if (/很|非常|太|特别|特别/.test(text)) out.push('mouth_open');
+    return Array.from(new Set(out));
+  }
+
   async function playSentence() {
     if (sayBusy) { sayBusy = false; player.stop(); return; }   // 再点一次＝停
     const text = (sayBox.value || '').replace(/\s+/g, '');
@@ -741,6 +751,13 @@ input[type=range]::-moz-range-thumb{
     }
     sayBusy = true;
     btnPlay.textContent = '播放';
+    const nmm = ruleNmm(text);
+    if (nmm.length) {
+      chipsEl.insertAdjacentHTML('beforeend',
+        '<span style="margin-left:8px;padding:2px 8px;border-radius:999px;font-size:12px;' +
+        'background:#152a3f;color:#7dd3fc;border:1px solid #24445e">表情：' + nmm.join(' / ') + '</span>');
+    }
+    player.setNmm(nmm);
     for (let k = 0; k < seg.length; k++) {
       if (!sayBusy) break;
       paintChips(seg, k);

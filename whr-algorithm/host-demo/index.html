@@ -188,6 +188,8 @@
     try {
       const res = await ask(text);
       showMeta(res);
+      // 整句的句式标记（疑问/否定/程度）先给播放器，逐段播放时一直生效
+      if (typeof player.setNmm === 'function') player.setNmm(res.nmm || []);
       for (const s of res.segments || []) {
         if (!on) break;
         subEl.classList.remove('empty');

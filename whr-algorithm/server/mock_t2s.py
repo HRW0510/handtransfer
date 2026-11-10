@@ -212,21 +212,48 @@ def _subtitle(text: str) -> dict:
     }
 
 
+NMM_QUESTION = re.compile(r"[？?]|吗|呢")
+NMM_WH = re.compile(r"为什么|怎么|哪|谁|多少")
+NMM_NEG = re.compile(r"不|没|别|未|无")
+NMM_DEGREE = re.compile(r"很|非常|太|特别")
+
+
+def rule_nmm(sentence: str) -> list[str]:
+    """句式 → 非手动标记。规则是手工定的，用于让疑问/否定/程度在动作上可辨，
+    不代表已实现 NMM 语义建模；语法依据仍需聋人用户验证。"""
+    out: list[str] = []
+    if NMM_QUESTION.search(sentence):
+        out.append("brow_up")
+    if NMM_WH.search(sentence):
+        out.extend(["brow_up", "head_tilt"])
+    if NMM_NEG.search(sentence):
+        out.append("head_shake")
+    if NMM_DEGREE.search(sentence):
+        out.append("mouth_open")
+    return list(dict.fromkeys(out))
+
+
 def translate(text: str, scene: str, max_seg: float) -> dict:
     starts = time.perf_counter()
     vocab = load_vocab(scene)
     total = len(text.strip())
     matched = 0
     segments: list[dict] = []
+    nmm_all: list[str] = []
 
     for sent in SENT_SPLIT.split(text):
         if not sent or not sent.strip():
             continue
+        # 非手动标记按句子判定：疑问挑眉、疑问词倾头、否定摇头、程度张嘴
+        sent_nmm = rule_nmm(sent)
+        nmm_all.extend(sent_nmm)
         # 太长的一句再按逗号切
         parts = [p for p in CHUNK_SPLIT.split(sent) if p and p.strip()]
         for part in parts:
             segs = match_terms(part, vocab, scene)
             for s in segs:
+                if sent_nmm:
+                    s["nmm"] = sent_nmm
                 if s["mode"] == "sign":
                     matched += len(s["text"])
                 # 超时长的字幕段强制再切
@@ -266,6 +293,7 @@ def translate(text: str, scene: str, max_seg: float) -> dict:
         "degraded": counts["subtitle"] > 0,
         "counts": counts,
         "review_summary": review_summary,
+        "nmm": list(dict.fromkeys(nmm_all)),
         "segments": segments,
         "elapsed_ms": round((time.perf_counter() - starts) * 1000, 1),
     }

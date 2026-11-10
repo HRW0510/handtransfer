@@ -82,3 +82,6 @@ whr-algorithm/collect/_samples_old_*/
 
 # 旧录制预览（临时，看完可删）
 whr-algorithm/player/samples_old/
+
+# 材料排版用的临时工作目录（docx/PIL 脚本与中间产物），不入库
+.tmp_doc/
