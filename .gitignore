@@ -85,3 +85,8 @@ whr-algorithm/player/samples_old/
 
 # ²ÄÁÏÅÅ°æÓÃµÄÁÙÊ±¹¤×÷Ä¿Â¼£¨docx/PIL ½Å±¾ÓëÖĞ¼ä²úÎï£©£¬²»Èë¿â
 .tmp_doc/
+
+# ç¬¬ä¸‰æ–¹ 3D è¿è¡Œæ—¶ï¼ˆç¦»çº¿åŒ…æ—¶å†å†…è”ï¼Œä¸å…¥åº“ï¼‰
+whr-algorithm/player/assets/*.glb
+whr-algorithm/player/assets/three.min.js
+whr-algorithm/player/assets/GLTFLoader.js

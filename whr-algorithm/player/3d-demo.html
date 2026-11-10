@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>3D 人形 · 手语重定向测试</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1723;
+               font: 14px/1.5 "Microsoft YaHei", system-ui, sans-serif; color: #cfe0f5; }
+  #stage { position: fixed; inset: 0; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .hud { position: fixed; left: 16px; top: 14px; display: flex; gap: 8px; align-items: center; }
+  .hud select, .hud button { background: #1b2739; color: #dbe7f7; border: 1px solid #33445c;
+                border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .hud button:hover { background: #243348; }
+  .err { position: fixed; left: 16px; bottom: 16px; color: #ff9a9a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div class="hud">
+  <select id="sample"></select>
+  <button id="play">播放 / 暂停</button>
+  <button id="reset">回到 T-pose</button>
+</div>
+<div class="err" id="err"></div><div class="hud" style="top:56px">
+  <span id="probe" style="font-size:12px;color:#8fb6e8"></span>
+</div>
+
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script src="humanoid3d.js"></script>
+<script>
+const SAMPLES = ['C001','C002','C003','C004','C005','C008','C012'];
+const cv = document.getElementById('cv');
+const errBox = document.getElementById('err');
+const sel = document.getElementById('sample');
+SAMPLES.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+
+let h = null, playing = false;
+(function(){
+  const c = document.createElement('canvas');
+  const gl = c.getContext('webgl2') || c.getContext('webgl');
+  document.getElementById('probe').textContent = gl
+    ? ('WebGL OK | ' + (gl.getParameter(gl.VERSION) || '') + ' | ' + (gl.getParameter(gl.RENDERER) || ''))
+    : 'WebGL UNAVAILABLE';
+})();
+
+(async () => {
+  try {
+    h = new Humanoid3D(cv, { background: 0xeef2f7, suitColor: 0x2f3a4a });
+    await h.load('assets/Xbot.glb');
+    await pick('C001');
+    window.__ready = true;
+  } catch (e) {
+    errBox.textContent = 'ERR ' + e.message;
+    console.error(e);
+  }
+})();
+
+async function pick(id) {
+  const res = await fetch('./samples/' + id + '.json');
+  const data = await res.json();
+  h.setFrames(data.frames);
+  h.opts.fps = data.fps || 15;
+  h.poseAt(0);
+}
+
+document.getElementById('play').onclick = () => {
+  playing = !playing;
+  if (playing) h.play({ loop: true }); else h.stop();
+};
+document.getElementById('reset').onclick = () => {
+  if (h.frames && h.frames.length) h.poseAt(0);
+};
+sel.onchange = () => { const was = playing; h.stop(); playing = false; pick(sel.value); };
+window.addEventListener('resize', () => h && h.resize());
+</script>
+</body>
+</html>
