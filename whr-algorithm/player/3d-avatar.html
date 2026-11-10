@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>手语数字人 · 3D 人形播放器</title>
+<style>
+  html,body{margin:0;height:100%;background:#eef2f7;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:#2c3a4e}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #hud{position:fixed;left:16px;top:14px;display:flex;gap:10px;align-items:center;z-index:2;flex-wrap:wrap}
+  select,button{background:#fff;border:1px solid #c9d4e2;border-radius:10px;padding:7px 13px;font-size:14px;color:#2c3a4e;cursor:pointer}
+  button.primary{background:#1f4fd8;border-color:#1f4fd8;color:#fff}
+  #tip{position:fixed;left:16px;bottom:14px;font-size:12.5px;color:#6b7c94;z-index:2}
+  #badge{position:fixed;right:16px;top:14px;background:#fff;border:1px solid #c9d4e2;border-radius:10px;padding:6px 12px;font-size:12.5px;color:#6b7c94}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <select id="sample"></select>
+  <button id="play" class="primary">播放 / 暂停</button>
+  <button id="nmm">表情：无</button>
+</div>
+<div id="badge">3D 数字人 · 由 MMS 关键点驱动</div>
+<div id="tip">动作数据来自 collect/ 收录的 258 维关键点；表情为规则驱动的示意性标记，不是学出来的 NMM 模型。</div>
+
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script src="humanoid_glb.js"></script>
+<script>
+const cv = document.getElementById('cv');
+const sel = document.getElementById('sample');
+const NMM_SETS = [[], ['brow_up'], ['brow_up', 'head_tilt'], ['head_shake'], ['mouth_open']];
+let h = null, playing = false, nmmIdx = 0;
+
+function fit() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = cv.getBoundingClientRect();
+  cv.width = Math.max(1, Math.round(r.width * dpr));
+  cv.height = Math.max(1, Math.round(r.height * dpr));
+  if (h) h.resize();
+}
+
+async function boot() {
+  h = new HumanoidGLB(cv, { scale: 0.21, fingers: false });
+  fit();
+  await h.load('assets/Michelle.glb');
+
+  const ids = ['C001', 'C002', 'C003', 'C004', 'C005', 'C008', 'C012'];
+  for (const id of ids) {
+    const o = document.createElement('option'); o.value = id; o.textContent = id; sel.appendChild(o);
+  }
+  await pick('C001');
+}
+
+async function pick(id) {
+  const res = await fetch('./samples/' + id + '.json');
+  const data = await res.json();
+  h.setFrames(data.frames);
+  h.opts.fps = data.fps || 15;
+  h.poseAt(Math.floor(data.frames.length * 0.4));
+  h.frame(1.12);
+}
+
+boot().catch((e) => {
+  document.getElementById('tip').textContent = '加载失败：' + e.message + '（请确认 assets/Michelle.glb 存在）';
+});
+
+document.getElementById('play').onclick = () => {
+  playing = !playing;
+  if (playing) h.play(); else h.stop();
+};
+document.getElementById('nmm').onclick = (ev) => {
+  nmmIdx = (nmmIdx + 1) % NMM_SETS.length;
+  const set = NMM_SETS[nmmIdx];
+  h.setNmm(set);
+  ev.target.textContent = '表情：' + (set.length ? set.join('+') : '无');
+};
+sel.onchange = () => { h.stop(); playing = false; pick(sel.value); };
+window.addEventListener('resize', () => { fit(); if (h && h.frames) { h.poseAt(20); h.frame(1.12); } });
+</script>
+</body>
+</html>

@@ -150,6 +150,23 @@
       root.position.y -= box2.min.y;
       root.updateMatrixWorld(true);
 
+      // 有些资产（如 Michelle）骨骼在另一套单位里，Box3 归一化后骨骼仍可能很大/很小，
+      // 这里再按"头到脚"的骨骼跨度校正一次。
+      const hv = new T.Vector3(), fv = new T.Vector3();
+      const bHead = this.bones['Head'], bFoot = this.bones['LeftFoot'] || this.bones['LeftToeBase'];
+      if (bHead && bFoot) {
+        bHead.getWorldPosition(hv); bFoot.getWorldPosition(fv);
+        const span = Math.abs(hv.y - fv.y);
+        if (span > 2.6 || span < 0.8) {
+          const k = 1.72 / Math.max(span * 1.12, 1e-3);
+          root.scale.multiplyScalar(k);
+          root.updateMatrixWorld(true);
+          const b3 = new T.Box3().setFromObject(root);
+          root.position.y -= b3.min.y;
+          root.updateMatrixWorld(true);
+        }
+      }
+
       // 记录静止姿态（父空间）
       const up = new T.Vector3(0, 1, 0);
       Object.keys(this.bones).forEach((n) => {
@@ -218,6 +235,36 @@
         this.poseError = e.message + ' | ' + (e.stack || '').split('\n')[1];
       }
       this.renderer.render(this.scene, this.camera);
+    }
+
+
+    /** 按当前姿态重新取景（换角色/姿态后调用，保证人完整在画面里） */
+    frame(margin) {
+      margin = margin || 1.15;
+      // 蒙皮网格的 Box3 取的是绑定态几何包围盒，姿态变化后不可信；
+      // 这里改用骨骼世界坐标来取景。
+      const box = new T.Box3();
+      const v = new T.Vector3();
+      const names = ['Hips', 'Spine2', 'Neck', 'Head', 'LeftHand', 'RightHand', 'LeftFoot', 'RightFoot'];
+      let n = 0;
+      names.forEach((nm) => {
+        const b = this.bones[nm];
+        if (!b) return;
+        b.getWorldPosition(v);
+        box.expandByPoint(v);
+        n++;
+      });
+      if (!n) box.setFromObject(this.root);
+      const c = box.getCenter(new T.Vector3());
+      const hh = Math.max(box.max.y - box.min.y, 0.3);
+      const ww = Math.max(box.max.x - box.min.x, 0.3);
+      const tan = Math.tan((this.camera.fov * Math.PI / 180) / 2);
+      const dist = Math.max((hh * margin) / tan, (ww * margin) / (tan * this.camera.aspect));
+      this.camera.position.set(c.x, c.y, c.z + dist);
+      this.camera.lookAt(c.x, c.y, c.z);
+      this.camera.updateProjectionMatrix();
+      this.renderer.render(this.scene, this.camera);
+      return { center: c.toArray().map(x => +x.toFixed(2)), h: +hh.toFixed(2), w: +ww.toFixed(2), dist: +dist.toFixed(2), bones: n };
     }
 
     resize() {
@@ -309,6 +356,7 @@
       leg('Left', lHip, lKn, lAn);
       leg('Right', rHip, rKn, rAn);
 
+      if (this.opts.fingers === false) return;
       for (const side of ['Left', 'Right']) {
         for (const fname of Object.keys(HAND_CHAINS)) {
           const chain = HAND_CHAINS[fname];
