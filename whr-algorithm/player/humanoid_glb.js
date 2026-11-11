@@ -341,6 +341,28 @@
       return new T.Vector3(wrist.x + x * k * 0.12, wrist.y - y * k * 0.12, wrist.z - (z || 0) * k * 0.12);
     }
 
+    /** 平滑 + 限幅的方向瞄准：手部关键点噪声大，直接 aim 会让手指抽筋 */
+    _aimSmooth(name, dir, alpha, maxDeg) {
+      if (!dir || dir.lengthSq() < 1e-12) return;
+      const cache = this._dirCache || (this._dirCache = new Map());
+      const d = dir.clone().normalize();
+      const prev = cache.get(name);
+      const mixed = prev ? prev.clone().multiplyScalar(1 - alpha).add(d.multiplyScalar(alpha)).normalize() : d;
+      cache.set(name, mixed);
+      const rest = this.rest[name];
+      let target = mixed;
+      if (rest) {
+        const limit = (maxDeg || 80) * Math.PI / 180;
+        const ang = rest.wdir.angleTo(mixed);
+        if (ang > limit) {
+          const axis = new T.Vector3().crossVectors(rest.wdir, mixed);
+          if (axis.lengthSq() < 1e-9) return;
+          target = rest.wdir.clone().applyAxisAngle(axis.normalize(), limit);
+        }
+      }
+      this._aim(name, target);
+    }
+
     _aim(name, dirWorld) {
       const real = (this.alias && this.alias[name]) || name;
       const b = this.bones[real];
@@ -386,7 +408,7 @@
         if (sh && el) this._aim(side + 'Arm', el.clone().sub(sh));
         if (el && wr) this._aim(side + 'ForeArm', wr.clone().sub(el));
         const palm = this._hand(f, side, 9) || this._hand(f, side, 0);
-        if (wr && palm) this._aim(side + 'Hand', palm.clone().sub(wr));
+        if (wr && palm) this._aimSmooth(side + 'Hand', palm.clone().sub(wr), 0.35, 55);
       };
       arm('Left', lSh, lEl, lWr);
       arm('Right', rSh, rEl, rWr);
@@ -405,7 +427,7 @@
           for (let i = 0; i < 3; i++) {
             const a = this._hand(f, side, chain[i]);
             const b2 = this._hand(f, side, chain[i + 1]);
-            if (a && b2) this._aim(side + 'Hand' + fname + (i + 1), b2.clone().sub(a));
+            if (a && b2) this._aimSmooth(side + 'Hand' + fname + (i + 1), b2.clone().sub(a), 0.3, 60);
           }
         }
       }
