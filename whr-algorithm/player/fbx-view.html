@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>手语动画 · 3D 人形（白模）</title>
+<style>
+  html,body{margin:0;height:100%;background:#eef2f7;font:13px/1.5 "Microsoft YaHei",system-ui,sans-serif;color:#2c3a4e}
+  #cv{position:fixed;inset:0;width:100%;height:100%}
+  #hud{position:fixed;left:14px;top:12px;display:flex;gap:8px;z-index:2}
+  select,button{background:#fff;border:1px solid #c9d4e2;border-radius:8px;padding:5px 10px;font-size:13px;color:#2c3a4e}
+  #log{position:fixed;left:14px;bottom:10px;font-size:12px;color:#7b8a9e;white-space:pre}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <select id="sample"></select>
+  <button id="play">播放 / 暂停</button>
+</div>
+<div id="log"></div>
+
+<script src="assets/three.min.js"></script>
+<script src="assets/fflate.min.js"></script>
+<script src="assets/FBXLoader.js"></script>
+<script src="humanoid_glb.js"></script>
+<script>
+const LOG = (s) => { document.getElementById('log').textContent = s; };
+window.onerror = (m, src, l) => LOG('ERR ' + m + ' @' + (src || '').split('/').pop() + ':' + l);
+
+const SAMPLES = ['C001','C002','C003','C004','C005','C008','C012'];
+const sel = document.getElementById('sample');
+SAMPLES.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = id; sel.appendChild(o); });
+
+let h, playing = false, data;
+
+(async () => {
+  const cv = document.getElementById('cv');
+  h = new HumanoidGLB(cv, { scale: 0.21, fingers: true });
+  h.renderer.setPixelRatio(1);
+  const loader = new THREE.FBXLoader();
+  const fbx = await new Promise((res, rej) => loader.load('./assets/girl/fbx%20file%20clean.fbx', res, undefined, rej));
+  h._install({ scene: fbx });
+  h.renderer.toneMappingExposure = 0.62;
+  h.stop();
+  LOG('骨骼 ' + Object.keys(h.bones).length + ' 根 · 白模（贴图待打包）');
+  await pick('C001');
+  playing = true;
+  h.play({ speed: 0.55 });
+})().catch(e => LOG('ERR ' + e.message));
+
+async function pick(id) {
+  const res = await fetch('./samples/' + id + '.json');
+  data = await res.json();
+  h.stop();
+  h.setFrames(data.frames);
+  h.opts.fps = data.fps || 15;
+  h.frame(1.15);
+  h.poseAt(0);
+}
+
+document.getElementById('play').onclick = () => {
+  playing = !playing;
+  if (playing) h.play({ speed: 0.55 }); else h.stop();
+};
+sel.onchange = async () => { await pick(sel.value); playing = true; h.play({ speed: 0.55 }); };
+window.addEventListener('resize', () => { h.resize(); h.frame(1.15); });
+</script>
+</body>
+</html>

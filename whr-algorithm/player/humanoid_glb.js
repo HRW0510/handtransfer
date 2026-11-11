@@ -192,6 +192,17 @@
 
       // 建立别名（标准名 → 资产里的真实骨骼名）
       this.alias = {};
+      // 手指：LeftHandIndex1 → L_Index1 / R_Pinky3 / HandMid2 …
+      [['Left', 'L'], ['Right', 'R']].forEach(([side, pre]) => {
+        [['Thumb', 'Thumb'], ['Index', 'Index'], ['Middle', 'Mid'], ['Ring', 'Ring'], ['Pinky', 'Pinky']].forEach(([canon, short]) => {
+          for (let i = 1; i <= 3; i++) {
+            const key = side + 'Hand' + canon + i;
+            const cands = [pre + '_' + short + i, pre + '_' + canon + i, side + 'Hand' + short + i, 'Hand' + canon + i];
+            const hit = cands.find((c) => this.bones[c]);
+            if (hit) this.alias[key] = hit;
+          }
+        });
+      });
       Object.keys(BONE_ALIAS).forEach((k) => {
         const hit = BONE_ALIAS[k].find((c) => this.bones[c]);
         if (hit) this.alias[k] = hit;

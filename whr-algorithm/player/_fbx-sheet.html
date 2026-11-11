@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>手语动画 · 连拍</title>
+<style>
+  html,body{margin:0;background:#eef2f7;font:12px/1.4 "Microsoft YaHei",sans-serif;color:#2c3a4e}
+  #cv{position:fixed;left:-9999px;width:520px;height:640px}
+  #sheet{display:block;width:1560px}
+  #log{padding:8px 12px;color:#7b8a9e}
+</style>
+</head>
+<body>
+<canvas id="cv" width="520" height="640"></canvas>
+<img id="sheet" alt="">
+<div id="log"></div>
+
+<script src="assets/three.min.js"></script>
+<script src="assets/fflate.min.js"></script>
+<script src="assets/FBXLoader.js"></script>
+<script src="humanoid_glb.js"></script>
+<script>
+const LOG = (s) => { document.getElementById('log').textContent = s; };
+window.onerror = (m, src, l) => LOG('ERR ' + m + ' @' + (src || '').split('/').pop() + ':' + l);
+
+(async () => {
+  const src = document.getElementById('cv');
+  const h = new HumanoidGLB(src, { scale: 0.21, fingers: true });
+  h.renderer.setPixelRatio(1);
+
+  // 贴图定位：FBX 里存的是 Maya 绝对路径，这里按"取文件名"重定向到 assets/girl/
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier((url) => {
+    const clean = decodeURIComponent(url).split(/[\\/]/).pop();
+    if (/\.(png|jpe?g|tga|bmp|tif?f)$/i.test(clean)) return './assets/girl/' + encodeURIComponent(clean);
+    return url;
+  });
+  const loader = new THREE.FBXLoader(manager);
+  const fbx = await new Promise((res, rej) => loader.load('./assets/girl/fbx%20file%20clean.fbx', res, undefined, rej));
+  h._install({ scene: fbx });
+  h.scene.traverse((o) => {
+    if (o.isDirectionalLight) o.intensity *= 0.55;
+    if (o.isHemisphereLight) o.intensity *= 0.55;
+  });
+  h.renderer.toneMappingExposure = 0.62;
+  fbx.traverse((o) => {
+    if (o.isMesh && o.material) {
+      const m = o.material;
+      m.transparent = false;
+      m.opacity = 1;
+      m.depthWrite = true;
+      m.side = THREE.FrontSide;
+      m.map = null;               // 贴图路径在 Maya 绝对路径上，先用素模
+      if (m.color) m.color.setHex(0xbfae9b);
+      if ('roughness' in m) { m.roughness = 0.78; m.metalness = 0.02; }
+      m.needsUpdate = true;
+      console.log('mesh', o.name, m.type, m.transparent, m.opacity, !!m.map);
+    }
+  });
+  h.stop();
+
+  const data = await (await fetch('./samples/' + (new URLSearchParams(location.search).get('s') || 'C001') + '.json')).json();
+  h.setFrames(data.frames);
+  h.frame(0.86);
+
+  const n = data.frames.length;
+  const picks = [0, 0.2, 0.4, 0.6, 0.8, 0.96].map((r) => Math.floor(n * r));
+  const cols = 3, rows = 2, W = 520, H = 640;
+  const sheet = document.createElement('canvas');
+  sheet.width = W * cols;
+  sheet.height = H * rows;
+  const ctx = sheet.getContext('2d');
+  ctx.fillStyle = '#dbe4ef';
+  ctx.fillRect(0, 0, sheet.width, sheet.height);
+
+  for (let i = 0; i < picks.length; i++) {
+    h.poseAt(picks[i]);
+    const img = new Image();
+    img.src = src.toDataURL('image/png');
+    await img.decode();
+    ctx.drawImage(img, (i % cols) * W, Math.floor(i / cols) * H, W, H);
+    ctx.fillStyle = '#2c3a4e';
+    ctx.font = '600 20px "Microsoft YaHei"';
+    ctx.fillText('第 ' + (i + 1) + ' 帧 / 共 ' + n, (i % cols) * W + 16, Math.floor(i / cols) * H + 30);
+  }
+
+  const out = document.getElementById('sheet');
+  out.src = sheet.toDataURL('image/png');
+  LOG('骨骼 ' + Object.keys(h.bones).length + ' 根 · 采样帧 ' + picks.join(', '));
+})().catch(e => LOG('ERR ' + e.message + ' | ' + (e.stack || '').split('\n')[1]));
+</script>
+</body>
+</html>
