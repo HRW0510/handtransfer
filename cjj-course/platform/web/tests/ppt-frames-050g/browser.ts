@@ -298,3 +298,10 @@ try {
     child.stdin.end();
     const [code] = await exited;
     const next = await lines.next();
+    const cleanup = next.done ? {} : JSON.parse(next.value);
+    evidence.cleanup = { exitCode: code, ...cleanup };
+    await writeFile(join(run, 'browser.json'), JSON.stringify(evidence, null, 2));
+    if (evidence.passed) ok(code === 0 && cleanup.api_stopped && cleanup.pg_stopped && !cleanup.data_retained);
+  }
+}
+console.log(JSON.stringify(evidence));
