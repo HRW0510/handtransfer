@@ -898,3 +898,197 @@
       },
       {
         "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "seq": 4,
+        "version": 4,
+        "event_id": "8fac8c76-5843-4d51-812f-151c0f303e73",
+        "type": "caption_appended",
+        "payload": {
+          "caption": {
+            "id": "ad14e5ca-a00e-498f-8517-7c3417d07966",
+            "sign": {
+              "status": "text_only",
+              "error_code": null,
+              "resource_id": null,
+              "resource_version": null,
+              "source_text_version": 1
+            },
+            "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+            "version": 1,
+            "term_refs": [],
+            "created_at": "2026-11-06T16:56:12.351051+00:00",
+            "updated_at": "2026-11-06T16:56:12.351051+00:00",
+            "ppt_page_id": "4b1e0cee-5d8d-44c2-8f74-524cf9d05773",
+            "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+            "text_version": 1
+          },
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:56:12.353129+00:00"
+      },
+      {
+        "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "seq": 5,
+        "version": 5,
+        "event_id": "3b574808-d80a-40a4-ae5d-c6e910ed5cc3",
+        "type": "page_changed",
+        "payload": {
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa"
+            }
+          ],
+          "ppt_page_id": "05ca824e-44b8-476e-a4ac-6fefe23fde65"
+        },
+        "occurred_at": "2026-11-06T16:56:13.816693+00:00"
+      },
+      {
+        "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "seq": 6,
+        "version": 6,
+        "event_id": "6a97caa1-804a-4a36-bd5b-19309d50af1c",
+        "type": "quiz_published",
+        "payload": {
+          "quiz": {
+            "id": "demo045-quiz",
+            "code": "",
+            "steps": [
+              {
+                "id": "c07549cb-9e35-4ea7-9f5f-e9db2bde547b",
+                "text": "检查手掌方向"
+              }
+            ],
+            "title": "090B 动作方向跟练",
+            "content": "保持手掌向前，做一次动作。",
+            "version": 2,
+            "lesson_id": "demo045-lesson",
+            "created_at": "2026-11-06T16:56:14.579469+00:00",
+            "updated_at": "2026-11-06T16:56:14.579469+00:00",
+            "instruction": "根据当前课件跟练",
+            "ppt_page_ids": [
+              "05ca824e-44b8-476e-a4ac-6fefe23fde65"
+            ]
+          },
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa"
+            }
+          ],
+          "publication_id": "7239ecb1-2bef-439d-a6e5-a0ad507a6de9"
+        },
+        "occurred_at": "2026-11-06T16:56:14.849863+00:00"
+      },
+      {
+        "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "seq": 7,
+        "version": 7,
+        "event_id": "b6fd4210-760b-4af0-a5d6-ee2b7552db7a",
+        "type": "quiz_closed",
+        "payload": {
+          "reason": "teacher_closed",
+          "quiz_id": "demo045-quiz",
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa"
+            }
+          ],
+          "publication_id": "7239ecb1-2bef-439d-a6e5-a0ad507a6de9"
+        },
+        "occurred_at": "2026-11-06T16:56:15.263746+00:00"
+      },
+      {
+        "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "seq": 8,
+        "version": 8,
+        "event_id": "e35352e1-69b7-40b6-8315-b7abbe6cc2bb",
+        "type": "classroom_ended",
+        "payload": {
+          "status": "ended",
+          "ended_at": "2026-11-06T16:56:16.684366+00:00",
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:56:16.686027+00:00"
+      }
+    ]
+  },
+  "limits": {
+    "appLimit": 413,
+    "proxyLimit": 413,
+    "receiveTimeout": {
+      "status": 400,
+      "body": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"BAD_REQUEST\",\"request_id\":\"fe726902-0b0c-47b1-a265-53131ee8b509\",\"details\":{}}}",
+      "elapsed": 30036
+    }
+  },
+  "recreation": {
+    "dbBefore": "980a1fc49aa018b1d6a2238ebf2907affc4575b9f53135fd637bf873534ae74e",
+    "dbAfter": "cf51550b066a3b070713d24f285cc28665b6d413419d6da277c8b5e62592b34b",
+    "pending": {
+      "id": "e16d3b5d-80f7-40d0-a110-1029ef3bdba0",
+      "version": 1,
+      "created_at": "2026-11-06T16:56:59.344513+00:00",
+      "updated_at": "2026-11-06T16:56:59.344513+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "f3e71a36-fb90-476f-a404-a4665e829d18",
+      "status": "queued",
+      "deck_id": "6e41c32f-2cf6-4319-96c2-148a3dff96c2",
+      "deck_version": 2,
+      "ppt_page_ids": [],
+      "error_code": null
+    },
+    "finalTask": {
+      "id": "e16d3b5d-80f7-40d0-a110-1029ef3bdba0",
+      "version": 3,
+      "created_at": "2026-11-06T16:56:59.344513+00:00",
+      "updated_at": "2026-11-06T16:57:17.008639+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "f3e71a36-fb90-476f-a404-a4665e829d18",
+      "status": "ready",
+      "deck_id": "6e41c32f-2cf6-4319-96c2-148a3dff96c2",
+      "deck_version": 2,
+      "ppt_page_ids": [
+        "f6801038-7d0c-4452-98de-947eee84d0e0",
+        "2571c325-e6d4-43bf-b226-c7d330c0487d"
+      ],
+      "error_code": null
+    },
+    "preservedFile": {
+      "id": "f3e71a36-fb90-476f-a404-a4665e829d18",
+      "version": 1,
+      "created_at": "2026-11-06T16:56:59.344513+00:00",
+      "updated_at": "2026-11-06T16:56:59.344513+00:00",
+      "lesson_id": "demo045-lesson",
+      "filename": "fixture.pptx",
+      "media_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size_bytes": 21994,
+      "sha256": "81a1e8a50cc3216f79ac02e3fee8b3c0d7a19a1dcbd124ac18ff20cfea09add5"
+    },
+    "seed": {
+      "classroom": "f3015a50-535a-4a65-a857-067fb3d0b559",
+      "teacher": "teacher-010c",
+      "student": "student-010c",
+      "migration": "050e_001",
+      "storage_scope": "050d-91db39da37e37ecfe577aec4acb40d60-"
+    },
+    "feedbackPreserved": true
+  },
+  "passed": true,
+  "cleanup": {
+    "containers": "",
+    "volumes": "",
+    "networks": "",
+    "secretDirectoryAbsent": true
+  }
+}
