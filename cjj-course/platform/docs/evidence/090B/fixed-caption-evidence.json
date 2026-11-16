@@ -298,3 +298,303 @@
       "ppt_page_id": "demo045-page2",
       "caption_id": null,
       "caption_text_version": null,
+      "term_id": null,
+      "term_version": null,
+      "type": "other",
+      "text": "090A 复验：学生已看到翻页和小测。",
+      "status": "open",
+      "resolution": null,
+      "resolved_by": null
+    },
+    "newRoom": {
+      "id": "87c054be-7182-4b79-962b-6aa2644df653",
+      "version": 0,
+      "created_at": "2026-11-06T16:35:07.690583+00:00",
+      "updated_at": "2026-11-06T16:35:07.690583+00:00",
+      "lesson_id": "demo045-lesson",
+      "teacher_id": "teacher-010c",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+      "term_pack_id": "9bffb4e1-5299-46fc-9621-89dee4a20fe8",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "82a950e8-0aed-4cf5-bace-c46986735085",
+      "deck_version": 1
+    },
+    "created": {
+      "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+      "course_id": "demo045-course",
+      "lesson_id": "demo045-lesson",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+      "term_pack_id": "9bffb4e1-5299-46fc-9621-89dee4a20fe8",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "82a950e8-0aed-4cf5-bace-c46986735085",
+      "deck_version": 1,
+      "version": 0,
+      "last_seq": 0,
+      "term_usage": [
+        {
+          "state": "unseen",
+          "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+        }
+      ],
+      "active_quiz": null,
+      "captions": []
+    },
+    "pack": {
+      "id": "9bffb4e1-5299-46fc-9621-89dee4a20fe8",
+      "version": 1,
+      "created_at": "2026-11-06T16:35:07.690583+00:00",
+      "updated_at": "2026-11-06T16:35:07.690583+00:00",
+      "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+      "lesson_id": "demo045-lesson",
+      "frozen_at": "2026-11-06T16:35:07.690583+00:00",
+      "entries": [
+        {
+          "sources": [
+            {
+              "quote": "缓慢重复",
+              "region_id": "r000002",
+              "ppt_page_id": "2fa1c320-c71b-4bd9-929c-0e8646ce5fc7",
+              "deck_version": 1
+            }
+          ],
+          "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d",
+          "explanation": "放慢节奏，再完整做一遍同一个动作。",
+          "term_version": 3,
+          "sign_resource": {
+            "review": "pending",
+            "status": "missing",
+            "resource_id": null,
+            "resource_version": null
+          },
+          "explanation_review": "confirmed"
+        }
+      ]
+    },
+    "newTeacherLink": "http://127.0.0.1:62302/?user=teacher-010c&classroom=87c054be-7182-4b79-962b-6aa2644df653",
+    "newStudentLink": "http://127.0.0.1:62302/?user=student-010c&classroom=87c054be-7182-4b79-962b-6aa2644df653"
+  },
+  "audio": {
+    "python": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\venv\\Scripts\\python.exe",
+    "blocked": "Fixed text explicitly selected",
+    "mode": "fixed",
+    "metrics": [
+      "accepted event_id=1cadc215-fbb0-46f0-b452-175161ca05cf replayed=false",
+      "accepted event_id=6fc5ca30-0704-4bf6-a41a-f862f42779ce replayed=false"
+    ],
+    "firstVisibleMs": 835,
+    "first": {
+      "id": "5cce02f0-9c1b-4e07-9df2-9115e6d0a0b1",
+      "version": 1,
+      "created_at": "2026-11-06T16:35:09.304209+00:00",
+      "updated_at": "2026-11-06T16:35:09.304209+00:00",
+      "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+      "ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+      "text": "固定复验第一段：手掌向前。",
+      "text_version": 1,
+      "term_refs": [],
+      "sign": {
+        "status": "text_only",
+        "error_code": null,
+        "resource_id": null,
+        "resource_version": null,
+        "source_text_version": 1
+      }
+    },
+    "exit": {
+      "pid": 61024,
+      "exitCode": 0,
+      "signal": null
+    },
+    "requests": [
+      {
+        "path": "/api/classroom/v1/internal/classrooms/87c054be-7182-4b79-962b-6aa2644df653/captions",
+        "status": 201,
+        "line": "172.23.0.1 - - [06/Nov/2026:16:35:09 +0000] \"POST /api/classroom/v1/internal/classrooms/87c054be-7182-4b79-962b-6aa2644df653/captions HTTP/1.1\" 201 456 \"-\" \"-\" \"-\""
+      },
+      {
+        "path": "/api/classroom/v1/internal/classrooms/87c054be-7182-4b79-962b-6aa2644df653/captions",
+        "status": 201,
+        "line": "172.23.0.1 - - [06/Nov/2026:16:35:10 +0000] \"POST /api/classroom/v1/internal/classrooms/87c054be-7182-4b79-962b-6aa2644df653/captions HTTP/1.1\" 201 456 \"-\" \"-\" \"-\""
+      }
+    ],
+    "captions": [
+      {
+        "id": "5cce02f0-9c1b-4e07-9df2-9115e6d0a0b1",
+        "version": 1,
+        "created_at": "2026-11-06T16:35:09.304209+00:00",
+        "updated_at": "2026-11-06T16:35:09.304209+00:00",
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+        "text": "固定复验第一段：手掌向前。",
+        "text_version": 1,
+        "term_refs": [],
+        "sign": {
+          "status": "text_only",
+          "error_code": null,
+          "resource_id": null,
+          "resource_version": null,
+          "source_text_version": 1
+        }
+      },
+      {
+        "id": "4909da78-6807-4733-bf36-45f69d5e891e",
+        "version": 1,
+        "created_at": "2026-11-06T16:35:10.163365+00:00",
+        "updated_at": "2026-11-06T16:35:10.163365+00:00",
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "ppt_page_id": "2fa1c320-c71b-4bd9-929c-0e8646ce5fc7",
+        "text": "固定复验第二段：缓慢重复。",
+        "text_version": 1,
+        "term_refs": [],
+        "sign": {
+          "status": "text_only",
+          "error_code": null,
+          "resource_id": null,
+          "resource_version": null,
+          "source_text_version": 1
+        }
+      }
+    ],
+    "events": [
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 1,
+        "version": 1,
+        "event_id": "8596444e-e2ca-4bfb-9315-c172ce4a328e",
+        "type": "classroom_started",
+        "payload": {
+          "status": "live",
+          "started_at": "2026-11-06T16:35:08.303329+00:00",
+          "term_usage": [
+            {
+              "state": "unseen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:35:08.307275+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 2,
+        "version": 2,
+        "event_id": "74b42595-87ec-4619-a08a-0c39eef7c441",
+        "type": "caption_appended",
+        "payload": {
+          "caption": {
+            "id": "5cce02f0-9c1b-4e07-9df2-9115e6d0a0b1",
+            "sign": {
+              "status": "text_only",
+              "error_code": null,
+              "resource_id": null,
+              "resource_version": null,
+              "source_text_version": 1
+            },
+            "text": "固定复验第一段：手掌向前。",
+            "version": 1,
+            "term_refs": [],
+            "created_at": "2026-11-06T16:35:09.304209+00:00",
+            "updated_at": "2026-11-06T16:35:09.304209+00:00",
+            "ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+            "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+            "text_version": 1
+          },
+          "term_usage": [
+            {
+              "state": "unseen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:35:09.306092+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 3,
+        "version": 3,
+        "event_id": "ca762914-ecab-4c23-b07b-c6bd521f727b",
+        "type": "page_changed",
+        "payload": {
+          "term_usage": [
+            {
+              "state": "current",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ],
+          "ppt_page_id": "2fa1c320-c71b-4bd9-929c-0e8646ce5fc7"
+        },
+        "occurred_at": "2026-11-06T16:35:10.142162+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 4,
+        "version": 4,
+        "event_id": "8a223e94-1420-4a8f-a79c-f20c25e63f59",
+        "type": "caption_appended",
+        "payload": {
+          "caption": {
+            "id": "4909da78-6807-4733-bf36-45f69d5e891e",
+            "sign": {
+              "status": "text_only",
+              "error_code": null,
+              "resource_id": null,
+              "resource_version": null,
+              "source_text_version": 1
+            },
+            "text": "固定复验第二段：缓慢重复。",
+            "version": 1,
+            "term_refs": [],
+            "created_at": "2026-11-06T16:35:10.163365+00:00",
+            "updated_at": "2026-11-06T16:35:10.163365+00:00",
+            "ppt_page_id": "2fa1c320-c71b-4bd9-929c-0e8646ce5fc7",
+            "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+            "text_version": 1
+          },
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:35:10.165929+00:00"
+      }
+    ],
+    "teacherClicks": 1,
+    "studentHistory": [
+      "5cce02f0-9c1b-4e07-9df2-9115e6d0a0b1",
+      "4909da78-6807-4733-bf36-45f69d5e891e"
+    ]
+  },
+  "captionPageWrites": [
+    {
+      "status": 409,
+      "requestId": "b4b428fd-a686-4089-8d89-f7d842e40d32",
+      "ifMatch": "\"1\"",
+      "key": "d9b5e52b-5e1f-44c9-9f28-18090f09ae62",
+      "body": {
+        "ppt_page_id": "2fa1c320-c71b-4bd9-929c-0e8646ce5fc7"
+      },
+      "result": {
+        "error": {
+          "code": "VERSION_CONFLICT",
+          "message": "VERSION_CONFLICT",
+          "request_id": "b4b428fd-a686-4089-8d89-f7d842e40d32",
+          "details": {}
+        }
+      }
+    },
+    {
+      "status": 200,
+      "requestId": "b37714cd-3642-4e70-8fd5-3be284d3e664",
+      "ifMatch": "\"2\"",
