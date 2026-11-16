@@ -298,3 +298,303 @@
       "status": "queued",
       "deck_id": "6e41c32f-2cf6-4319-96c2-148a3dff96c2",
       "deck_version": 1,
+      "ppt_page_ids": [],
+      "error_code": null
+    },
+    "ready": {
+      "id": "6e774847-0472-4a5a-8960-d2bfc95dbb27",
+      "version": 3,
+      "created_at": "2026-11-06T16:55:51.772865+00:00",
+      "updated_at": "2026-11-06T16:55:52.370748+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "945be178-2150-4b07-a04c-01837da919ec",
+      "status": "ready",
+      "deck_id": "6e41c32f-2cf6-4319-96c2-148a3dff96c2",
+      "deck_version": 1,
+      "ppt_page_ids": [
+        "05ca824e-44b8-476e-a4ac-6fefe23fde65",
+        "4b1e0cee-5d8d-44c2-8f74-524cf9d05773"
+      ],
+      "error_code": null
+    },
+    "file": {
+      "id": "945be178-2150-4b07-a04c-01837da919ec",
+      "version": 1,
+      "created_at": "2026-11-06T16:55:51.772865+00:00",
+      "updated_at": "2026-11-06T16:55:51.772865+00:00",
+      "lesson_id": "demo045-lesson",
+      "filename": "fixture.pptx",
+      "media_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size_bytes": 21994,
+      "sha256": "81a1e8a50cc3216f79ac02e3fee8b3c0d7a19a1dcbd124ac18ff20cfea09add5"
+    },
+    "seedFeedback": {
+      "id": "5e98d7e9-db4f-4fef-9c7b-e1fc17bb8475",
+      "version": 1,
+      "created_at": "2026-11-06T16:55:51.643900+00:00",
+      "updated_at": "2026-11-06T16:55:51.643900+00:00",
+      "classroom_id": "f3015a50-535a-4a65-a857-067fb3d0b559",
+      "author_id": "student-010c",
+      "ppt_page_id": "demo045-page2",
+      "caption_id": null,
+      "caption_text_version": null,
+      "term_id": null,
+      "term_version": null,
+      "type": "other",
+      "text": "090A 复验：学生已看到翻页和小测。",
+      "status": "open",
+      "resolution": null,
+      "resolved_by": null
+    },
+    "newRoom": {
+      "id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+      "version": 0,
+      "created_at": "2026-11-06T16:55:55.346161+00:00",
+      "updated_at": "2026-11-06T16:55:55.346161+00:00",
+      "lesson_id": "demo045-lesson",
+      "teacher_id": "teacher-010c",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "05ca824e-44b8-476e-a4ac-6fefe23fde65",
+      "term_pack_id": "3ef93c3d-1efa-4735-b308-574920c532c3",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "6e41c32f-2cf6-4319-96c2-148a3dff96c2",
+      "deck_version": 1
+    },
+    "created": {
+      "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+      "course_id": "demo045-course",
+      "lesson_id": "demo045-lesson",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "05ca824e-44b8-476e-a4ac-6fefe23fde65",
+      "term_pack_id": "3ef93c3d-1efa-4735-b308-574920c532c3",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "6e41c32f-2cf6-4319-96c2-148a3dff96c2",
+      "deck_version": 1,
+      "version": 0,
+      "last_seq": 0,
+      "term_usage": [
+        {
+          "state": "unseen",
+          "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa"
+        }
+      ],
+      "active_quiz": null,
+      "captions": []
+    },
+    "pack": {
+      "id": "3ef93c3d-1efa-4735-b308-574920c532c3",
+      "version": 1,
+      "created_at": "2026-11-06T16:55:55.346161+00:00",
+      "updated_at": "2026-11-06T16:55:55.346161+00:00",
+      "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+      "lesson_id": "demo045-lesson",
+      "frozen_at": "2026-11-06T16:55:55.346161+00:00",
+      "entries": [
+        {
+          "sources": [
+            {
+              "quote": "缓慢重复",
+              "region_id": "r000002",
+              "ppt_page_id": "4b1e0cee-5d8d-44c2-8f74-524cf9d05773",
+              "deck_version": 1
+            }
+          ],
+          "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa",
+          "explanation": "放慢节奏，再完整做一遍同一个动作。",
+          "term_version": 3,
+          "sign_resource": {
+            "review": "pending",
+            "status": "missing",
+            "resource_id": null,
+            "resource_version": null
+          },
+          "explanation_review": "confirmed"
+        }
+      ]
+    },
+    "newTeacherLink": "http://127.0.0.1:58897/?user=teacher-010c&classroom=243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+    "newStudentLink": "http://127.0.0.1:58897/?user=student-010c&classroom=243476f5-d9e4-4882-8cf6-1700a6e8d66b"
+  },
+  "audio": {
+    "python": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\venv\\Scripts\\python.exe",
+    "wav": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav",
+    "model": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror",
+    "mode": "wav",
+    "metrics": [
+      "model_dir=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror load_s=1.705",
+      "wav=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav rate=16000 real_time_replay=true",
+      "partial 这是",
+      "partial 这是第一种",
+      "partial 这是第一种第二种",
+      "partial 这是第一种第二种叫",
+      "partial 这是第一种第二种叫呃",
+      "partial 这是第一种第二种叫呃与",
+      "partial 这是第一种第二种叫呃与 ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "confirmed seq=1 reason=endpoint audio_s=6.500 elapsed_s=6.533",
+      "accepted event_id=33afb134-14c3-408c-bd59-c6aa10d9bc8d replayed=false",
+      "partial 这是",
+      "partial 这是第一种",
+      "partial 这是第一种第二种",
+      "partial 这是第一种第二种叫",
+      "partial 这是第一种第二种叫呃",
+      "partial 这是第一种第二种叫呃与",
+      "partial 这是第一种第二种叫呃与 ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "confirmed seq=2 reason=endpoint audio_s=13.600 elapsed_s=13.622",
+      "accepted event_id=e144365e-0d21-4871-ae78-181f2da86114 replayed=false",
+      "done segments=2 audio_s=14.200"
+    ],
+    "firstVisibleMs": 9022,
+    "first": {
+      "id": "147eaa73-24a0-4e6e-96f1-8ca12a3d9662",
+      "version": 1,
+      "created_at": "2026-11-06T16:56:05.270994+00:00",
+      "updated_at": "2026-11-06T16:56:05.270994+00:00",
+      "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+      "ppt_page_id": "05ca824e-44b8-476e-a4ac-6fefe23fde65",
+      "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "text_version": 1,
+      "term_refs": [],
+      "sign": {
+        "status": "text_only",
+        "error_code": null,
+        "resource_id": null,
+        "resource_version": null,
+        "source_text_version": 1
+      }
+    },
+    "exit": {
+      "pid": 15248,
+      "exitCode": 0,
+      "signal": null
+    },
+    "requests": [
+      {
+        "path": "/api/classroom/v1/internal/classrooms/243476f5-d9e4-4882-8cf6-1700a6e8d66b/captions",
+        "status": 201,
+        "line": "172.20.0.1 - - [06/Nov/2026:16:56:05 +0000] \"POST /api/classroom/v1/internal/classrooms/243476f5-d9e4-4882-8cf6-1700a6e8d66b/captions HTTP/1.1\" 201 479 \"-\" \"-\" \"-\""
+      },
+      {
+        "path": "/api/classroom/v1/internal/classrooms/243476f5-d9e4-4882-8cf6-1700a6e8d66b/captions",
+        "status": 201,
+        "line": "172.20.0.1 - - [06/Nov/2026:16:56:12 +0000] \"POST /api/classroom/v1/internal/classrooms/243476f5-d9e4-4882-8cf6-1700a6e8d66b/captions HTTP/1.1\" 201 479 \"-\" \"-\" \"-\""
+      }
+    ],
+    "captions": [
+      {
+        "id": "147eaa73-24a0-4e6e-96f1-8ca12a3d9662",
+        "version": 1,
+        "created_at": "2026-11-06T16:56:05.270994+00:00",
+        "updated_at": "2026-11-06T16:56:05.270994+00:00",
+        "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "ppt_page_id": "05ca824e-44b8-476e-a4ac-6fefe23fde65",
+        "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+        "text_version": 1,
+        "term_refs": [],
+        "sign": {
+          "status": "text_only",
+          "error_code": null,
+          "resource_id": null,
+          "resource_version": null,
+          "source_text_version": 1
+        }
+      },
+      {
+        "id": "ad14e5ca-a00e-498f-8517-7c3417d07966",
+        "version": 1,
+        "created_at": "2026-11-06T16:56:12.351051+00:00",
+        "updated_at": "2026-11-06T16:56:12.351051+00:00",
+        "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "ppt_page_id": "4b1e0cee-5d8d-44c2-8f74-524cf9d05773",
+        "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+        "text_version": 1,
+        "term_refs": [],
+        "sign": {
+          "status": "text_only",
+          "error_code": null,
+          "resource_id": null,
+          "resource_version": null,
+          "source_text_version": 1
+        }
+      }
+    ],
+    "events": [
+      {
+        "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "seq": 1,
+        "version": 1,
+        "event_id": "1ebdd12a-1c8a-413e-ad5e-8bdb808ee859",
+        "type": "classroom_started",
+        "payload": {
+          "status": "live",
+          "started_at": "2026-11-06T16:55:55.915560+00:00",
+          "term_usage": [
+            {
+              "state": "unseen",
+              "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:55:55.918851+00:00"
+      },
+      {
+        "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "seq": 2,
+        "version": 2,
+        "event_id": "4e9cb1a4-841c-43c6-abd0-f4636528de6c",
+        "type": "caption_appended",
+        "payload": {
+          "caption": {
+            "id": "147eaa73-24a0-4e6e-96f1-8ca12a3d9662",
+            "sign": {
+              "status": "text_only",
+              "error_code": null,
+              "resource_id": null,
+              "resource_version": null,
+              "source_text_version": 1
+            },
+            "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+            "version": 1,
+            "term_refs": [],
+            "created_at": "2026-11-06T16:56:05.270994+00:00",
+            "updated_at": "2026-11-06T16:56:05.270994+00:00",
+            "ppt_page_id": "05ca824e-44b8-476e-a4ac-6fefe23fde65",
+            "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+            "text_version": 1
+          },
+          "term_usage": [
+            {
+              "state": "unseen",
+              "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:56:05.273742+00:00"
+      },
+      {
+        "classroom_id": "243476f5-d9e4-4882-8cf6-1700a6e8d66b",
+        "seq": 3,
+        "version": 3,
+        "event_id": "d0b73a7e-7578-48ee-a085-be7f109a39c0",
+        "type": "page_changed",
+        "payload": {
+          "term_usage": [
+            {
+              "state": "current",
+              "term_id": "2159842e-a7ca-4b09-99da-ac34991dc3aa"
+            }
+          ],
+          "ppt_page_id": "4b1e0cee-5d8d-44c2-8f74-524cf9d05773"
+        },
