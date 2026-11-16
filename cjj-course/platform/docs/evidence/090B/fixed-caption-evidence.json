@@ -898,3 +898,103 @@
         "type": "quiz_closed",
         "payload": {
           "reason": "teacher_closed",
+          "quiz_id": "60321404-ed3e-4cf5-8f5e-5bc9366641a9",
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ],
+          "publication_id": "898c26ba-66d3-49fe-9b20-e069c80c463f"
+        },
+        "occurred_at": "2026-11-06T16:35:13.557365+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 8,
+        "version": 8,
+        "event_id": "18ab509c-0044-44c1-a42c-19d4b4abd419",
+        "type": "classroom_ended",
+        "payload": {
+          "status": "ended",
+          "ended_at": "2026-11-06T16:35:14.874504+00:00",
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:35:14.875957+00:00"
+      }
+    ]
+  },
+  "limits": {
+    "appLimit": 413,
+    "proxyLimit": 413,
+    "receiveTimeout": {
+      "status": 400,
+      "body": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"BAD_REQUEST\",\"request_id\":\"952714a4-2f13-4ebe-b71f-f7808bcedd99\",\"details\":{}}}",
+      "elapsed": 30030
+    }
+  },
+  "recreation": {
+    "dbBefore": "5552ac1e5cf25d71d5626ebcaa37b87d68a97f3ef34c4ce48bdb971e92764497",
+    "dbAfter": "79afbfd73d29f8315d7e01563b13e0ba4a0753cf9bd075f14726d9588f06a6cc",
+    "pending": {
+      "id": "930a1383-0288-40b3-911f-10a1fb645aae",
+      "version": 1,
+      "created_at": "2026-11-06T16:35:56.978832+00:00",
+      "updated_at": "2026-11-06T16:35:56.978832+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "78a69283-49ec-4329-ab6d-0d0c81decbe0",
+      "status": "queued",
+      "deck_id": "82a950e8-0aed-4cf5-bace-c46986735085",
+      "deck_version": 2,
+      "ppt_page_ids": [],
+      "error_code": null
+    },
+    "finalTask": {
+      "id": "930a1383-0288-40b3-911f-10a1fb645aae",
+      "version": 3,
+      "created_at": "2026-11-06T16:35:56.978832+00:00",
+      "updated_at": "2026-11-06T16:36:11.387538+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "78a69283-49ec-4329-ab6d-0d0c81decbe0",
+      "status": "ready",
+      "deck_id": "82a950e8-0aed-4cf5-bace-c46986735085",
+      "deck_version": 2,
+      "ppt_page_ids": [
+        "a81b7bb0-a03a-414e-96a4-9fa250014151",
+        "f58d6c7a-1cf4-480b-a838-650a93e9e763"
+      ],
+      "error_code": null
+    },
+    "preservedFile": {
+      "id": "78a69283-49ec-4329-ab6d-0d0c81decbe0",
+      "version": 1,
+      "created_at": "2026-11-06T16:35:56.978832+00:00",
+      "updated_at": "2026-11-06T16:35:56.978832+00:00",
+      "lesson_id": "demo045-lesson",
+      "filename": "fixture.pptx",
+      "media_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size_bytes": 21994,
+      "sha256": "81a1e8a50cc3216f79ac02e3fee8b3c0d7a19a1dcbd124ac18ff20cfea09add5"
+    },
+    "seed": {
+      "classroom": "63688495-82ec-47aa-a5da-ccb21858ecdf",
+      "teacher": "teacher-010c",
+      "student": "student-010c",
+      "migration": "050e_001",
+      "storage_scope": "050d-91db39da37e37ecfe577aec4acb40d60-"
+    },
+    "feedbackPreserved": true
+  },
+  "passed": true,
+  "cleanup": {
+    "containers": "",
+    "volumes": "",
+    "networks": "",
+    "secretDirectoryAbsent": true
+  }
+}
