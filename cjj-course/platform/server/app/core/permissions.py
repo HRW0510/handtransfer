@@ -1,6 +1,6 @@
 from psycopg import sql
 
-HISTORY_TABLES = ('media_resource','ppt_page','page_region','term_version','term_source',
+HISTORY_TABLES = ('media_resource','ppt_page','page_region','ppt_image_publication','ppt_page_image','term_version','term_source',
     'term_review_audit','quiz_version','quiz_page','term_pack','term_pack_entry',
     'caption_revision','sign_result','feedback_audit','classroom_event')
 

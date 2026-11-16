@@ -32,7 +32,7 @@ def create_app(settings=None):
             response = await call_next(request)
         except Exception:
             response = error(request, 500, 'INTERNAL_ERROR')
-        response.headers['Cache-Control'] = 'no-store'
+        response.headers.setdefault('Cache-Control', 'no-store')
         response.headers['X-Request-ID'] = request.state.request_id
         return response
 
