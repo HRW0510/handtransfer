@@ -8,7 +8,7 @@ import { createServer } from 'node:net';
 import { resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import type { Classroom, Deck, EventBatch, Feedback, ImportTask, List, Quiz, Snapshot, Term, TermPack } from '../src/shared/types.ts';
+import type { Classroom, EventBatch, Feedback, ImportTask, List, Page, Quiz, Snapshot, Term, TermPack } from '../src/shared/types.ts';
 import { checkDockerCaptions, captionInput } from './docker-demo-captions.ts';
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -120,7 +120,7 @@ try {
     return match ? [[match[1], match[2]]] : [];
   }));
   const seed = seedLog(), cid = seed.classroom;
-  equal(seed.migration, '050e_001');
+  equal(seed.migration, '050h_001');
   ok(/^050d-[a-f0-9]{32}-$/.test(seed.storage_scope));
   for (const [role, user] of [['Teacher', 'teacher-010c'], ['Student', 'student-010c']]) {
     const url = new URL(links[role]);
@@ -139,14 +139,26 @@ try {
 
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   evidence.edge = await browser.version();
-  const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'], viewport: { width: 1280, height: 1000 } });
   const page = async () => {
+    const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'], viewport: { width: 1280, height: 1000 } });
     const tab = await context.newPage();
     tab.setDefaultTimeout(35_000);
     tab.on('pageerror', (error: Error) => errors.push(error.message));
     return tab;
   };
   const teacher = await page(), student = await page();
+  const probeOldQuiz = process.env.DEMO_090B_PROBE_OLD_QUIZ === '1';
+  const publishRequests: { path: string; body: { quiz_id: string; quiz_version: number }; ifMatch: string }[] = [];
+  function observePublishes(tab: any) {
+    tab.on('request', (request: any) => {
+      const path = new URL(request.url()).pathname;
+      if (request.method() === 'POST' && path.endsWith('/quizzes/publish')) {
+        publishRequests.push({ path, body: request.postDataJSON(), ifMatch: request.headers()['if-match'] });
+      }
+    });
+  }
+  observePublishes(teacher);
+  evidence.publishRequests = publishRequests;
   const capture = (tab: any, label: string) => tab.screenshot({ path: results + label + '.png', fullPage: true });
   const writes: unknown[] = [];
   evidence.writes = writes;
@@ -214,10 +226,22 @@ try {
   const chinese = '第二课：动作节奏\n缓慢重复';
   await teacher.getByText(chinese, { exact: true }).waitFor();
   await capture(teacher, 'pptx-ready');
+  const oldQuiz = (await read<List<Quiz>>(classroomPath + '/quizzes')).items.find(quiz => quiz.title === 'Fictional quiz' && quiz.version === 1)!;
+  deepStrictEqual(oldQuiz.ppt_page_ids, ['demo045-page1']);
+  if (probeOldQuiz) {
+    await button(teacher, 'C 授课').click();
+    await teacher.getByLabel('选择小测版本', { exact: true }).selectOption({ label: 'Fictional quiz · v1' });
+    await teacher.getByText('所选版本的全部关联页均在当前课堂冻结课件中。', { exact: true }).waitFor();
+    await post(teacher, classroomPath + '/quizzes/publish', 200, () => button(teacher, '发布小测').click());
+    await student.getByTestId('student-quiz').getByText('Fictional quiz', { exact: true }).waitFor();
+    await capture(teacher, 'teacher-old-quiz-original-classroom');
+    await post(teacher, classroomPath + '/quizzes/close', 200, () => button(teacher, '结束小测').click());
+    await button(teacher, 'D 准备与修订').click();
+  }
   const original = await readState(cid);
   ok(ready.deck_id && ready.deck_version);
   const deckQuery = new URLSearchParams({ deck_id: ready.deck_id, deck_version: String(ready.deck_version) });
-  const imported = await read<List<Deck['items'][number]>>(`/lessons/${lesson}/ppt-pages?${deckQuery}`);
+  const imported = await read<List<Page>>(`/lessons/${lesson}/ppt-pages?${deckQuery}`);
   deepStrictEqual(imported.items.map(page => page.id), ready.ppt_page_ids);
   const [first, second] = imported.items;
   const termName = '缓慢重复', explanation = '放慢节奏，再完整做一遍同一个动作。';
@@ -324,30 +348,61 @@ try {
   equal(await student.getByText(explanation, { exact: true }).count(), 0);
   await capture(student, 'student-return-page-1');
 
-  await button(teacher, 'D 准备与修订').click();
-  await button(teacher, '小测准备').click();
-  await button(teacher, '新建小测').click();
+  const quizPicker = teacher.getByLabel('选择小测版本', { exact: true });
+  const roomPublishes = () => publishRequests.filter(request => request.path === prefix + roomPath + '/quizzes/publish');
+  const publishButton = button(teacher, '发布小测');
+  if (probeOldQuiz) {
+    await quizPicker.selectOption({ label: 'Fictional quiz · v1' });
+    const warning = teacher.getByText(/此小测版本关联其他课件/);
+    await warning.waitFor();
+    const before = await readState(newRoom.id);
+    equal(before.active_quiz_id, null);
+    equal(before.active_publication_id, null);
+    equal(await publishButton.isDisabled(), true);
+    await publishButton.evaluate((element: HTMLButtonElement) => element.click());
+    await capture(teacher, 'teacher-old-quiz-blocked');
+    const after = await readState(newRoom.id);
+    deepStrictEqual(after, before);
+    equal(roomPublishes().length, 0);
+    evidence.oldQuizProbe = {
+      publishPostCount: 0, reason: await warning.innerText(), quiz: oldQuiz,
+      before: { activeQuiz: before.active_quiz_id, version: before.version, lastSeq: before.last_seq },
+      after: { activeQuiz: after.active_quiz_id, version: after.version, lastSeq: after.last_seq },
+    };
+    await button(teacher, '前往 D 小测准备').click();
+    await teacher.getByText(/正在只读预览.*关联页 demo045-page1/).waitFor();
+    await capture(teacher, 'teacher-old-quiz-preview');
+    await button(teacher, '编辑当前版本').click();
+    await button(teacher, '从草稿移除关联页 demo045-page1').click();
+    await button(teacher, '新增跟练步骤').click();
+  } else {
+    await button(teacher, 'D 准备与修订').click();
+    await button(teacher, '小测准备').click();
+    await button(teacher, '新建小测').click();
+  }
   const quizTitle = '090B 动作方向跟练';
   await teacher.getByLabel('小测标题', { exact: true }).fill(quizTitle);
   await teacher.getByLabel('小测说明', { exact: true }).fill('根据当前课件跟练');
   await teacher.getByLabel('小测正文', { exact: true }).fill('保持手掌向前，做一次动作。');
   await teacher.getByLabel('跟练步骤 1', { exact: true }).fill('检查手掌方向');
   await teacher.getByRole('checkbox', { name: /第 1 页 · 第一课/ }).check();
-  const quiz = await post<Quiz>(teacher, `/lessons/${lesson}/quizzes`, 201, () => button(teacher, '保存为新版本（不发布）').click());
-  await teacher.getByText(/小测 v1 已持久化并通过指定版本 GET 核对/).waitFor();
+  const saveQuiz = () => button(teacher, '保存为新版本（不发布）').click();
+  const quiz = probeOldQuiz
+    ? await write<Quiz>(teacher, 'PATCH', `/quizzes/${oldQuiz.id}`, 200, saveQuiz)
+    : await post<Quiz>(teacher, `/lessons/${lesson}/quizzes`, 201, saveQuiz);
+  if (probeOldQuiz) {
+    equal(quiz.id, oldQuiz.id);
+    equal(quiz.version, oldQuiz.version + 1);
+    deepStrictEqual((await read<List<Quiz>>(roomPath + '/quizzes')).items.find(item => item.id === oldQuiz.id && item.version === 1), oldQuiz);
+    const seedEvents = await read<EventBatch>(classroomPath + '/events?after_seq=0');
+    const originalQuiz = seedEvents.events.filter(event => event.type === 'quiz_published').at(-1)?.payload.quiz;
+    deepStrictEqual(originalQuiz, oldQuiz);
+  }
+  await teacher.getByText(new RegExp(`小测 v${quiz.version} 已持久化并通过指定版本 GET 核对`)).waitFor();
   equal(quiz.lesson_id, lesson);
   deepStrictEqual(quiz.ppt_page_ids, [first.id]);
+  if (probeOldQuiz) await capture(teacher, 'teacher-relinked-quiz-saved');
   await button(teacher, 'C 授课').click();
-  const quizPicker = teacher.getByLabel('选择小测版本', { exact: true });
-  if (process.env.DEMO_090B_PROBE_OLD_QUIZ === '1') {
-    await quizPicker.selectOption({ label: 'Fictional quiz · v1' });
-    const before = await readState(newRoom.id);
-    const legacy = await post(teacher, roomPath + '/quizzes/publish', 422, () => button(teacher, '发布小测').click());
-    equal(legacy.error.code, 'INVALID_REFERENCE');
-    deepStrictEqual(await readState(newRoom.id), before);
-    evidence.oldQuizProbe = { error: legacy.error, activeQuiz: before.active_quiz, lastSeq: before.last_seq };
-    await capture(teacher, 'teacher-old-quiz-rejected');
-  }
   await quizPicker.selectOption({ label: `${quiz.title} · v${quiz.version}` });
   await post(teacher, roomPath + '/quizzes/publish', 200, () => button(teacher, '发布小测').click());
   const studentQuiz = student.getByTestId('student-quiz');
@@ -359,6 +414,9 @@ try {
   await studentQuiz.waitFor({ state: 'detached' });
   await student.getByTestId('student-mode').getByText('A · 现场学习', { exact: true }).waitFor();
   await studentBody(firstText).waitFor();
+  equal(roomPublishes().length, 1);
+  deepStrictEqual(roomPublishes()[0].body, { quiz_id: quiz.id, quiz_version: quiz.version });
+  if (probeOldQuiz) await capture(student, 'student-quiz-closed-A');
   await button(student, '课堂反馈').click();
   await student.getByText(`关联课件页：${first.id}`, { exact: true }).waitFor();
   await student.getByLabel('反馈类型', { exact: true }).selectOption('other');
@@ -393,7 +451,7 @@ try {
   await button(teacher, 'C 授课').click();
   teacher.once('dialog', (dialog: any) => dialog.accept());
   await post(teacher, roomPath + '/end', 200, () => button(teacher, '结束课堂').click());
-  await student.getByText('课堂已结束', { exact: true }).waitFor();
+  await student.locator('.student-meta').getByText('课堂已结束', { exact: true }).waitFor();
   await capture(student, 'student-ended');
   const ended = await readState(newRoom.id);
   equal(ended.classroom_id, newRoom.id);
@@ -408,7 +466,8 @@ try {
   ok(events.every(event => event.classroom_id === newRoom.id));
   const published = events.find(event => event.type === 'quiz_published')!;
   const closed = events.find(event => event.type === 'quiz_closed')!;
-  deepStrictEqual(published.payload.quiz, quiz);
+  const quizContent = ({ created_at, updated_at, ...saved }: Quiz) => saved;
+  deepStrictEqual(quizContent(published.payload.quiz), quizContent(quiz));
   equal(closed.payload.publication_id, published.payload.publication_id);
   equal(closed.payload.reason, 'teacher_closed');
   equal(ended.last_seq, events.at(-1)?.seq);
