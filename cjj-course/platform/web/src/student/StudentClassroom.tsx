@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
 import { classroomEnvironment, professionalReviewBoundary, type ClassroomController, type ClassroomView, type Course, type Deck, type FeedbackBody, type Lesson, type TermPack } from '../shared';
 import { constrain, dragged, elapsed, explanation, FeedbackDraft, gesture, isCurrent, pageExplanations, practiceKey, studentMode, termLabel, termSignCoverage, toggleStep, type Rect } from './logic';
+import { usePageImage } from './page-image';
 import './student.css';
 
 const signLabels = { missing: '暂无手语资源', pending: '手语转换中', available: '手语资源可用（当前未接入媒体播放）', failed: '手语转换失败', text_only: '仅文字支持' };
@@ -47,7 +48,11 @@ function Classroom({ controller, view, prefs, setPrefs }: { controller: Classroo
   });
   const openTerm = (ref: { term_id: string; term_version: number }, target: HTMLElement) => { termTrigger.current = target; setSelected(ref); };
   const entry = content?.pack.entries.find(t => t.term_id === selected?.term_id && t.term_version === selected.term_version);
-  const page = content?.deck.items.find(p => p.id === s?.current_ppt_page_id);
+  const deck = content?.deck;
+  const page = deck && s && deck.deck_id === s.deck_id && deck.deck_version === s.deck_version
+    ? deck.items.find(p => p.id === s.current_ppt_page_id) : undefined;
+  const image = usePageImage(controller.api, current && mode === 'A' ? s : null, page?.id);
+  const frozenPage = !!page && controller.api?.mode === 'persistent-development';
   const pageTerms = s && content && page ? pageExplanations(content.pack, s) : [];
   const caption = s?.captions.at(-1);
   const captionBlock = prefs.captions ? <div className="student-caption"><span className="student-eyebrow">现场字幕</span><p>{caption?.text || '等待教师字幕'}</p>{caption?.term_refs.map(ref => {
@@ -70,7 +75,11 @@ function Classroom({ controller, view, prefs, setPrefs }: { controller: Classroo
           <small>{termSignCoverage(entry.sign_resource)}</small>
         </li>)}</ul> : <p>本页暂无已确认的术语解释</p>}
       </section>}
-      <Player prefs={prefs} setPrefs={setPrefs} ppt={<><span className="student-eyebrow">PPT 文本 · {page ? `第 ${page.page_number} 页 / ${content?.deck.items.length}` : '等待课件'}</span><h2>{content?.lesson.title || '现场课件'}</h2><div className="student-ppt-text">{page?.text || (contentError ? '课件读取失败，请重试' : '正在读取冻结课件…')}</div><small>当前展示冻结课件文本，未接入视频或课件图像。</small></>} sign={<><span className="student-sign-symbol" aria-hidden="true">✋</span><strong>{signLabels[caption?.sign.status || 'missing']}</strong><small>手语状态占位 · 无媒体播放</small></>} caption={captionBlock} />
+      <Player prefs={prefs} setPrefs={setPrefs} frozenPage={frozenPage} ppt={image && page
+        ? <img className="student-ppt-image" src={image} alt={`${content?.lesson.title || '现场课件'} · 第 ${page.page_number} 页课件图`} data-page-id={page.id} />
+        : <><span className="student-eyebrow">PPT 文本 · {page ? `第 ${page.page_number} 页 / ${deck?.items.length}` : '等待课件'}</span><h2>{content?.lesson.title || '现场课件'}</h2><div className="student-ppt-text" data-page-id={page?.id}>{page ? page.text || '本页暂无提取文字' : contentError ? '课件读取失败，请重试' : '正在读取冻结课件…'}</div><small>当前展示冻结课件文本。</small></>}
+        sign={<><span className="student-sign-symbol" aria-hidden="true">✋</span><strong>{signLabels[caption?.sign.status || 'missing']}</strong><small>手语状态占位 · 无媒体播放</small></>} caption={captionBlock} />
+      {frozenPage && page && (image || prefs.sign && prefs.primary === 'sign') && <details className="student-ppt-transcript"><summary>查看第 {page.page_number} 页课件文字</summary><p>{page.text || '本页暂无提取文字'}</p></details>}
       </section></main>}
     <div className="student-footer"><span>{environment.studentFooter}</span><div><button aria-pressed={prefs.captions} onClick={() => setPrefs({ ...prefs, captions: !prefs.captions })}>字幕{prefs.captions ? '开' : '关'}</button><button aria-pressed={prefs.sign} onClick={() => setPrefs({ ...prefs, sign: !prefs.sign })}>手语{prefs.sign ? '开' : '关'}</button><button ref={feedbackTrigger} aria-expanded={drawer} aria-controls="student-feedback" onClick={() => setDrawer(!drawer)}>课堂反馈</button></div></div>
     {selected && <section className="student-term-card" role="dialog" aria-modal="false" aria-label="术语解释"><button ref={termClose} className="student-close" aria-label="关闭术语解释" onClick={closeTerm}>×</button><span className="student-eyebrow">本课堂冻结术语包</span><h2>{entry ? termLabel(entry) : selected.term_id}</h2><p>{entry ? explanation(entry) : '当前冻结包无此术语版本，解释待确认'}</p>{entry && <><small>{entry.explanation_review === 'confirmed' ? '专业解释已确认' : '解释待确认'} · {termSignCoverage(entry.sign_resource)}</small><p className="student-muted">{professionalReviewBoundary}</p><p className="student-muted">来源：{entry.sources.map(source => `第 ${content?.deck.items.find(p => p.id === source.ppt_page_id)?.page_number || '?'} 页「${source.quote}」`).join('；') || '暂无来源记录'}</p></>}<button onClick={() => { setDrawer(true); }}>对此术语反馈</button></section>}
@@ -78,7 +87,7 @@ function Classroom({ controller, view, prefs, setPrefs }: { controller: Classroo
   </>;
 }
 
-function Player({ prefs, setPrefs, ppt, sign, caption }: { prefs: Preferences; setPrefs: (p: Preferences) => void; ppt: React.ReactNode; sign: React.ReactNode; caption: React.ReactNode }) {
+function Player({ prefs, setPrefs, frozenPage, ppt, sign, caption }: { prefs: Preferences; setPrefs: (p: Preferences) => void; frozenPage: boolean; ppt: React.ReactNode; sign: React.ReactNode; caption: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null), screen = useRef<HTMLDivElement>(null);
   const [rect, setRect] = useState<Rect>({ x: 10000, y: 16, w: 250, h: 164 });
   const [fullscreenError, setFullscreenError] = useState('');
@@ -105,7 +114,7 @@ function Player({ prefs, setPrefs, ppt, sign, caption }: { prefs: Preferences; s
   }
   const end = (e: ReactPointerEvent<HTMLDivElement>) => { if (action.current) { suppress.current = action.current.moved || !!action.current.edge; action.current = null; } if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); };
   const primary = prefs.primary === 'sign' && prefs.sign ? 'sign' : 'ppt';
-  return <div ref={root} className="student-player"><div className="student-screen" ref={screen}>
+  return <div ref={root} className="student-player"><div className={`student-screen${frozenPage && primary === 'ppt' ? ' student-screen-frozen' : ''}`} ref={screen}>
     <section className={`student-main-pane student-${primary}`}>{primary === 'ppt' ? ppt : sign}</section>
     {prefs.sign && <div className={`student-pip student-${primary === 'ppt' ? 'sign' : 'ppt'}`} role="button" tabIndex={0} aria-label="小窗：点击交换；方向键移动，Shift加方向键缩放" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClick={() => { if (suppress.current) { suppress.current = false; return; } swap(); }} onKeyDown={e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); swap(); return; }
