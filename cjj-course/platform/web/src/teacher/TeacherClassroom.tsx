@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { classroomEnvironment, professionalReviewBoundary, type ClassroomController, type ClassroomView, type Commands, type Course, type Deck, type Feedback, type Lesson, type Quiz, type Term, type TermPack } from '../shared';
 import { CourseLessonEditorSession, validLesson, type CourseLessonUpdate } from './course-lesson-editor';
 import { CourseLessonEditorPanel } from './CourseLessonEditorPanel';
-import { permissions, quizKey, selectedVersion, TeacherOperations } from './operations';
+import { permissions, quizCompatibility, quizKey, selectedVersion, TeacherOperations } from './operations';
 import { currentQuizVersion, QuizEditorSession } from './quiz-editor';
 import { QuizEditorPanel, QuizVersionStatus } from './QuizEditorPanel';
 import { PptxImportPanel } from './PptxImportPanel';
@@ -214,6 +214,9 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
     return () => abort.abort();
   }, [api, cid, s?.course_id, content?.course.id, termEditingEnabled, termLoad, termEditor]);
   const chosen = selectedVersion(content?.quizzes ?? [], selection);
+  const publishDeck = quizEditor.retry ? undefined : content?.deck;
+  const compatibility = quizCompatibility(s, publishDeck, chosen);
+  const openQuizPreparation = () => { setScreen('D'); setTab(2); };
   const chosenCurrentVersion = chosen ? currentQuizVersion(content?.quizzes ?? [], chosen.id) : 0;
   const quizEditingEnabled = api?.mode === 'persistent-development' && api.user === 'teacher-demo' && !!content && can.ready && !!s;
   const pageIndex = content?.deck.items.findIndex(p => p.id === s?.current_ppt_page_id) ?? -1;
@@ -250,7 +253,18 @@ function TeacherSession({ controller, view }: { controller: ClassroomController;
     {screen === 'C' && s && <main className="teacher-workspace">
       <section className="teacher-panel teacher-ppt"><div className="teacher-panel-head"><h2>当前课件</h2><span>第 {page?.page_number ?? '—'} 页 / 共 {content?.deck.items.length ?? '—'} 页</span></div><div className="teacher-slide"><small>{content?.lesson.title}</small><h3>冻结 PPT 原文</h3><p>{page?.text ?? '等待冻结页面…'}</p><small>{s.deck_id} v{s.deck_version} · {page?.source_file_id} · {s.current_ppt_page_id}</small></div><div className="teacher-actions"><button disabled={!can.live || pageIndex <= 0} onClick={() => turnPage(content!.deck.items[pageIndex - 1].id)}>上一页</button><span className="teacher-grow">下一页：{content?.deck.items[pageIndex + 1]?.text.slice(0, 48) ?? '已到最后一页'}</span><button disabled={!can.live || !content || pageIndex < 0 || pageIndex >= content.deck.items.length - 1} onClick={() => turnPage(content!.deck.items[pageIndex + 1].id)}>下一页</button></div></section>
       <section className="teacher-panel"><div className="teacher-panel-head"><h2>实时字幕与术语</h2><span className="teacher-chip">{environment.captionStream}</span></div><div className="teacher-caption-stream">{!s.captions.length && <p>等待字幕，课件文本仍可查看。</p>}{s.captions.map(c => <article className="teacher-caption" key={c.id}><small>{c.id} · 文本 v{c.text_version} · 来源页 {c.ppt_page_id ?? '未关联'}</small><p>{c.text}</p><div>{c.term_refs.map(t => <span className="teacher-chip" key={t.term_id}>术语 {t.term_id} v{t.term_version}</span>)}</div><small>手语：{signs[c.sign.status]} {c.sign.error_code}</small></article>)}</div><p className="teacher-notice">{professionalReviewBoundary}</p></section>
-      <section className="teacher-panel teacher-wide"><div className="teacher-control-grid"><div><h2>课堂术语提示</h2>{content && !content.pack.entries.length && <p>当前冻结包为空，不影响授课。</p>}{content?.pack.entries.map(t => <p key={t.term_id}><b>{t.term_id} v{t.term_version}</b> · {usage[s.term_usage.find(u => u.term_id === t.term_id)?.state ?? 'unseen']}<br/><small>解释{reviews[t.explanation_review]} · 手语{signs[t.sign_resource.status]}</small></p>)}</div><div><h2><button className="teacher-link" onClick={() => { setScreen('D'); setTab(2); }}>发布课堂小测</button></h2>{quizPicker}<div className="teacher-actions"><button className="teacher-primary" disabled={!can.live || !!s.active_quiz_id || !chosen} onClick={() => chosen && command('quizzes/publish', { quiz_id: chosen.id, quiz_version: chosen.version })}>发布小测</button><button disabled={!can.live || !s.active_publication_id} onClick={() => command('quizzes/close', { publication_id: s.active_publication_id! })}>结束小测</button></div><p>{s.active_quiz ? `活动：${s.active_quiz.title} v${s.active_quiz_version} · ${s.active_publication_id}` : '当前没有活动小测'}；发布后学生 A 进入 B。</p></div></div><div className="teacher-actions"><button className="teacher-primary" disabled={!can.start} onClick={() => command('start', {})}>开始课堂</button><button className="teacher-danger" disabled={!can.live} onClick={() => { if (window.confirm(s.active_quiz_id ? '结束课堂会由服务端同时原子关闭活动小测，学生退出 B。确定结束？' : '课堂结束后不能重新开始，确定结束？')) command('end', {}); }}>结束课堂</button></div></section>
+      <section className="teacher-panel teacher-wide"><div className="teacher-control-grid"><div><h2>课堂术语提示</h2>{content && !content.pack.entries.length && <p>当前冻结包为空，不影响授课。</p>}{content?.pack.entries.map(t => <p key={t.term_id}><b>{t.term_id} v{t.term_version}</b> · {usage[s.term_usage.find(u => u.term_id === t.term_id)?.state ?? 'unseen']}<br/><small>解释{reviews[t.explanation_review]} · 手语{signs[t.sign_resource.status]}</small></p>)}</div><div><h2><button className="teacher-link" onClick={openQuizPreparation}>发布课堂小测</button></h2>{quizPicker}
+        <p role="status" id="quiz-deck-status">{compatibility === 'other-deck'
+          ? '此小测版本关联其他课件，有关联页不在当前课堂冻结课件中。请前往 D 小测准备，另存关联本课堂冻结页的小测版本。'
+          : compatibility === 'compatible'
+            ? chosen?.ppt_page_ids.length ? '所选版本的全部关联页均在当前课堂冻结课件中。' : '所选版本无关联页，可按课堂状态发布。'
+            : contentError ? '冻结内容读取失败，暂不能发布小测。'
+              : quizEditor.retry ? '请先在 D 小测准备完成保存核对。'
+                : content && !chosen ? '请选择已保存的小测版本。' : '等待核对当前课堂冻结课件与小测版本。'}</p>
+        {compatibility === 'other-deck' && <button onClick={openQuizPreparation}>前往 D 小测准备</button>}
+        <div className="teacher-actions"><button className="teacher-primary" aria-describedby="quiz-deck-status"
+          disabled={!can.live || !!s.active_quiz_id || compatibility !== 'compatible'}
+          onClick={() => { if (chosen && !quizEditor.retry) void operations.publishQuiz(chosen, publishDeck, s.version); }}>发布小测</button><button disabled={!can.live || !s.active_publication_id} onClick={() => command('quizzes/close', { publication_id: s.active_publication_id! })}>结束小测</button></div><p>{s.active_quiz ? `活动：${s.active_quiz.title} v${s.active_quiz_version} · ${s.active_publication_id}` : '当前没有活动小测'}；发布后学生 A 进入 B。</p></div></div><div className="teacher-actions"><button className="teacher-primary" disabled={!can.start} onClick={() => command('start', {})}>开始课堂</button><button className="teacher-danger" disabled={!can.live} onClick={() => { if (window.confirm(s.active_quiz_id ? '结束课堂会由服务端同时原子关闭活动小测，学生退出 B。确定结束？' : '课堂结束后不能重新开始，确定结束？')) command('end', {}); }}>结束课堂</button></div></section>
     </main>}
     {screen === 'D' && <main className="teacher-prepare"><nav className="teacher-tabs" aria-label="准备工作分区">{tabs.map((t, i) => <button key={t} aria-current={tab === i ? 'page' : undefined} onClick={() => setTab(i)}>{t}</button>)}</nav>
       {tab === 0 && <><section className="teacher-panel course-lesson-panel"><CourseLessonEditorPanel editor={courseLessonEditor} course={content?.course} lessons={lessons} currentLessonId={s?.lesson_id ?? ''} status={lessonStatus} enabled={!!courseLessonEditingEnabled} refresh={() => setLessonLoad(n => n + 1)}/>{preparationSelector}</section>

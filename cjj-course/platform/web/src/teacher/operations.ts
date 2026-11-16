@@ -9,6 +9,17 @@ export function permissions(view: ClassroomView, teacher: boolean, busy: boolean
 export const quizKey = (q: Quiz) => JSON.stringify([q.id, q.version]);
 export const selectedVersion = (quizzes: Quiz[], key: string) => quizzes.find(q => quizKey(q) === key);
 
+export function quizCompatibility(snapshot: Snapshot | null, deck?: Deck, quiz?: Quiz) {
+  if (!snapshot || !deck || !quiz || quiz.lesson_id !== snapshot.lesson_id ||
+      deck.deck_id !== snapshot.deck_id || deck.deck_version !== snapshot.deck_version ||
+      deck.next_cursor !== null || !Array.isArray(deck.items) ||
+      deck.items.some(page => page.lesson_id !== snapshot.lesson_id ||
+        page.deck_id !== snapshot.deck_id || page.deck_version !== snapshot.deck_version) ||
+      !Array.isArray(quiz.ppt_page_ids)) return 'unverified';
+  const pageIds = new Set(deck.items.map(page => page.id));
+  return quiz.ppt_page_ids.every(id => pageIds.has(id)) ? 'compatible' : 'other-deck';
+}
+
 function sameLivePage(original: Snapshot, latest: Snapshot) {
   return latest.status === 'live' && latest.classroom_id === original.classroom_id &&
     latest.course_id === original.course_id && latest.lesson_id === original.lesson_id &&
@@ -39,6 +50,13 @@ export class TeacherOperations {
   dispose() { this.disposed = true; this.retry = null; }
   send(request: WriteRequest, after?: () => Promise<void>) {
     return this.run(request, after);
+  }
+  publishQuiz(quiz: Quiz, deck: Deck | undefined, version: number) {
+    const view = this.controller.getSnapshot(), api = this.api;
+    if (!api || !this.current() || !permissions(view, api.user === 'teacher-demo', this.busy || !!this.retry).live ||
+        view.snapshot?.classroom_id !== this.cid || view.snapshot.active_quiz_id ||
+        quizCompatibility(view.snapshot, deck, quiz) !== 'compatible') return;
+    return this.send(api.prepare(this.cid, 'quizzes/publish', { quiz_id: quiz.id, quiz_version: quiz.version }, version));
   }
   turnPage(target: string, original: Snapshot, deck: Deck) {
     const api = this.api;
