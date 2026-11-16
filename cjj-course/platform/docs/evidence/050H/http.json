@@ -598,3 +598,200 @@
     {
       "case": "student outside course",
       "method": "GET",
+      "path": "/api/classroom/v1/classrooms/e087d87e-4158-43ce-b5ff-ea82ee98f659/ppt-pages/9d4c4a19-ccf8-4be0-bf20-1379c95a5548/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "54b5b80d-6760-49d3-8cf9-56e49a87005f",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "cross lesson image",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/9d4c4a19-ccf8-4be0-bf20-1379c95a5548/image",
+      "actor": "teacher-010c",
+      "status": 404,
+      "request_id": "0ac24d26-03dc-4842-aa55-c2b52968306f",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "seed classroom cross deck",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/b185187c-3941-4519-a619-6aa8f886a359/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "c1d77332-bd02-44fc-891d-123ddd08cbb3",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "old classroom keeps v1",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "fb71b395-4929-492a-865c-863bdf8969cc",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "case": "existing seed text after publishing",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/b185187c-3941-4519-a619-6aa8f886a359/ppt-pages/demo045-page1",
+      "actor": "student-010c",
+      "status": 200,
+      "request_id": "f7bf8fd5-c54a-424f-9e88-8d7cb4719e77",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "revoked student v1",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "0cd6c3fa-3fe0-47d7-97de-091465d3372f",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "revoked student v2",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/06614b4b-d1b5-4a93-9a63-211bda5d339d/ppt-pages/aefc5554-d32f-4ddc-b1d0-9e3aefe6a498/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "2574a89f-d7cc-4dc9-be01-5a8229d7286d",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "teacher after student revocation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "d5960bae-5009-4021-a1cd-344c7b0a3273",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "case": "PNG after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "0e77896c-ba28-4d3e-b3ef-70a14818b3db",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "case": "PNG after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/8ff2c772-eb9e-40fd-a1fc-817f0ba24d5b/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "5d4bf746-80db-4242-9ec1-b2d2b5cc4ed1",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 42229,
+      "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+    },
+    {
+      "case": "PNG after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/06614b4b-d1b5-4a93-9a63-211bda5d339d/ppt-pages/aefc5554-d32f-4ddc-b1d0-9e3aefe6a498/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "f064dd36-62af-413d-9958-099efa23654b",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 39316,
+      "sha256": "9cf534f46e4bf6ac89c601575012a617f361f83f139a8a441abd1e1bc2c33d08"
+    },
+    {
+      "case": "PNG after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/06614b4b-d1b5-4a93-9a63-211bda5d339d/ppt-pages/94f6d1e4-230e-46e7-a538-697b383f194c/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "4f54c1b7-af33-426d-a95c-13ae29a842be",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 42229,
+      "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+    },
+    {
+      "case": "revocation after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "c69677a9-07bb-482a-9ff2-dac289fc7262",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "retry after container recreation",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "b4ea33b5-ff9c-4290-8ac3-3d01527a2ce2",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    }
+  ],
+  "after_rollback": {
+    "publications": 0,
+    "images": 0
+  },
+  "publication_v1": {
+    "lesson_id": "demo045-lesson",
+    "import_id": "eb77631c-048b-4268-b5ae-a0426f51ce71",
+    "deck_id": "f9b25ab5-cd30-4b29-8517-8d08773ec561",
+    "deck_version": 1,
+    "source_sha256": "cc8338e0103bac79eb76ccca87d9675014543ef37484d026c5bf7e196b86aa51",
+    "manifest_sha256": "ef39c21f4dcc02abd8dfcc61a4eb89a41485bade9869eb5dbe97f4f709e8628f",
+    "page_count": 2
+  },
+  "publication_v2": {
+    "lesson_id": "demo045-lesson",
+    "import_id": "da0d0b5b-3fe6-4d1d-8e0f-6251c8c4a244",
+    "deck_id": "f9b25ab5-cd30-4b29-8517-8d08773ec561",
+    "deck_version": 2,
+    "source_sha256": "83045c60f35ecac78c199b50c6eb6fc9b6d525b351345f827ebbb710d63d08e1",
+    "manifest_sha256": "b41e8a48f913a8de4826072fd1760b73f8774ec4799e18bf76292c6680a0cdb6",
+    "page_count": 2
+  },
+  "recreated": {
+    "db": {
+      "before": "13877226d70554bd924e744148cd3db7bae840181ac2e084b9124945682693dd",
+      "after": "10e203623778cf896b62ffe773a69806db9739498272db9a6de9457d7f515cda"
+    },
+    "api": {
+      "before": "2bcd417569e13eb8abf16d1e00e9b3c5e201697abd5a8d2af70d8e441171fe93",
+      "after": "3394d2d4111db2f2b9485739bcb8791c93ee26314a4f55e5f67f450e0276d22c"
+    },
+    "worker": {
+      "before": "78ebed4730457a0480aac54b8bb904657d13636b823d33a909a72c0ad5d7c56c",
+      "after": "0252c88f89d549fa23ec468709b3e8281cae8ebb5bc9b094b0226cac32add466"
+    },
+    "web": {
+      "before": "15f8c8d51426937715c0f1afef289908693860e5304cc34ecce846e752225d63",
+      "after": "3323634a822c6947e59e6e687d7eec066364b302f461d05d51f33bd10539668e"
+    }
+  }
+}
