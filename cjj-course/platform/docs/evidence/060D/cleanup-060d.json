@@ -1,0 +1,20 @@
+{
+  "project": "cjj-060d-2197737a87e74ff49d9db7bccc846602",
+  "containers": [],
+  "volumes": [],
+  "networks": [],
+  "secretDirectoryAbsent": true,
+  "defaultBefore": [
+    "cjj-demo-api-1 888c7a1fdaf8",
+    "cjj-demo-db-1 bddf077fcc52",
+    "cjj-demo-web-1 ee97c27e5be1",
+    "cjj-demo-worker-1 c853a46339cb"
+  ],
+  "defaultAfter": [
+    "cjj-demo-api-1 888c7a1fdaf8",
+    "cjj-demo-db-1 bddf077fcc52",
+    "cjj-demo-web-1 ee97c27e5be1",
+    "cjj-demo-worker-1 c853a46339cb"
+  ],
+  "defaultUnchanged": true
+}

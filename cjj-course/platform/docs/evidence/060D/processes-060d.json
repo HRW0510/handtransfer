@@ -1,0 +1,38 @@
+{
+  "interrupt": {
+    "exitCode": 130,
+    "secondsFromReplayProbeToCleanup": 0.329,
+    "pwshPid": 56820,
+    "descendants": {
+      "35296": "relay_to_classroom.py",
+      "59352": "relay_to_classroom.py",
+      "37004": "local_stt.py",
+      "27024": "live_caption_relay.py",
+      "61396": "live_caption_relay.py",
+      "58696": "local_stt.py"
+    },
+    "stillRunning": [],
+    "unrelatedPid": 41332,
+    "unrelatedAlive": true,
+    "stdout": "课堂授课中，启动字幕 http://127.0.0.1:61853 / 2b81b607-d0d8-417a-9469-e44bb8829413\n",
+    "stderr": "model_dir=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror load_s=2.015\nwav=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav rate=16000 real_time_replay=true\nTraceback (most recent call last):\n  File \"D:\\AI\\hand\\cjj-course\\platform\\server\\scripts\\live_caption_relay.py\", line 104, in <module>\n    sys.exit(main())\n  File \"D:\\AI\\hand\\cjj-course\\platform\\server\\scripts\\live_caption_relay.py\", line 83, in main\n    for number, raw in enumerate(sys.stdin.buffer, 1):\nKeyboardInterrupt\ncaption pipeline interrupted\n字幕已中断。请在学生端核对最后收到的字幕。\n"
+  },
+  "normal": {
+    "exitCode": 0,
+    "secondsFromReplayProbeToCleanup": 14.375,
+    "pwshPid": 59532,
+    "descendants": {
+      "47860": "relay_to_classroom.py",
+      "49484": "relay_to_classroom.py",
+      "18896": "local_stt.py",
+      "4708": "live_caption_relay.py",
+      "32148": "live_caption_relay.py",
+      "29168": "local_stt.py"
+    },
+    "stillRunning": [],
+    "unrelatedPid": 41332,
+    "unrelatedAlive": true,
+    "stdout": "课堂授课中，启动字幕 http://127.0.0.1:61853 / 2b81b607-d0d8-417a-9469-e44bb8829413\n字幕进程已正常结束。请在学生端核对末段，再结束课堂。\n",
+    "stderr": "model_dir=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror load_s=1.727\nwav=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav rate=16000 real_time_replay=true\npartial 这是\npartial 这是第一种\npartial 这是第一种第二种\npartial 这是第一种第二种叫\npartial 这是第一种第二种叫呃\npartial 这是第一种第二种叫呃与\npartial 这是第一种第二种叫呃与 ALWAYS\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊\nconfirmed seq=1 reason=endpoint audio_s=6.500 elapsed_s=6.529\naccepted event_id=07ffd6b1-cb80-4d4e-a7f8-478fd9b35c7c replayed=false\npartial 这是\npartial 这是第一种\npartial 这是第一种第二种\npartial 这是第一种第二种叫\npartial 这是第一种第二种叫呃\npartial 这是第一种第二种叫呃与\npartial 这是第一种第二种叫呃与 ALWAYS\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊\nconfirmed seq=2 reason=endpoint audio_s=13.600 elapsed_s=13.629\naccepted event_id=772095d2-ce1e-4135-9baf-f3c9639d34df replayed=false\ndone segments=2 audio_s=14.200\n"
+  }
+}
