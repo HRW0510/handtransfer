@@ -298,3 +298,12 @@ try {
     assert.equal((await revokedResponse).status(), 404);
     await expectPage(second, 'text');
     await noImage();
+    assert.equal((await request(imagePath(id, second), 404, { actor: student })).status, 404);
+    assert.equal((await request(imagePath(id, second), 200)).status, 200);
+    evidence.cases.revoked = { actor: student, status: 404, fallbackPage: second, teacherStatus: 200 };
+    assert.deepEqual(evidence.errors, []);
+    await writeFile(resolve(output, 'browser.json'), JSON.stringify(evidence, null, 2));
+  }
+} finally {
+  await browser.close();
+}
