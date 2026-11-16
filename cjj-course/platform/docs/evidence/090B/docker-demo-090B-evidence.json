@@ -892,3 +892,157 @@
         "type": "page_changed",
         "payload": {
           "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "22107c1b-dd33-4d15-9c99-63dd938a8caf"
+            }
+          ],
+          "ppt_page_id": "b2029351-f556-4c64-a88c-b7c22df0f2fd"
+        },
+        "occurred_at": "2026-11-06T16:34:15.134155+00:00"
+      },
+      {
+        "classroom_id": "60baf50b-5bc4-4755-a5c2-13772ab6331c",
+        "seq": 6,
+        "version": 6,
+        "event_id": "d5778695-e09a-47c3-9327-086f03d1291b",
+        "type": "quiz_published",
+        "payload": {
+          "quiz": {
+            "id": "7b549cf0-690e-4628-b5a4-0177782a25bf",
+            "code": "",
+            "steps": [
+              {
+                "id": "9e8008d4-0ae9-4766-b5b7-fc79034c587c",
+                "text": "检查手掌方向"
+              }
+            ],
+            "title": "090B 动作方向跟练",
+            "content": "保持手掌向前，做一次动作。",
+            "version": 1,
+            "lesson_id": "demo045-lesson",
+            "created_at": "2026-11-06T16:34:16.223385+00:00",
+            "updated_at": "2026-11-06T16:34:16.223385+00:00",
+            "instruction": "根据当前课件跟练",
+            "ppt_page_ids": [
+              "b2029351-f556-4c64-a88c-b7c22df0f2fd"
+            ]
+          },
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "22107c1b-dd33-4d15-9c99-63dd938a8caf"
+            }
+          ],
+          "publication_id": "dcb7a558-cf99-4cc3-87c0-d445b1d55d94"
+        },
+        "occurred_at": "2026-11-06T16:34:16.601591+00:00"
+      },
+      {
+        "classroom_id": "60baf50b-5bc4-4755-a5c2-13772ab6331c",
+        "seq": 7,
+        "version": 7,
+        "event_id": "1cd658cf-e258-4fcd-9189-e300d0bb9b3c",
+        "type": "quiz_closed",
+        "payload": {
+          "reason": "teacher_closed",
+          "quiz_id": "7b549cf0-690e-4628-b5a4-0177782a25bf",
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "22107c1b-dd33-4d15-9c99-63dd938a8caf"
+            }
+          ],
+          "publication_id": "dcb7a558-cf99-4cc3-87c0-d445b1d55d94"
+        },
+        "occurred_at": "2026-11-06T16:34:17.117525+00:00"
+      },
+      {
+        "classroom_id": "60baf50b-5bc4-4755-a5c2-13772ab6331c",
+        "seq": 8,
+        "version": 8,
+        "event_id": "21fddfdd-1441-40f3-abb6-2ec8f561085b",
+        "type": "classroom_ended",
+        "payload": {
+          "status": "ended",
+          "ended_at": "2026-11-06T16:34:18.448777+00:00",
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "22107c1b-dd33-4d15-9c99-63dd938a8caf"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:34:18.450292+00:00"
+      }
+    ]
+  },
+  "limits": {
+    "appLimit": 413,
+    "proxyLimit": 413,
+    "receiveTimeout": {
+      "status": 400,
+      "body": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"BAD_REQUEST\",\"request_id\":\"e03f4f27-3088-42b9-94f4-837ecbb1ad94\",\"details\":{}}}",
+      "elapsed": 30036
+    }
+  },
+  "recreation": {
+    "dbBefore": "87597f5a842172cdb0547647ceb894cf48a90c0d0bd0d50815e6993439694c8f",
+    "dbAfter": "6011561939cac4c2013cd16b4f0f5acf23f6bdf830adebd1ca2e95b8d04bca25",
+    "pending": {
+      "id": "b2de5421-5906-4763-a086-6ee052c91723",
+      "version": 1,
+      "created_at": "2026-11-06T16:35:00.859395+00:00",
+      "updated_at": "2026-11-06T16:35:00.859395+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "12d26185-40e7-495c-89c6-2a81293be765",
+      "status": "queued",
+      "deck_id": "8b461d60-870c-4e24-90e8-2928689a0f1b",
+      "deck_version": 2,
+      "ppt_page_ids": [],
+      "error_code": null
+    },
+    "finalTask": {
+      "id": "b2de5421-5906-4763-a086-6ee052c91723",
+      "version": 3,
+      "created_at": "2026-11-06T16:35:00.859395+00:00",
+      "updated_at": "2026-11-06T16:35:15.430026+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "12d26185-40e7-495c-89c6-2a81293be765",
+      "status": "ready",
+      "deck_id": "8b461d60-870c-4e24-90e8-2928689a0f1b",
+      "deck_version": 2,
+      "ppt_page_ids": [
+        "2e5efa5d-3356-4d3f-b97b-728d31e74425",
+        "c1b9d787-0d99-4e49-8378-96d964b354ff"
+      ],
+      "error_code": null
+    },
+    "preservedFile": {
+      "id": "12d26185-40e7-495c-89c6-2a81293be765",
+      "version": 1,
+      "created_at": "2026-11-06T16:35:00.859395+00:00",
+      "updated_at": "2026-11-06T16:35:00.859395+00:00",
+      "lesson_id": "demo045-lesson",
+      "filename": "fixture.pptx",
+      "media_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size_bytes": 21994,
+      "sha256": "81a1e8a50cc3216f79ac02e3fee8b3c0d7a19a1dcbd124ac18ff20cfea09add5"
+    },
+    "seed": {
+      "classroom": "dd307e58-8c30-432b-b3ab-403d8b8500d9",
+      "teacher": "teacher-010c",
+      "student": "student-010c",
+      "migration": "050e_001",
+      "storage_scope": "050d-91db39da37e37ecfe577aec4acb40d60-"
+    },
+    "feedbackPreserved": true
+  },
+  "passed": true,
+  "cleanup": {
+    "containers": "",
+    "volumes": "",
+    "networks": "",
+    "secretDirectoryAbsent": true
+  }
+}
