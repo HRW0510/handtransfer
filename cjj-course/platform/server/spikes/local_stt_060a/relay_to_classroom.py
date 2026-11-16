@@ -1,6 +1,7 @@
 """Stream local STT output into the classroom relay through a native pipe."""
 
 import argparse
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -8,7 +9,16 @@ import sys
 
 def stop(process):
     if process.poll() is None:
-        process.terminate()
+        if os.name == 'nt':
+            # Windows venv launchers can have a separate interpreter child.
+            subprocess.run(
+                [str(Path(os.environ['SystemRoot']) / 'System32/taskkill.exe'),
+                 '/PID', str(process.pid), '/T', '/F'],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+        if process.poll() is None:
+            process.terminate()
         process.wait()
 
 
@@ -37,6 +47,7 @@ def main():
         result = relay.wait()
         return result or recognizer.wait()
     except KeyboardInterrupt:
+        print('caption pipeline interrupted', file=sys.stderr, flush=True)
         return 130
     finally:
         if relay is not None:
