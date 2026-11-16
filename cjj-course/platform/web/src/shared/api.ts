@@ -46,12 +46,14 @@ export class ClassroomApi {
     this.identity = Object.freeze(requestIdentity(user, mode));
   }
   path(cid: string, action: string) { return `/classrooms/${encodeURIComponent(cid)}/${action}`; }
-  private async request<T>(path: string, init: RequestInit, signal?: AbortSignal, expectedStatus?: number): Promise<T> {
-    let response: Response;
+  private async fetchResponse(path: string, init: RequestInit, signal?: AbortSignal): Promise<Response> {
     // Call unbound: browser-native fetch must not receive ClassroomApi as `this`.
     const fetcher = this.fetcher;
-    try { response = await fetcher(this.base + path, { ...init, signal, cache: 'no-store', credentials: 'omit' }); }
+    try { return await fetcher(this.base + path, { ...init, signal, cache: 'no-store', credentials: 'omit' }); }
     catch (e) { if (signal?.aborted) throw e; throw new NetworkError(); }
+  }
+  private async request<T>(path: string, init: RequestInit, signal?: AbortSignal, expectedStatus?: number): Promise<T> {
+    const response = await this.fetchResponse(path, init, signal);
     let value: any;
     const pageWrite = this.mode === 'persistent-development' && init.method === 'POST' &&
       path === this.path(this.classroomId, 'page');
@@ -174,6 +176,16 @@ export class ClassroomApi {
     return this.all<Page>(`/lessons/${encodeURIComponent(lessonId)}/ppt-pages?${query}`, signal, options);
   }
   deck(cid: string, signal?: AbortSignal) { return this.read<Deck>(this.path(cid, 'deck'), signal); }
+  async pageImage(cid: string, pageId: string, signal?: AbortSignal): Promise<Blob | null> {
+    if (this.mode !== 'persistent-development' || (this.classroomId && cid !== this.classroomId)) return null;
+    const response = await this.fetchResponse(this.path(cid, `ppt-pages/${encodeURIComponent(pageId)}/image`), {
+      headers: { ...this.headers(), Accept: 'image/png' }, mode: 'same-origin', redirect: 'error',
+    }, signal);
+    if (response.status !== 200 || response.headers.get('Content-Type')?.trim().toLowerCase() !== 'image/png') return null;
+    const blob = await response.blob();
+    const signature = await blob.slice(0, 8).arrayBuffer();
+    return signature.byteLength === 8 && new DataView(signature).getBigUint64(0) === 0x89504e470d0a1a0an ? blob : null;
+  }
   termPack(cid: string, signal?: AbortSignal) { return this.read<TermPack>(this.path(cid, 'term-pack'), signal); }
   quizzes(cid: string, signal?: AbortSignal, options?: PageOptions) { return this.all<Quiz>(this.path(cid, 'quizzes'), signal, options); }
   feedback(cid: string, signal?: AbortSignal, options?: PageOptions) { return this.all<Feedback>(this.path(cid, 'feedback'), signal, options); }

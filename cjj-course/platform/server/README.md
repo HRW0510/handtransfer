@@ -60,7 +60,7 @@ $env:CLASSROOM_DEV_IDENTITY='false'
 .venv/Scripts/python.exe -m alembic current
 ```
 
-`010c_001` 固化完整32表、索引、延迟FK和历史保护触发器，去掉原 SQL 顶层 BEGIN/COMMIT，交由 Alembic 单事务管理。测试保持与 spec 正文一致。当前 head 为 `050e_001`，按 050D 审核批准范围补充 PPTX 调度字段、索引和预留约束。迁移遇到历史重复预留或负 attempt 会整体回滚，交迁移 owner 核对。API 和 worker 均由迁移 owner 先升级，运行进程永不自动迁移。
+`010c_001` 固化完整32表、索引、延迟FK和历史保护触发器，去掉原 SQL 顶层 BEGIN/COMMIT，交由 Alembic 单事务管理。测试保持与 spec 正文一致。`050e_001` 补充 PPTX 调度字段、索引和预留约束，遇到历史重复预留或负 attempt 会整体回滚。当前 head `050h_001` 增加私有页图发布表及页图表。API 和 worker 均由迁移 owner 先升级，运行进程永不自动迁移。升级后由部署初始化器调用 `grant_runtime` 刷新运行角色权限。
 
 上线后的回退策略为前向修复/受控备份恢复。downgrade 内置双重限制：库名必须 `c010c_` 前缀且 `CLASSROOM_DISPOSABLE_ROLLBACK` 精确等于库名；测试仅在自己刚建的库中临时启用该值。此处不提供面向真实环境的破坏性重置命令。
 
