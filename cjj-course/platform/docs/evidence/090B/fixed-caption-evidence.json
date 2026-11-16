@@ -598,3 +598,303 @@
       "status": 200,
       "requestId": "b37714cd-3642-4e70-8fd5-3be284d3e664",
       "ifMatch": "\"2\"",
+      "key": "ed9cd2bd-9353-4e29-80ad-5e9cd71c7c9e",
+      "body": {
+        "ppt_page_id": "2fa1c320-c71b-4bd9-929c-0e8646ce5fc7"
+      },
+      "result": {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "version": 3,
+        "last_seq": 3,
+        "status": "live",
+        "active_quiz_id": null,
+        "active_publication_id": null
+      }
+    }
+  ],
+  "mainFlow": {
+    "quiz": {
+      "id": "60321404-ed3e-4cf5-8f5e-5bc9366641a9",
+      "version": 1,
+      "created_at": "2026-11-06T16:35:12.327598Z",
+      "updated_at": "2026-11-06T16:35:12.327598Z",
+      "lesson_id": "demo045-lesson",
+      "title": "090B 动作方向跟练",
+      "instruction": "根据当前课件跟练",
+      "content": "保持手掌向前，做一次动作。",
+      "code": "",
+      "steps": [
+        {
+          "id": "91fad8bf-f450-4cbe-b5dd-f7cc91858f13",
+          "text": "检查手掌方向"
+        }
+      ],
+      "ppt_page_ids": [
+        "8d233abd-66c0-4965-913e-c78791ac884c"
+      ]
+    },
+    "submitted": {
+      "id": "1a9132cc-07e4-4f61-aa25-60e1bbf9e924",
+      "version": 1,
+      "created_at": "2026-11-06T16:35:14.448271+00:00",
+      "updated_at": "2026-11-06T16:35:14.448271+00:00",
+      "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+      "author_id": "student-010c",
+      "ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+      "caption_id": null,
+      "caption_text_version": null,
+      "term_id": null,
+      "term_version": null,
+      "type": "other",
+      "text": "090B 跟练已完成，请再示范第 1 页的手掌方向。",
+      "status": "open",
+      "resolution": null,
+      "resolved_by": null
+    },
+    "resolved": {
+      "id": "1a9132cc-07e4-4f61-aa25-60e1bbf9e924",
+      "version": 2,
+      "created_at": "2026-11-06T16:35:14.448271+00:00",
+      "updated_at": "2026-11-06T16:35:14.697202+00:00",
+      "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+      "author_id": "student-010c",
+      "ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+      "caption_id": null,
+      "caption_text_version": null,
+      "term_id": null,
+      "term_version": null,
+      "type": "other",
+      "text": "090B 跟练已完成，请再示范第 1 页的手掌方向。",
+      "status": "resolved",
+      "resolution": "已核对第 1 页，安排再次示范。",
+      "resolved_by": "teacher-010c"
+    },
+    "feedbackReadbackRequestId": "e13c8eb5-a7c9-43c0-b2a3-b262af6b53ac",
+    "ended": {
+      "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+      "course_id": "demo045-course",
+      "lesson_id": "demo045-lesson",
+      "status": "ended",
+      "started_at": "2026-11-06T16:35:08.303329+00:00",
+      "ended_at": "2026-11-06T16:35:14.874504+00:00",
+      "current_ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+      "term_pack_id": "9bffb4e1-5299-46fc-9621-89dee4a20fe8",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "82a950e8-0aed-4cf5-bace-c46986735085",
+      "deck_version": 1,
+      "version": 8,
+      "last_seq": 8,
+      "term_usage": [
+        {
+          "state": "seen",
+          "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+        }
+      ],
+      "active_quiz": null,
+      "captions": [
+        {
+          "id": "5cce02f0-9c1b-4e07-9df2-9115e6d0a0b1",
+          "version": 1,
+          "created_at": "2026-11-06T16:35:09.304209+00:00",
+          "updated_at": "2026-11-06T16:35:09.304209+00:00",
+          "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+          "ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+          "text": "固定复验第一段：手掌向前。",
+          "text_version": 1,
+          "term_refs": [],
+          "sign": {
+            "status": "text_only",
+            "error_code": null,
+            "resource_id": null,
+            "resource_version": null,
+            "source_text_version": 1
+          }
+        },
+        {
+          "id": "4909da78-6807-4733-bf36-45f69d5e891e",
+          "version": 1,
+          "created_at": "2026-11-06T16:35:10.163365+00:00",
+          "updated_at": "2026-11-06T16:35:10.163365+00:00",
+          "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+          "ppt_page_id": "2fa1c320-c71b-4bd9-929c-0e8646ce5fc7",
+          "text": "固定复验第二段：缓慢重复。",
+          "text_version": 1,
+          "term_refs": [],
+          "sign": {
+            "status": "text_only",
+            "error_code": null,
+            "resource_id": null,
+            "resource_version": null,
+            "source_text_version": 1
+          }
+        }
+      ]
+    },
+    "events": [
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 1,
+        "version": 1,
+        "event_id": "8596444e-e2ca-4bfb-9315-c172ce4a328e",
+        "type": "classroom_started",
+        "payload": {
+          "status": "live",
+          "started_at": "2026-11-06T16:35:08.303329+00:00",
+          "term_usage": [
+            {
+              "state": "unseen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:35:08.307275+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 2,
+        "version": 2,
+        "event_id": "74b42595-87ec-4619-a08a-0c39eef7c441",
+        "type": "caption_appended",
+        "payload": {
+          "caption": {
+            "id": "5cce02f0-9c1b-4e07-9df2-9115e6d0a0b1",
+            "sign": {
+              "status": "text_only",
+              "error_code": null,
+              "resource_id": null,
+              "resource_version": null,
+              "source_text_version": 1
+            },
+            "text": "固定复验第一段：手掌向前。",
+            "version": 1,
+            "term_refs": [],
+            "created_at": "2026-11-06T16:35:09.304209+00:00",
+            "updated_at": "2026-11-06T16:35:09.304209+00:00",
+            "ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c",
+            "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+            "text_version": 1
+          },
+          "term_usage": [
+            {
+              "state": "unseen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:35:09.306092+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 3,
+        "version": 3,
+        "event_id": "ca762914-ecab-4c23-b07b-c6bd521f727b",
+        "type": "page_changed",
+        "payload": {
+          "term_usage": [
+            {
+              "state": "current",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ],
+          "ppt_page_id": "2fa1c320-c71b-4bd9-929c-0e8646ce5fc7"
+        },
+        "occurred_at": "2026-11-06T16:35:10.142162+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 4,
+        "version": 4,
+        "event_id": "8a223e94-1420-4a8f-a79c-f20c25e63f59",
+        "type": "caption_appended",
+        "payload": {
+          "caption": {
+            "id": "4909da78-6807-4733-bf36-45f69d5e891e",
+            "sign": {
+              "status": "text_only",
+              "error_code": null,
+              "resource_id": null,
+              "resource_version": null,
+              "source_text_version": 1
+            },
+            "text": "固定复验第二段：缓慢重复。",
+            "version": 1,
+            "term_refs": [],
+            "created_at": "2026-11-06T16:35:10.163365+00:00",
+            "updated_at": "2026-11-06T16:35:10.163365+00:00",
+            "ppt_page_id": "2fa1c320-c71b-4bd9-929c-0e8646ce5fc7",
+            "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+            "text_version": 1
+          },
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:35:10.165929+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 5,
+        "version": 5,
+        "event_id": "8c1e3e80-57b6-42dc-b3f2-ca27a1e82056",
+        "type": "page_changed",
+        "payload": {
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ],
+          "ppt_page_id": "8d233abd-66c0-4965-913e-c78791ac884c"
+        },
+        "occurred_at": "2026-11-06T16:35:11.238008+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 6,
+        "version": 6,
+        "event_id": "810b3e4f-4395-4cb6-b918-282b9ddab76c",
+        "type": "quiz_published",
+        "payload": {
+          "quiz": {
+            "id": "60321404-ed3e-4cf5-8f5e-5bc9366641a9",
+            "code": "",
+            "steps": [
+              {
+                "id": "91fad8bf-f450-4cbe-b5dd-f7cc91858f13",
+                "text": "检查手掌方向"
+              }
+            ],
+            "title": "090B 动作方向跟练",
+            "content": "保持手掌向前，做一次动作。",
+            "version": 1,
+            "lesson_id": "demo045-lesson",
+            "created_at": "2026-11-06T16:35:12.327598+00:00",
+            "updated_at": "2026-11-06T16:35:12.327598+00:00",
+            "instruction": "根据当前课件跟练",
+            "ppt_page_ids": [
+              "8d233abd-66c0-4965-913e-c78791ac884c"
+            ]
+          },
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "3b071bf4-4c5b-4b02-abb1-73ddf796d83d"
+            }
+          ],
+          "publication_id": "898c26ba-66d3-49fe-9b20-e069c80c463f"
+        },
+        "occurred_at": "2026-11-06T16:35:12.523432+00:00"
+      },
+      {
+        "classroom_id": "87c054be-7182-4b79-962b-6aa2644df653",
+        "seq": 7,
+        "version": 7,
+        "event_id": "227de365-428b-4c1d-a7c0-327a5d304b81",
+        "type": "quiz_closed",
+        "payload": {
+          "reason": "teacher_closed",
