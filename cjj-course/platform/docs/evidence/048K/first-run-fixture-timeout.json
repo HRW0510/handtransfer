@@ -135,3 +135,303 @@
     "draft": {
       "id": "276501e1-3f57-4f32-af85-bf06d716e7f0",
       "version": 1,
+      "created_at": "2026-11-06T16:53:52.465212Z",
+      "updated_at": "2026-11-06T16:53:52.465212Z",
+      "course_id": "demo045-course",
+      "name": "缓慢重复",
+      "english": "",
+      "code": "",
+      "aliases": [],
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "sources": [
+        {
+          "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+          "deck_version": 1,
+          "region_id": "r000002",
+          "quote": "缓慢重复"
+        }
+      ],
+      "explanation_review": "pending",
+      "inclusion": "candidate",
+      "sign_resource": {
+        "status": "missing",
+        "resource_id": null,
+        "resource_version": null,
+        "review": "pending"
+      },
+      "created_by": "teacher-010c",
+      "reviewed_by": null,
+      "reviewed_at": null
+    },
+    "included": {
+      "id": "276501e1-3f57-4f32-af85-bf06d716e7f0",
+      "version": 2,
+      "created_at": "2026-11-06T16:53:52.600308Z",
+      "updated_at": "2026-11-06T16:53:52.600308Z",
+      "course_id": "demo045-course",
+      "name": "缓慢重复",
+      "english": "",
+      "code": "",
+      "aliases": [],
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "sources": [
+        {
+          "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+          "deck_version": 1,
+          "region_id": "r000002",
+          "quote": "缓慢重复"
+        }
+      ],
+      "explanation_review": "pending",
+      "inclusion": "included",
+      "sign_resource": {
+        "status": "missing",
+        "resource_id": null,
+        "resource_version": null,
+        "review": "pending"
+      },
+      "created_by": "teacher-010c",
+      "reviewed_by": null,
+      "reviewed_at": null
+    },
+    "term": {
+      "id": "276501e1-3f57-4f32-af85-bf06d716e7f0",
+      "version": 3,
+      "created_at": "2026-11-06T16:53:52.750389Z",
+      "updated_at": "2026-11-06T16:53:52.750389Z",
+      "course_id": "demo045-course",
+      "name": "缓慢重复",
+      "english": "",
+      "code": "",
+      "aliases": [],
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "sources": [
+        {
+          "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+          "deck_version": 1,
+          "region_id": "r000002",
+          "quote": "缓慢重复"
+        }
+      ],
+      "explanation_review": "confirmed",
+      "inclusion": "included",
+      "sign_resource": {
+        "status": "missing",
+        "resource_id": null,
+        "resource_version": null,
+        "review": "pending"
+      },
+      "created_by": "teacher-010c",
+      "reviewed_by": "teacher-010c",
+      "reviewed_at": "2026-11-06T16:53:52.750389Z"
+    }
+  },
+  "browser": {
+    "links": {
+      "Teacher": "http://127.0.0.1:62259/?user=teacher-010c&classroom=821ea586-3ff7-4446-a81d-597031ab2467",
+      "Student": "http://127.0.0.1:62259/?user=student-010c&classroom=821ea586-3ff7-4446-a81d-597031ab2467"
+    },
+    "queued": {
+      "id": "c98cc5b2-9e28-4f08-9f6a-c727b1cbb4d4",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:49.917813+00:00",
+      "updated_at": "2026-11-06T16:53:49.917813+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "5fbbb281-8af0-43aa-be16-3ccddb25d977",
+      "status": "queued",
+      "deck_id": "1ed1bcda-3b43-4372-9639-952c749958f0",
+      "deck_version": 1,
+      "ppt_page_ids": [],
+      "error_code": null
+    },
+    "ready": {
+      "id": "c98cc5b2-9e28-4f08-9f6a-c727b1cbb4d4",
+      "version": 3,
+      "created_at": "2026-11-06T16:53:49.917813+00:00",
+      "updated_at": "2026-11-06T16:53:50.223487+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "5fbbb281-8af0-43aa-be16-3ccddb25d977",
+      "status": "ready",
+      "deck_id": "1ed1bcda-3b43-4372-9639-952c749958f0",
+      "deck_version": 1,
+      "ppt_page_ids": [
+        "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+        "60f926b1-e21b-4462-bfe3-6cff879e347d"
+      ],
+      "error_code": null
+    },
+    "file": {
+      "id": "5fbbb281-8af0-43aa-be16-3ccddb25d977",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:49.917813+00:00",
+      "updated_at": "2026-11-06T16:53:49.917813+00:00",
+      "lesson_id": "demo045-lesson",
+      "filename": "fixture.pptx",
+      "media_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size_bytes": 21994,
+      "sha256": "81a1e8a50cc3216f79ac02e3fee8b3c0d7a19a1dcbd124ac18ff20cfea09add5"
+    },
+    "seedFeedback": {
+      "id": "0ffa8b39-5f0c-4882-bf3e-1384986b3507",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:49.769071+00:00",
+      "updated_at": "2026-11-06T16:53:49.769071+00:00",
+      "classroom_id": "821ea586-3ff7-4446-a81d-597031ab2467",
+      "author_id": "student-010c",
+      "ppt_page_id": "demo045-page2",
+      "caption_id": null,
+      "caption_text_version": null,
+      "term_id": null,
+      "term_version": null,
+      "type": "other",
+      "text": "090A 复验：学生已看到翻页和小测。",
+      "status": "open",
+      "resolution": null,
+      "resolved_by": null
+    },
+    "newRoom": {
+      "id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+      "version": 0,
+      "created_at": "2026-11-06T16:53:53.283990+00:00",
+      "updated_at": "2026-11-06T16:53:53.283990+00:00",
+      "lesson_id": "demo045-lesson",
+      "teacher_id": "teacher-010c",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+      "term_pack_id": "d173910e-0c6a-4baf-a961-f4ff12021784",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "1ed1bcda-3b43-4372-9639-952c749958f0",
+      "deck_version": 1
+    },
+    "created": {
+      "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+      "course_id": "demo045-course",
+      "lesson_id": "demo045-lesson",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+      "term_pack_id": "d173910e-0c6a-4baf-a961-f4ff12021784",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "1ed1bcda-3b43-4372-9639-952c749958f0",
+      "deck_version": 1,
+      "version": 0,
+      "last_seq": 0,
+      "term_usage": [
+        {
+          "state": "unseen",
+          "term_id": "276501e1-3f57-4f32-af85-bf06d716e7f0"
+        }
+      ],
+      "active_quiz": null,
+      "captions": []
+    },
+    "pack": {
+      "id": "d173910e-0c6a-4baf-a961-f4ff12021784",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:53.283990+00:00",
+      "updated_at": "2026-11-06T16:53:53.283990+00:00",
+      "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+      "lesson_id": "demo045-lesson",
+      "frozen_at": "2026-11-06T16:53:53.283990+00:00",
+      "entries": [
+        {
+          "sources": [
+            {
+              "quote": "缓慢重复",
+              "region_id": "r000002",
+              "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+              "deck_version": 1
+            }
+          ],
+          "term_id": "276501e1-3f57-4f32-af85-bf06d716e7f0",
+          "explanation": "放慢节奏，再完整做一遍同一个动作。",
+          "term_version": 3,
+          "sign_resource": {
+            "review": "pending",
+            "status": "missing",
+            "resource_id": null,
+            "resource_version": null
+          },
+          "explanation_review": "confirmed"
+        }
+      ]
+    },
+    "newTeacherLink": "http://127.0.0.1:62259/?user=teacher-010c&classroom=d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+    "newStudentLink": "http://127.0.0.1:62259/?user=student-010c&classroom=d0f9f1f9-5790-4b13-bb48-c7eb0def845e"
+  },
+  "audio": {
+    "python": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\venv\\Scripts\\python.exe",
+    "wav": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav",
+    "model": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror",
+    "mode": "wav",
+    "metrics": [
+      "model_dir=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror load_s=1.811",
+      "wav=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav rate=16000 real_time_replay=true",
+      "partial 这是",
+      "partial 这是第一种",
+      "partial 这是第一种第二种",
+      "partial 这是第一种第二种叫",
+      "partial 这是第一种第二种叫呃",
+      "partial 这是第一种第二种叫呃与",
+      "partial 这是第一种第二种叫呃与 ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "confirmed seq=1 reason=endpoint audio_s=6.500 elapsed_s=6.525",
+      "accepted event_id=dbb4a75b-578d-4e41-afce-29c93adeb0a9 replayed=false",
+      "partial 这是",
+      "partial 这是第一种",
+      "partial 这是第一种第二种",
+      "partial 这是第一种第二种叫",
+      "partial 这是第一种第二种叫呃",
+      "partial 这是第一种第二种叫呃与",
+      "partial 这是第一种第二种叫呃与 ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "confirmed seq=2 reason=endpoint audio_s=13.600 elapsed_s=13.622",
+      "accepted event_id=717e91f8-52cf-412f-8773-7cb980a2a7fd replayed=false",
+      "done segments=2 audio_s=14.200"
+    ],
+    "firstVisibleMs": 9042,
+    "first": {
+      "id": "e037af4d-d6cf-4a2d-acc2-413b72d6804e",
+      "version": 1,
+      "created_at": "2026-11-06T16:54:03.306144+00:00",
+      "updated_at": "2026-11-06T16:54:03.306144+00:00",
+      "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+      "ppt_page_id": "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+      "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "text_version": 1,
+      "term_refs": [],
+      "sign": {
+        "status": "text_only",
+        "error_code": null,
+        "resource_id": null,
+        "resource_version": null,
+        "source_text_version": 1
+      }
+    },
+    "exit": {
+      "pid": 50440,
+      "exitCode": 0,
+      "signal": null
+    },
+    "requests": [
+      {
+        "path": "/api/classroom/v1/internal/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/captions",
+        "status": 201,
+        "line": "172.21.0.1 - - [06/Nov/2026:16:54:03 +0000] \"POST /api/classroom/v1/internal/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/captions HTTP/1.1\" 201 479 \"-\" \"-\" \"-\""
+      },
+      {
+        "path": "/api/classroom/v1/internal/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/captions",
+        "status": 201,
+        "line": "172.21.0.1 - - [06/Nov/2026:16:54:10 +0000] \"POST /api/classroom/v1/internal/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/captions HTTP/1.1\" 201 479 \"-\" \"-\" \"-\""
+      }
+    ],
