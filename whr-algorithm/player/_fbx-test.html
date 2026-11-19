@@ -36,6 +36,9 @@ LOG('probe fflate=' + typeof window.fflate + ' THREE=' + typeof window.THREE + '
   h._install({ scene: fbx });
   LOG('bones=' + Object.keys(h.bones).length + ' alias=' + JSON.stringify(h.alias).slice(0, 220));
 
+  const mats = [];
+  fbx.traverse(o => { if (o.isMesh) { const m = o.material; mats.push(o.name + '|' + (m && m.name) + '|map=' + !!(m && m.map) + '|skinned=' + o.isSkinnedMesh); } });
+  LOG('mats(' + mats.length + '): ' + mats.slice(0, 8).join(' ;; '));
   const res = await fetch('./samples/C001.json');
   const data = await res.json();
   h.setFrames(data.frames);

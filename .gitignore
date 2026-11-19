@@ -90,3 +90,7 @@ whr-algorithm/player/samples_old/
 whr-algorithm/player/assets/*.glb
 whr-algorithm/player/assets/three.min.js
 whr-algorithm/player/assets/GLTFLoader.js
+
+# 临时导出/OCR 产物
+docs/_*
+_nmm-check.html
