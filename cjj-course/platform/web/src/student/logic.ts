@@ -3,6 +3,25 @@ import { ApiError, classroomEnvironment, NetworkError, modeOf, type ClassroomVie
 export type Entry = TermPack['entries'][number];
 export const termLabel = (entry: Entry) => entry.sources.find(s => s.quote.trim())?.quote || entry.term_id;
 export const explanation = (entry: Entry) => entry.explanation_review === 'confirmed' ? entry.explanation : '该术语解释待确认';
+export function pageExplanations(pack: TermPack, snapshot: Snapshot) {
+  const terms = new Map<string, { entry: Entry; quote: string }>();
+  if (pack.id !== snapshot.term_pack_id || pack.classroom_id !== snapshot.classroom_id) return [];
+  for (const entry of pack.entries) {
+    if (entry.explanation_review !== 'confirmed' || !entry.explanation.trim() || terms.has(entry.term_id)) continue;
+    const source = entry.sources.find(source => source.ppt_page_id === snapshot.current_ppt_page_id &&
+      source.deck_version === snapshot.deck_version && source.quote.trim());
+    if (source) terms.set(entry.term_id, { entry, quote: source.quote });
+  }
+  return [...terms.values()];
+}
+
+export function termSignCoverage({ status, resource_id, resource_version, review }: Entry['sign_resource']) {
+  if (status === 'available' && resource_id && resource_version) {
+    return review === 'confirmed' ? '手语资源已确认' : '手语资源待确认';
+  }
+  return status === 'pending' ? '手语资源待确认' : '暂无已确认手语资源';
+}
+
 export const isCurrent = (view: ClassroomView) => !!view.snapshot && (['connected', 'ended'].includes(view.connection) || view.connection === 'waiting' && view.snapshot.status === 'not_started');
 export const studentMode = (view: ClassroomView) => isCurrent(view) ? modeOf(view.snapshot!) : 'recovering';
 export const practiceKey = (s: Snapshot, user: string) => JSON.stringify([s.classroom_id, user, s.active_publication_id]);

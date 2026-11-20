@@ -1,4 +1,4 @@
-// Unified-root real Edge acceptance. Normal HTTP is never intercepted.
+// Unified-root real Edge acceptance. A single deck read is intercepted for fault injection.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { preview } from 'vite';
 import { mockProxy } from '../vite.config.ts';
@@ -112,7 +112,35 @@ try {
   await student.reload(); await student.getByText('本课堂暂无术语', { exact: true }).waitFor();
   ensure(await student.getByLabel('虚构身份').inputValue() === 'student-peer' && await student.getByLabel('课堂', { exact: true }).inputValue() === 'class-empty', 'Reload lost scope');
   ensure(await teacher.getByLabel('虚构身份').inputValue() === 'teacher-demo' && await teacher.getByLabel('课堂', { exact: true }).inputValue() === 'class-demo', 'Other tab scope overwritten');
-  await teacher.getByLabel('课堂', { exact: true }).selectOption('class-empty'); await teacher.getByText('当前冻结包为空，不影响授课。', { exact: true }).waitFor();
+  const publish = button(teacher, '发布小测');
+  const publishPosts: string[] = [];
+  teacher.on('request', (request: any) => {
+    if (request.method() === 'POST' && request.url().endsWith('/quizzes/publish')) publishPosts.push(request.url());
+  });
+  await button(teacher, 'C 授课').click();
+  await teacher.getByText('所选版本的全部关联页均在当前课堂冻结课件中。', { exact: true }).waitFor();
+  const emptyDeck = '**/api/classroom/v1/classrooms/class-empty/deck';
+  let failDeck!: () => void;
+  const pendingDeck = new Promise<void>(resolve => { failDeck = resolve; });
+  await teacher.route(emptyDeck, async (route: any) => {
+    await pendingDeck;
+    await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
+  }, { times: 1 });
+  try {
+    await teacher.getByLabel('课堂', { exact: true }).selectOption('class-empty');
+    await teacher.getByText('等待核对当前课堂冻结课件与小测版本。', { exact: true }).waitFor();
+    ensure(await publish.isDisabled(), 'Publish enabled with the previous classroom deck');
+    await publish.evaluate((element: HTMLButtonElement) => element.click());
+    await capture(teacher, 'C-quiz-switch-loading', 1280);
+  } finally { failDeck(); }
+  await teacher.getByText('冻结内容读取失败，暂不能发布小测。', { exact: true }).waitFor();
+  ensure(await publish.isDisabled(), 'Publish enabled after a failed deck read');
+  await publish.evaluate((element: HTMLButtonElement) => element.click());
+  await capture(teacher, 'C-quiz-read-failed', 1280);
+  ensure(publishPosts.length === 0, 'A publish POST escaped after a classroom switch or failed read');
+  await button(teacher, '重读冻结内容').click();
+  await teacher.getByText('当前冻结包为空，不影响授课。', { exact: true }).waitFor();
+  checks.push('switch with pending deck read and injected 503 both disable publication and send zero POSTs; retry reloads content');
   await button(teacher, 'D 准备与修订').click(); await button(teacher, '课后修订').click(); await teacher.getByText('本课堂暂无反馈。', { exact: true }).waitFor();
   ensure(await teacher.getByText(feedback.text, { exact: true }).count() === 0, 'Old feedback survived classroom');
   await student.getByLabel('虚构身份').selectOption('teacher-demo'); await student.locator('.teacher-app').waitFor();
@@ -132,7 +160,8 @@ try {
   await student.goto(builtOrigin + '/src/student/preview.html'); await student.locator('.student-app').waitFor();
   checks.push('actual dist root renders both pages/styles; built student/teacher independent previews remain accessible');
   ensure(errors.length === 0, errors.join('\n'));
-  const evidence = { date: '2026-11-04', browser: await browser.version(), origin: h.origin, mock: h.target, builtOrigin, checks, layouts, feedback, resolved, errors, normalHttpIntercepted: false };
+  const evidence = { browser: await browser.version(), origin: h.origin, mock: h.target, builtOrigin, checks, layouts, feedback, resolved, errors,
+    quizFaultInjection: { path: emptyDeck, status: 503, publishPostCount: publishPosts.length }, normalHttpIntercepted: false };
   await writeFile('test-results/browser-evidence.json', JSON.stringify(evidence, null, 2)); console.log(JSON.stringify(evidence, null, 2));
 } finally { await browser?.close(); await built?.close(); await h.close(); }
 

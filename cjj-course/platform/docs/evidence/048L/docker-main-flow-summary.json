@@ -1,0 +1,20 @@
+{
+  "project": "cjj-090b-4cdff7260de740e986fc3ea1c515605a",
+  "passed": true,
+  "page_errors": [],
+  "limits": {
+    "appLimit": 413,
+    "proxyLimit": 413,
+    "receiveTimeout": {
+      "status": 400,
+      "body": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"BAD_REQUEST\",\"request_id\":\"1d9a2378-9f29-48e8-bb1c-79136f6f5fb1\",\"details\":{}}}",
+      "elapsed": 30025
+    }
+  },
+  "cleanup": {
+    "containers": "",
+    "volumes": "",
+    "networks": "",
+    "secretDirectoryAbsent": true
+  }
+}

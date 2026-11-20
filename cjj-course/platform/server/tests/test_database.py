@@ -51,7 +51,7 @@ def test_migration_failure_is_atomic(db,monkeypatch):
 def test_migration_cycle_and_runtime_privileges(db):
     with db.admin.transaction() as c:
         count = c.execute("SELECT count(*) AS n FROM information_schema.tables WHERE table_schema='classroom_v1'").fetchone()['n']
-        assert count == 32
+        assert count == 34
     db.migrate()  # already at head: no operation
     os.environ['CLASSROOM_DISPOSABLE_ROLLBACK'] = db.name
     try:
@@ -158,6 +158,8 @@ def test_event_schema_rejects_invalid_payload_without_side_effects(db):
 
 def history_rows(c):
     caption(c)
+    c.execute("INSERT INTO ppt_image_publication VALUES ('lesson-a','deck-a',1,%s)", ('0' * 64,))
+    c.execute("INSERT INTO ppt_page_image VALUES ('lesson-a','deck-a',1,'page-a',%s)", (b'fixture',))
     c.execute("INSERT INTO media_resource VALUES ('media',1,'course-a','fictional/media','video/mp4',1,%s,now())", ('0'*64,))
     c.execute("INSERT INTO sign_result(id,classroom_id,caption_id,text_version,source_text_version,status,provider,provider_event_id) VALUES ('sign','room-a','cap',1,1,'text_only','fictional','e1')")
     c.execute("INSERT INTO feedback(id,classroom_id,author_id,caption_id,caption_text_version,type,text,status) VALUES ('feedback','room-a','student-010c','cap',1,'other','Fictional','open')")

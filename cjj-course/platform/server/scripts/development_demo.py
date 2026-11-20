@@ -166,34 +166,44 @@ class Demo:
 
 def seed_demo(admin, runtime):
     """Normalized fictional data; classroom freezing uses the approved service."""
-    ids = {key: 'demo045-' + key for key in ('course', 'lesson', 'deck', 'file', 'page1', 'page2', 'term', 'quiz')}
     with admin.transaction() as c:
-        for uid in ('teacher-010c', 'student-010c'):
-            c.execute("INSERT INTO user_mapping(id,provider,subject) VALUES (%s,'fictional',%s)", (uid, uid))
-        c.execute("INSERT INTO course(id,owner_teacher_id,title) VALUES (%s,'teacher-010c','Fictional integration course')", (ids['course'],))
-        for uid, role in [('teacher-010c','teacher'), ('student-010c','student')]:
-            c.execute('INSERT INTO course_member(course_id,user_id,role) VALUES (%s,%s,%s)', (ids['course'],uid,role))
-        c.execute("INSERT INTO lesson(id,course_id,title,planned_minutes) VALUES (%s,%s,'Fictional lesson',30)", (ids['lesson'],ids['course']))
-        c.execute("INSERT INTO file_metadata(id,lesson_id,filename,media_type,size_bytes,sha256,object_key) VALUES (%s,%s,'fictional.pptx','application/octet-stream',1,%s,%s)", (ids['file'],ids['lesson'],'0'*64,'fictional/'+ids['file']))
-        c.execute("INSERT INTO deck_version VALUES (%s,%s,1,%s,'ready',now())", (ids['lesson'],ids['deck'],ids['file']))
-        for number in (1,2):
-            page = ids['page'+str(number)]
-            c.execute('INSERT INTO ppt_page(id,lesson_id,deck_id,deck_version,page_number,text,source_file_id) VALUES (%s,%s,%s,1,%s,%s,%s)', (page,ids['lesson'],ids['deck'],number,'Fictional source '+str(number),ids['file']))
-            c.execute("INSERT INTO page_region VALUES (%s,'region','text',%s,0,0,1,1)", (page,'Fictional source '+str(number)))
-        c.execute('INSERT INTO term VALUES (%s,%s,1)', (ids['term'],ids['course']))
-        c.execute("""INSERT INTO term_version(term_id,course_id,version,name,english,code,aliases,explanation,explanation_review,inclusion,sign_resource,created_by,reviewed_by,reviewed_at)
-            VALUES (%s,%s,1,'Fictional term','Term','','[]','Fictional explanation','confirmed','included',%s,'teacher-010c','teacher-010c',now())""", (ids['term'],ids['course'],Jsonb({'status':'missing','resource_id':None,'resource_version':None,'review':'pending'})))
-        c.execute("INSERT INTO term_source VALUES (%s,1,%s,'region',1,'Fictional source 1')", (ids['term'],ids['page1']))
-        c.execute("INSERT INTO term_review_audit VALUES (%s,%s,1,'teacher-010c','professional','confirmed',now())", (str(uuid.uuid4()),ids['term']))
-        c.execute('INSERT INTO quiz VALUES (%s,%s,1)', (ids['quiz'],ids['lesson']))
-        c.execute("INSERT INTO quiz_version(quiz_id,lesson_id,version,title,instruction,content,code,steps) VALUES (%s,%s,1,'Fictional quiz','Read','Example','','[]')", (ids['quiz'],ids['lesson']))
-        c.execute('INSERT INTO quiz_page VALUES (%s,1,%s)', (ids['quiz'],ids['page1']))
+        ids = seed_demo_rows(c)
     with runtime.transaction() as c:
-        _, classroom = service.create(c, 'teacher-010c', ids['lesson'], {
-            'teacher_id':'teacher-010c', 'ppt_page_id':ids['page1'], 'deck_id':ids['deck'],
-            'deck_version':1, 'term_refs':[{'term_id':ids['term'],'term_version':1}]}, 1)
-    ids['classroom'] = classroom['id']
+        ids['classroom'] = freeze_demo_classroom(c, ids)
     return ids
+
+
+def seed_demo_rows(c):
+    ids = {key: 'demo045-' + key for key in ('course', 'lesson', 'deck', 'file', 'page1', 'page2', 'term', 'quiz')}
+
+    for uid in ('teacher-010c', 'student-010c'):
+        c.execute("INSERT INTO user_mapping(id,provider,subject) VALUES (%s,'fictional',%s)", (uid, uid))
+    c.execute("INSERT INTO course(id,owner_teacher_id,title) VALUES (%s,'teacher-010c','Fictional integration course')", (ids['course'],))
+    for uid, role in [('teacher-010c','teacher'), ('student-010c','student')]:
+        c.execute('INSERT INTO course_member(course_id,user_id,role) VALUES (%s,%s,%s)', (ids['course'],uid,role))
+    c.execute("INSERT INTO lesson(id,course_id,title,planned_minutes) VALUES (%s,%s,'Fictional lesson',30)", (ids['lesson'],ids['course']))
+    c.execute("INSERT INTO file_metadata(id,lesson_id,filename,media_type,size_bytes,sha256,object_key) VALUES (%s,%s,'fictional.pptx','application/octet-stream',1,%s,%s)", (ids['file'],ids['lesson'],'0'*64,'fictional/'+ids['file']))
+    c.execute("INSERT INTO deck_version VALUES (%s,%s,1,%s,'ready',now())", (ids['lesson'],ids['deck'],ids['file']))
+    for number in (1,2):
+        page = ids['page'+str(number)]
+        c.execute('INSERT INTO ppt_page(id,lesson_id,deck_id,deck_version,page_number,text,source_file_id) VALUES (%s,%s,%s,1,%s,%s,%s)', (page,ids['lesson'],ids['deck'],number,'Fictional source '+str(number),ids['file']))
+        c.execute("INSERT INTO page_region VALUES (%s,'region','text',%s,0,0,1,1)", (page,'Fictional source '+str(number)))
+    c.execute('INSERT INTO term VALUES (%s,%s,1)', (ids['term'],ids['course']))
+    c.execute("""INSERT INTO term_version(term_id,course_id,version,name,english,code,aliases,explanation,explanation_review,inclusion,sign_resource,created_by,reviewed_by,reviewed_at)
+        VALUES (%s,%s,1,'Fictional term','Term','','[]','Fictional explanation','confirmed','included',%s,'teacher-010c','teacher-010c',now())""", (ids['term'],ids['course'],Jsonb({'status':'missing','resource_id':None,'resource_version':None,'review':'pending'})))
+    c.execute("INSERT INTO term_source VALUES (%s,1,%s,'region',1,'Fictional source 1')", (ids['term'],ids['page1']))
+    c.execute("INSERT INTO term_review_audit VALUES (%s,%s,1,'teacher-010c','professional','confirmed',now())", (str(uuid.uuid4()),ids['term']))
+    c.execute('INSERT INTO quiz VALUES (%s,%s,1)', (ids['quiz'],ids['lesson']))
+    c.execute("INSERT INTO quiz_version(quiz_id,lesson_id,version,title,instruction,content,code,steps) VALUES (%s,%s,1,'Fictional quiz','Read','Example','','[]')", (ids['quiz'],ids['lesson']))
+    c.execute('INSERT INTO quiz_page VALUES (%s,1,%s)', (ids['quiz'],ids['page1']))
+    return ids
+
+
+def freeze_demo_classroom(c, ids):
+    _, classroom = service.create(c, 'teacher-010c', ids['lesson'], {
+        'teacher_id':'teacher-010c', 'ppt_page_id':ids['page1'], 'deck_id':ids['deck'],
+        'deck_version':1, 'term_refs':[{'term_id':ids['term'],'term_version':1}]}, 1)
+    return classroom['id']
 
 
 def main():

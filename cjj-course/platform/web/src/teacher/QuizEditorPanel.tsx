@@ -19,6 +19,7 @@ export function QuizEditorPanel({ editor, pages, lessonId, enabled, currentVersi
     return () => window.removeEventListener('beforeunload', warn);
   }, [editor]);
   const draft = editor.draft;
+  const outsidePageIds = draft?.ppt_page_ids.filter(id => !pages.some(page => page.id === id)) ?? [];
   const newStep = () => editor.update({ steps: [...(draft?.steps ?? []), { id: crypto.randomUUID(), text: '' }] });
   const move = (index: number, offset: number) => {
     if (!draft) return;
@@ -53,7 +54,13 @@ export function QuizEditorPanel({ editor, pages, lessonId, enabled, currentVersi
           <label>步骤 {index + 1}<textarea aria-label={`跟练步骤 ${index + 1}`} value={step.text} onChange={e => editor.update({ steps: draft.steps.map(item => item.id === step.id ? { ...item, text: e.target.value } : item) })}/></label>
           <small>稳定 ID：{step.id}</small><div className="teacher-actions"><button disabled={index === 0} onClick={() => move(index, -1)}>上移步骤 {index + 1}</button><button disabled={index === draft.steps.length - 1} onClick={() => move(index, 1)}>下移步骤 {index + 1}</button><button disabled={draft.steps.length === 1} onClick={() => editor.update({ steps: draft.steps.filter(item => item.id !== step.id) })}>删除步骤 {index + 1}</button></div>
         </div>)}<button onClick={newStep}>新增跟练步骤</button></section>
-        <fieldset><legend>关联当前冻结课件页</legend>{pages.map(page => <label className="quiz-page-choice" key={page.id}><input type="checkbox" checked={draft.ppt_page_ids.includes(page.id)} onChange={e => editor.update({ ppt_page_ids: e.target.checked ? [...draft.ppt_page_ids, page.id] : draft.ppt_page_ids.filter(id => id !== page.id) })}/>第 {page.page_number} 页 · {page.text.slice(0, 40)}</label>)}</fieldset>
+        <fieldset><legend>关联当前冻结课件页</legend>
+          {outsidePageIds.length > 0 && <p className="teacher-notice">草稿保留了其他课件的关联页。保存新版本前，请移除这些草稿关联并选择本课堂冻结页。历史版本仍保留原关联。</p>}
+          {outsidePageIds.map(id => <div key={id} className="teacher-actions">
+            <span>其他课件页 {id}</span><button onClick={() => editor.update({ ppt_page_ids: draft.ppt_page_ids.filter(pageId => pageId !== id) })}>从草稿移除关联页 {id}</button>
+          </div>)}
+          {pages.map(page => <label className="quiz-page-choice" key={page.id}><input type="checkbox" checked={draft.ppt_page_ids.includes(page.id)} onChange={e => editor.update({ ppt_page_ids: e.target.checked ? [...draft.ppt_page_ids, page.id] : draft.ppt_page_ids.filter(id => id !== page.id) })}/>第 {page.page_number} 页 · {page.text.slice(0, 40)}</label>)}
+        </fieldset>
       </fieldset>}
       {editor.error && <p className="teacher-error" role="alert">{editor.error}</p>}
       {editor.message && <p className="teacher-notice" role="status">{editor.message}</p>}

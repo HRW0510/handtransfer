@@ -60,7 +60,7 @@ $env:CLASSROOM_DEV_IDENTITY='false'
 .venv/Scripts/python.exe -m alembic current
 ```
 
-`010c_001` 固化完整32表、索引、延迟FK和历史保护触发器，去掉原 SQL 顶层 BEGIN/COMMIT，交由 Alembic 单事务管理。测试保持与 spec 正文一致。当前 head 为 `050e_001`，按 050D 审核批准范围补充 PPTX 调度字段、索引和预留约束。迁移遇到历史重复预留或负 attempt 会整体回滚，交迁移 owner 核对。API 和 worker 均由迁移 owner 先升级，运行进程永不自动迁移。
+`010c_001` 固化完整32表、索引、延迟FK和历史保护触发器，去掉原 SQL 顶层 BEGIN/COMMIT，交由 Alembic 单事务管理。测试保持与 spec 正文一致。`050e_001` 补充 PPTX 调度字段、索引和预留约束，遇到历史重复预留或负 attempt 会整体回滚。当前 head `050h_001` 增加私有页图发布表及页图表。API 和 worker 均由迁移 owner 先升级，运行进程永不自动迁移。升级后由部署初始化器调用 `grant_runtime` 刷新运行角色权限。
 
 上线后的回退策略为前向修复/受控备份恢复。downgrade 内置双重限制：库名必须 `c010c_` 前缀且 `CLASSROOM_DISPOSABLE_ROLLBACK` 精确等于库名；测试仅在自己刚建的库中临时启用该值。此处不提供面向真实环境的破坏性重置命令。
 
@@ -122,8 +122,8 @@ Ctrl+C、duration到期或初始化异常会停止本次API进程树/PG；只按
 
 | 环境变量 | 默认值 |
 |---|---:|
-| CLASSROOM_PPTX_MAX_FILE_BYTES | 20 MiB |
-| CLASSROOM_PPTX_MAX_BODY_BYTES | 21 MiB |
+| CLASSROOM_PPTX_MAX_FILE_BYTES | 40 MiB |
+| CLASSROOM_PPTX_MAX_BODY_BYTES | 41 MiB |
 | CLASSROOM_PPTX_MAX_PARTS | 1，设 0 拒绝全部部件 |
 | CLASSROOM_PPTX_MAX_PART_HEADER_BYTES | 8 KiB |
 | CLASSROOM_PPTX_RECEIVE_SECONDS | 30 秒 |
@@ -150,7 +150,7 @@ Ctrl+C、duration到期或初始化异常会停止本次API进程树/PG；只按
 |---|---|
 | `CLASSROOM_PPTX_` | `LEASE_SECONDS=30`、`RENEW_SECONDS=10`、`MAX_ATTEMPTS=3`、`BACKOFF_SECONDS=5,15`、`POLL_SECONDS=0.5` |
 | `CLASSROOM_PPTX_` | `TIMEOUT_SECONDS=10`、`MEMORY_BYTES=268435456` |
-| `CLASSROOM_PPTX_PARSE_` | `INPUT_BYTES=20971520`、`ENTRIES=2000`、`EXPANDED_BYTES=104857600`、`RATIO=200` |
+| `CLASSROOM_PPTX_PARSE_` | `INPUT_BYTES=41943040`、`ENTRIES=2000`、`EXPANDED_BYTES=104857600`、`RATIO=200` |
 | `CLASSROOM_PPTX_PARSE_` | `XML_BYTES=2097152`、`XML_DEPTH=64`、`XML_NODES=250000`（每包） |
 | `CLASSROOM_PPTX_PARSE_` | `PAGES=100`、`REGIONS_PER_PAGE=200`、`TEXT_BYTES=1048576`、`OUTPUT_BYTES=4194304` |
 

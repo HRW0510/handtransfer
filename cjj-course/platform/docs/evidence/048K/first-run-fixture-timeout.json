@@ -1,0 +1,659 @@
+{
+  "project": "cjj-090b-b73382b5e180423e8e211ca339887893",
+  "base": "http://127.0.0.1:62259",
+  "errors": [],
+  "seed": {
+    "classroom": "821ea586-3ff7-4446-a81d-597031ab2467",
+    "teacher": "teacher-010c",
+    "student": "student-010c",
+    "migration": "050e_001",
+    "storage_scope": "050d-91db39da37e37ecfe577aec4acb40d60-"
+  },
+  "ps": "{\"Command\":\"\\\"python -m scripts.d…\\\"\",\"CreatedAt\":\"2026-11-07 00:53:33 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"5d9b71bfd2f7\",\"Image\":\"cjj-090b-b73382b5e180423e8e211ca339887893-api\",\"Labels\":\"com.docker.compose.service=api,com.docker.compose.version=5.6.1,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-b73382b5e180423e8e211ca339887893\\\\runtime-password,desktop.docker.io/mounts/0/SourceKind=hostFile,com.docker.compose.config-hash=776bf032cdd5492623bfdb7b5fe5c19874081c996f674c133d818338b5ec9e85,com.docker.compose.container-number=1,com.docker.compose.image=sha256:fe3a3c0f69b08b71980749da6704e196d6c49b9b4d5199a70881def310e394f3,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,desktop.docker.io/mounts/0/Target=/run/secrets/runtime_password,desktop.docker.io/ports.scheme=v2,com.docker.compose.depends_on=db:service_healthy:false,init:service_completed_successfully:false,com.docker.compose.oneoff=False,com.docker.compose.project=cjj-090b-b73382b5e180423e8e211ca339887893,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,cjj-090b-b7338…,cjj-090b-b7338…\",\"Name\":\"cjj-090b-b73382b5e180423e8e211ca339887893-api-1\",\"Names\":\"cjj-090b-b73382b5e180423e8e211ca339887893-api-1\",\"Networks\":\"cjj-090b-b73382b5e180423e8e211ca339887893_backend\",\"Ports\":\"\",\"Project\":\"cjj-090b-b73382b5e180423e8e211ca339887893\",\"Publishers\":[],\"RunningFor\":\"9 seconds ago\",\"Service\":\"api\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 4 seconds (healthy)\"}\n{\"Command\":\"\\\"docker-entrypoint.s…\\\"\",\"CreatedAt\":\"2026-11-07 00:53:33 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"49983609364d\",\"Image\":\"postgres:16-bookworm\",\"Labels\":\"com.docker.compose.version=5.6.1,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-b73382b5e180423e8e211ca339887893\\\\admin-password,desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/mounts/0/Target=/run/secrets/admin_password,com.docker.compose.depends_on=,com.docker.compose.image=sha256:5983db9a9c6ad225a48a46cfe2e03e6680b1826662befd0465eb05b34cb1c64e,com.docker.compose.oneoff=False,com.docker.compose.project=cjj-090b-b73382b5e180423e8e211ca339887893,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=e2157563b92f1647787d87daeacc5707cd830d9e365fa20ad3548ad110fc666d,com.docker.compose.container-number=1,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,com.docker.compose.service=db\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,cjj-090b-b7338…,cjj-090b-b7338…\",\"Name\":\"cjj-090b-b73382b5e180423e8e211ca339887893-db-1\",\"Names\":\"cjj-090b-b73382b5e180423e8e211ca339887893-db-1\",\"Networks\":\"cjj-090b-b73382b5e180423e8e211ca339887893_backend\",\"Ports\":\"5432/tcp\",\"Project\":\"cjj-090b-b73382b5e180423e8e211ca339887893\",\"Publishers\":[{\"URL\":\"\",\"TargetPort\":5432,\"PublishedPort\":0,\"Protocol\":\"tcp\"}],\"RunningFor\":\"9 seconds ago\",\"Service\":\"db\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 9 seconds (healthy)\"}\n{\"Command\":\"\\\"python -m scripts.d…\\\"\",\"CreatedAt\":\"2026-11-07 00:53:33 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"\",\"ID\":\"e257ebc17460\",\"Image\":\"cjj-090b-b73382b5e180423e8e211ca339887893-init\",\"Labels\":\"com.docker.compose.depends_on=db:service_healthy:false,com.docker.compose.oneoff=False,com.docker.compose.project=cjj-090b-b73382b5e180423e8e211ca339887893,com.docker.compose.service=init,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-b73382b5e180423e8e211ca339887893\\\\admin-password,desktop.docker.io/mounts/1/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-b73382b5e180423e8e211ca339887893\\\\runtime-password,desktop.docker.io/mounts/1/SourceKind=hostFile,com.docker.compose.image=sha256:dd3f4844bc892a637efb6a9d0197dccc9d879bf6827ae3899ab9d6fcc60550cd,com.docker.compose.version=5.6.1,desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/mounts/0/Target=/run/secrets/admin_password,desktop.docker.io/mounts/1/Target=/run/secrets/runtime_password,com.docker.compose.config-hash=c91192cc4486e23588a5683dfd29e2b9ae9d667abf7f38861b18435f3d9ae00a,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,desktop.docker.io/ports.scheme=v2,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,com.docker.compose.container-number=1\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,/run/desktop/m…,cjj-090b-b7338…,cjj-090b-b7338…\",\"Name\":\"cjj-090b-b73382b5e180423e8e211ca339887893-init-1\",\"Names\":\"cjj-090b-b73382b5e180423e8e211ca339887893-init-1\",\"Networks\":\"cjj-090b-b73382b5e180423e8e211ca339887893_backend\",\"Ports\":\"\",\"Project\":\"cjj-090b-b73382b5e180423e8e211ca339887893\",\"Publishers\":[],\"RunningFor\":\"9 seconds ago\",\"Service\":\"init\",\"Size\":\"0B\",\"State\":\"exited\",\"Status\":\"Exited (0) 5 seconds ago\"}\n{\"Command\":\"\\\"/docker-entrypoint.…\\\"\",\"CreatedAt\":\"2026-11-07 00:53:33 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"\",\"ID\":\"083c7acca541\",\"Image\":\"cjj-090b-b73382b5e180423e8e211ca339887893-web\",\"Labels\":\"com.docker.compose.image=sha256:aba8f8edb3fafadb4f114bd3da8f5152aec34eb549e0dd9b0e2aee8b01b31a58,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,com.docker.compose.service=web,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/8080/tcp=127.0.0.1:62259,com.docker.compose.config-hash=fbfb72e96214f33da83dcb9849436e8bf1f4ab1bddbcfb857d7c6f883c195f8a,com.docker.compose.container-number=1,com.docker.compose.oneoff=False,com.docker.compose.project=cjj-090b-b73382b5e180423e8e211ca339887893,com.docker.compose.version=5.6.1,maintainer=NGINX Docker Maintainers \\u003cdocker-maint@nginx.com\\u003e,com.docker.compose.depends_on=api:service_healthy:false\",\"LocalVolumes\":\"0\",\"Mounts\":\"\",\"Name\":\"cjj-090b-b73382b5e180423e8e211ca339887893-web-1\",\"Names\":\"cjj-090b-b73382b5e180423e8e211ca339887893-web-1\",\"Networks\":\"cjj-090b-b73382b5e180423e8e211ca339887893_frontend,cjj-090b-b73382b5e180423e8e211ca339887893_backend\",\"Ports\":\"127.0.0.1:62259-\\u003e8080/tcp\",\"Project\":\"cjj-090b-b73382b5e180423e8e211ca339887893\",\"Publishers\":[{\"URL\":\"127.0.0.1\",\"TargetPort\":8080,\"PublishedPort\":62259,\"Protocol\":\"tcp\"}],\"RunningFor\":\"9 seconds ago\",\"Service\":\"web\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 2 seconds\"}\n{\"Command\":\"\\\"python -m scripts.d…\\\"\",\"CreatedAt\":\"2026-11-07 00:53:33 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"\",\"ID\":\"7eca7e8afeb4\",\"Image\":\"cjj-090b-b73382b5e180423e8e211ca339887893-worker\",\"Labels\":\"com.docker.compose.service=worker,com.docker.compose.version=5.6.1,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090b-b73382b5e180423e8e211ca339887893\\\\runtime-password,desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/mounts/0/Target=/run/secrets/runtime_password,com.docker.compose.config-hash=8abac2d781055ba9050cd0ce09fa37bfffa290b13153ddec22d73d9f00060a73,com.docker.compose.container-number=1,com.docker.compose.depends_on=db:service_healthy:false,init:service_completed_successfully:false,com.docker.compose.oneoff=False,com.docker.compose.project=cjj-090b-b73382b5e180423e8e211ca339887893,desktop.docker.io/ports.scheme=v2,com.docker.compose.image=sha256:a5b2045a4909da3c640a66a3ecbc26d5f57c5b1288580571f2318c861c0f8c85,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,cjj-090b-b7338…,cjj-090b-b7338…\",\"Name\":\"cjj-090b-b73382b5e180423e8e211ca339887893-worker-1\",\"Names\":\"cjj-090b-b73382b5e180423e8e211ca339887893-worker-1\",\"Networks\":\"cjj-090b-b73382b5e180423e8e211ca339887893_backend\",\"Ports\":\"\",\"Project\":\"cjj-090b-b73382b5e180423e8e211ca339887893\",\"Publishers\":[],\"RunningFor\":\"9 seconds ago\",\"Service\":\"worker\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 4 seconds\"}",
+  "engine": "29.9.2",
+  "compose": "5.6.1",
+  "edge": "156.0.4314.58",
+  "publishRequests": [
+    {
+      "path": "/api/classroom/v1/classrooms/821ea586-3ff7-4446-a81d-597031ab2467/quizzes/publish",
+      "body": {
+        "quiz_id": "demo045-quiz",
+        "quiz_version": 1
+      },
+      "ifMatch": "\"2\""
+    },
+    {
+      "path": "/api/classroom/v1/classrooms/821ea586-3ff7-4446-a81d-597031ab2467/quizzes/publish",
+      "body": {
+        "quiz_id": "demo045-quiz",
+        "quiz_version": 1
+      },
+      "ifMatch": "\"4\""
+    }
+  ],
+  "writes": [
+    {
+      "method": "POST",
+      "path": "/classrooms/821ea586-3ff7-4446-a81d-597031ab2467/start",
+      "status": 200,
+      "requestId": "2e2bccab-c881-4c16-a534-5215ed478996",
+      "ifMatch": "\"0\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/821ea586-3ff7-4446-a81d-597031ab2467/page",
+      "status": 200,
+      "requestId": "61c9ad57-63f8-4f6b-8563-7d8f34541c9f",
+      "ifMatch": "\"1\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/821ea586-3ff7-4446-a81d-597031ab2467/quizzes/publish",
+      "status": 200,
+      "requestId": "1ba9f464-f180-4e89-be95-f1f3a4b0115c",
+      "ifMatch": "\"2\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/821ea586-3ff7-4446-a81d-597031ab2467/quizzes/close",
+      "status": 200,
+      "requestId": "67c40b6f-a0c7-4024-9448-f8fe48d49491",
+      "ifMatch": "\"3\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/821ea586-3ff7-4446-a81d-597031ab2467/feedback",
+      "status": 201,
+      "requestId": "465ae679-6790-4612-8465-79441925db8b",
+      "ifMatch": "\"4\""
+    },
+    {
+      "method": "POST",
+      "path": "/lessons/demo045-lesson/ppt-imports",
+      "status": 202,
+      "requestId": "ae135ab3-1180-43c5-93dd-f1fdaef1964f",
+      "ifMatch": "\"2\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/821ea586-3ff7-4446-a81d-597031ab2467/quizzes/publish",
+      "status": 200,
+      "requestId": "8c2fecc3-d696-4112-9499-fea9ce3a7e68",
+      "ifMatch": "\"4\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/821ea586-3ff7-4446-a81d-597031ab2467/quizzes/close",
+      "status": 200,
+      "requestId": "812d1024-e515-4b65-ba9d-6d8d54e01ac4",
+      "ifMatch": "\"5\""
+    },
+    {
+      "method": "POST",
+      "path": "/courses/demo045-course/terms",
+      "status": 201,
+      "requestId": "8c399dcb-6b83-4bee-a544-ff6246e88516",
+      "ifMatch": "\"1\""
+    },
+    {
+      "method": "PATCH",
+      "path": "/terms/276501e1-3f57-4f32-af85-bf06d716e7f0",
+      "status": 200,
+      "requestId": "b6a4ca79-4342-43f9-acef-a82a8a2a579b",
+      "ifMatch": "\"1\""
+    },
+    {
+      "method": "POST",
+      "path": "/terms/276501e1-3f57-4f32-af85-bf06d716e7f0/review",
+      "status": 200,
+      "requestId": "1f22c3cd-c1d1-45a6-85c5-49d4ac97f4ec",
+      "ifMatch": "\"2\""
+    },
+    {
+      "method": "POST",
+      "path": "/lessons/demo045-lesson/classrooms",
+      "status": 201,
+      "requestId": "c485d9fb-a802-45bb-9bde-796488682673",
+      "ifMatch": "\"3\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/start",
+      "status": 200,
+      "requestId": "678ee33d-c4b6-422c-a08e-8b425d65afcf",
+      "ifMatch": "\"0\""
+    },
+    {
+      "method": "POST",
+      "path": "/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/page",
+      "status": 200,
+      "requestId": "b2c0bcd3-a73c-4d0b-98cb-67b47dc89519",
+      "ifMatch": "\"4\""
+    }
+  ],
+  "term": {
+    "draft": {
+      "id": "276501e1-3f57-4f32-af85-bf06d716e7f0",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:52.465212Z",
+      "updated_at": "2026-11-06T16:53:52.465212Z",
+      "course_id": "demo045-course",
+      "name": "缓慢重复",
+      "english": "",
+      "code": "",
+      "aliases": [],
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "sources": [
+        {
+          "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+          "deck_version": 1,
+          "region_id": "r000002",
+          "quote": "缓慢重复"
+        }
+      ],
+      "explanation_review": "pending",
+      "inclusion": "candidate",
+      "sign_resource": {
+        "status": "missing",
+        "resource_id": null,
+        "resource_version": null,
+        "review": "pending"
+      },
+      "created_by": "teacher-010c",
+      "reviewed_by": null,
+      "reviewed_at": null
+    },
+    "included": {
+      "id": "276501e1-3f57-4f32-af85-bf06d716e7f0",
+      "version": 2,
+      "created_at": "2026-11-06T16:53:52.600308Z",
+      "updated_at": "2026-11-06T16:53:52.600308Z",
+      "course_id": "demo045-course",
+      "name": "缓慢重复",
+      "english": "",
+      "code": "",
+      "aliases": [],
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "sources": [
+        {
+          "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+          "deck_version": 1,
+          "region_id": "r000002",
+          "quote": "缓慢重复"
+        }
+      ],
+      "explanation_review": "pending",
+      "inclusion": "included",
+      "sign_resource": {
+        "status": "missing",
+        "resource_id": null,
+        "resource_version": null,
+        "review": "pending"
+      },
+      "created_by": "teacher-010c",
+      "reviewed_by": null,
+      "reviewed_at": null
+    },
+    "term": {
+      "id": "276501e1-3f57-4f32-af85-bf06d716e7f0",
+      "version": 3,
+      "created_at": "2026-11-06T16:53:52.750389Z",
+      "updated_at": "2026-11-06T16:53:52.750389Z",
+      "course_id": "demo045-course",
+      "name": "缓慢重复",
+      "english": "",
+      "code": "",
+      "aliases": [],
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "sources": [
+        {
+          "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+          "deck_version": 1,
+          "region_id": "r000002",
+          "quote": "缓慢重复"
+        }
+      ],
+      "explanation_review": "confirmed",
+      "inclusion": "included",
+      "sign_resource": {
+        "status": "missing",
+        "resource_id": null,
+        "resource_version": null,
+        "review": "pending"
+      },
+      "created_by": "teacher-010c",
+      "reviewed_by": "teacher-010c",
+      "reviewed_at": "2026-11-06T16:53:52.750389Z"
+    }
+  },
+  "browser": {
+    "links": {
+      "Teacher": "http://127.0.0.1:62259/?user=teacher-010c&classroom=821ea586-3ff7-4446-a81d-597031ab2467",
+      "Student": "http://127.0.0.1:62259/?user=student-010c&classroom=821ea586-3ff7-4446-a81d-597031ab2467"
+    },
+    "queued": {
+      "id": "c98cc5b2-9e28-4f08-9f6a-c727b1cbb4d4",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:49.917813+00:00",
+      "updated_at": "2026-11-06T16:53:49.917813+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "5fbbb281-8af0-43aa-be16-3ccddb25d977",
+      "status": "queued",
+      "deck_id": "1ed1bcda-3b43-4372-9639-952c749958f0",
+      "deck_version": 1,
+      "ppt_page_ids": [],
+      "error_code": null
+    },
+    "ready": {
+      "id": "c98cc5b2-9e28-4f08-9f6a-c727b1cbb4d4",
+      "version": 3,
+      "created_at": "2026-11-06T16:53:49.917813+00:00",
+      "updated_at": "2026-11-06T16:53:50.223487+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "5fbbb281-8af0-43aa-be16-3ccddb25d977",
+      "status": "ready",
+      "deck_id": "1ed1bcda-3b43-4372-9639-952c749958f0",
+      "deck_version": 1,
+      "ppt_page_ids": [
+        "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+        "60f926b1-e21b-4462-bfe3-6cff879e347d"
+      ],
+      "error_code": null
+    },
+    "file": {
+      "id": "5fbbb281-8af0-43aa-be16-3ccddb25d977",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:49.917813+00:00",
+      "updated_at": "2026-11-06T16:53:49.917813+00:00",
+      "lesson_id": "demo045-lesson",
+      "filename": "fixture.pptx",
+      "media_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size_bytes": 21994,
+      "sha256": "81a1e8a50cc3216f79ac02e3fee8b3c0d7a19a1dcbd124ac18ff20cfea09add5"
+    },
+    "seedFeedback": {
+      "id": "0ffa8b39-5f0c-4882-bf3e-1384986b3507",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:49.769071+00:00",
+      "updated_at": "2026-11-06T16:53:49.769071+00:00",
+      "classroom_id": "821ea586-3ff7-4446-a81d-597031ab2467",
+      "author_id": "student-010c",
+      "ppt_page_id": "demo045-page2",
+      "caption_id": null,
+      "caption_text_version": null,
+      "term_id": null,
+      "term_version": null,
+      "type": "other",
+      "text": "090A 复验：学生已看到翻页和小测。",
+      "status": "open",
+      "resolution": null,
+      "resolved_by": null
+    },
+    "newRoom": {
+      "id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+      "version": 0,
+      "created_at": "2026-11-06T16:53:53.283990+00:00",
+      "updated_at": "2026-11-06T16:53:53.283990+00:00",
+      "lesson_id": "demo045-lesson",
+      "teacher_id": "teacher-010c",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+      "term_pack_id": "d173910e-0c6a-4baf-a961-f4ff12021784",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "1ed1bcda-3b43-4372-9639-952c749958f0",
+      "deck_version": 1
+    },
+    "created": {
+      "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+      "course_id": "demo045-course",
+      "lesson_id": "demo045-lesson",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+      "term_pack_id": "d173910e-0c6a-4baf-a961-f4ff12021784",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "1ed1bcda-3b43-4372-9639-952c749958f0",
+      "deck_version": 1,
+      "version": 0,
+      "last_seq": 0,
+      "term_usage": [
+        {
+          "state": "unseen",
+          "term_id": "276501e1-3f57-4f32-af85-bf06d716e7f0"
+        }
+      ],
+      "active_quiz": null,
+      "captions": []
+    },
+    "pack": {
+      "id": "d173910e-0c6a-4baf-a961-f4ff12021784",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:53.283990+00:00",
+      "updated_at": "2026-11-06T16:53:53.283990+00:00",
+      "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+      "lesson_id": "demo045-lesson",
+      "frozen_at": "2026-11-06T16:53:53.283990+00:00",
+      "entries": [
+        {
+          "sources": [
+            {
+              "quote": "缓慢重复",
+              "region_id": "r000002",
+              "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+              "deck_version": 1
+            }
+          ],
+          "term_id": "276501e1-3f57-4f32-af85-bf06d716e7f0",
+          "explanation": "放慢节奏，再完整做一遍同一个动作。",
+          "term_version": 3,
+          "sign_resource": {
+            "review": "pending",
+            "status": "missing",
+            "resource_id": null,
+            "resource_version": null
+          },
+          "explanation_review": "confirmed"
+        }
+      ]
+    },
+    "newTeacherLink": "http://127.0.0.1:62259/?user=teacher-010c&classroom=d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+    "newStudentLink": "http://127.0.0.1:62259/?user=student-010c&classroom=d0f9f1f9-5790-4b13-bb48-c7eb0def845e"
+  },
+  "audio": {
+    "python": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\venv\\Scripts\\python.exe",
+    "wav": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav",
+    "model": "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror",
+    "mode": "wav",
+    "metrics": [
+      "model_dir=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror load_s=1.811",
+      "wav=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav rate=16000 real_time_replay=true",
+      "partial 这是",
+      "partial 这是第一种",
+      "partial 这是第一种第二种",
+      "partial 这是第一种第二种叫",
+      "partial 这是第一种第二种叫呃",
+      "partial 这是第一种第二种叫呃与",
+      "partial 这是第一种第二种叫呃与 ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "confirmed seq=1 reason=endpoint audio_s=6.500 elapsed_s=6.525",
+      "accepted event_id=dbb4a75b-578d-4e41-afce-29c93adeb0a9 replayed=false",
+      "partial 这是",
+      "partial 这是第一种",
+      "partial 这是第一种第二种",
+      "partial 这是第一种第二种叫",
+      "partial 这是第一种第二种叫呃",
+      "partial 这是第一种第二种叫呃与",
+      "partial 这是第一种第二种叫呃与 ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS",
+      "partial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "confirmed seq=2 reason=endpoint audio_s=13.600 elapsed_s=13.622",
+      "accepted event_id=717e91f8-52cf-412f-8773-7cb980a2a7fd replayed=false",
+      "done segments=2 audio_s=14.200"
+    ],
+    "firstVisibleMs": 9042,
+    "first": {
+      "id": "e037af4d-d6cf-4a2d-acc2-413b72d6804e",
+      "version": 1,
+      "created_at": "2026-11-06T16:54:03.306144+00:00",
+      "updated_at": "2026-11-06T16:54:03.306144+00:00",
+      "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+      "ppt_page_id": "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+      "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "text_version": 1,
+      "term_refs": [],
+      "sign": {
+        "status": "text_only",
+        "error_code": null,
+        "resource_id": null,
+        "resource_version": null,
+        "source_text_version": 1
+      }
+    },
+    "exit": {
+      "pid": 50440,
+      "exitCode": 0,
+      "signal": null
+    },
+    "requests": [
+      {
+        "path": "/api/classroom/v1/internal/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/captions",
+        "status": 201,
+        "line": "172.21.0.1 - - [06/Nov/2026:16:54:03 +0000] \"POST /api/classroom/v1/internal/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/captions HTTP/1.1\" 201 479 \"-\" \"-\" \"-\""
+      },
+      {
+        "path": "/api/classroom/v1/internal/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/captions",
+        "status": 201,
+        "line": "172.21.0.1 - - [06/Nov/2026:16:54:10 +0000] \"POST /api/classroom/v1/internal/classrooms/d0f9f1f9-5790-4b13-bb48-c7eb0def845e/captions HTTP/1.1\" 201 479 \"-\" \"-\" \"-\""
+      }
+    ],
+    "captions": [
+      {
+        "id": "e037af4d-d6cf-4a2d-acc2-413b72d6804e",
+        "version": 1,
+        "created_at": "2026-11-06T16:54:03.306144+00:00",
+        "updated_at": "2026-11-06T16:54:03.306144+00:00",
+        "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+        "ppt_page_id": "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+        "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+        "text_version": 1,
+        "term_refs": [],
+        "sign": {
+          "status": "text_only",
+          "error_code": null,
+          "resource_id": null,
+          "resource_version": null,
+          "source_text_version": 1
+        }
+      },
+      {
+        "id": "228114fd-4ee8-4c4b-a5cc-078ed61ffa42",
+        "version": 1,
+        "created_at": "2026-11-06T16:54:10.398429+00:00",
+        "updated_at": "2026-11-06T16:54:10.398429+00:00",
+        "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+        "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+        "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+        "text_version": 1,
+        "term_refs": [],
+        "sign": {
+          "status": "text_only",
+          "error_code": null,
+          "resource_id": null,
+          "resource_version": null,
+          "source_text_version": 1
+        }
+      }
+    ],
+    "events": [
+      {
+        "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+        "seq": 1,
+        "version": 1,
+        "event_id": "595f05d4-d884-4a0d-b7c8-75b69405ad3b",
+        "type": "classroom_started",
+        "payload": {
+          "status": "live",
+          "started_at": "2026-11-06T16:53:53.887246+00:00",
+          "term_usage": [
+            {
+              "state": "unseen",
+              "term_id": "276501e1-3f57-4f32-af85-bf06d716e7f0"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:53:53.890223+00:00"
+      },
+      {
+        "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+        "seq": 2,
+        "version": 2,
+        "event_id": "8cb5ffec-472c-4e33-9535-82b92338140d",
+        "type": "caption_appended",
+        "payload": {
+          "caption": {
+            "id": "e037af4d-d6cf-4a2d-acc2-413b72d6804e",
+            "sign": {
+              "status": "text_only",
+              "error_code": null,
+              "resource_id": null,
+              "resource_version": null,
+              "source_text_version": 1
+            },
+            "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+            "version": 1,
+            "term_refs": [],
+            "created_at": "2026-11-06T16:54:03.306144+00:00",
+            "updated_at": "2026-11-06T16:54:03.306144+00:00",
+            "ppt_page_id": "63ff8f3a-d56d-4387-b9a3-dd472b8be89f",
+            "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+            "text_version": 1
+          },
+          "term_usage": [
+            {
+              "state": "unseen",
+              "term_id": "276501e1-3f57-4f32-af85-bf06d716e7f0"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:54:03.308722+00:00"
+      },
+      {
+        "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+        "seq": 3,
+        "version": 3,
+        "event_id": "0c09bd17-411c-4eaa-960a-a0a4425644ce",
+        "type": "page_changed",
+        "payload": {
+          "term_usage": [
+            {
+              "state": "current",
+              "term_id": "276501e1-3f57-4f32-af85-bf06d716e7f0"
+            }
+          ],
+          "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d"
+        },
+        "occurred_at": "2026-11-06T16:54:03.935004+00:00"
+      },
+      {
+        "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+        "seq": 4,
+        "version": 4,
+        "event_id": "62578f31-8cbb-4396-b366-e0c9f526e3d2",
+        "type": "caption_appended",
+        "payload": {
+          "caption": {
+            "id": "228114fd-4ee8-4c4b-a5cc-078ed61ffa42",
+            "sign": {
+              "status": "text_only",
+              "error_code": null,
+              "resource_id": null,
+              "resource_version": null,
+              "source_text_version": 1
+            },
+            "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+            "version": 1,
+            "term_refs": [],
+            "created_at": "2026-11-06T16:54:10.398429+00:00",
+            "updated_at": "2026-11-06T16:54:10.398429+00:00",
+            "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d",
+            "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+            "text_version": 1
+          },
+          "term_usage": [
+            {
+              "state": "seen",
+              "term_id": "276501e1-3f57-4f32-af85-bf06d716e7f0"
+            }
+          ]
+        },
+        "occurred_at": "2026-11-06T16:54:10.400937+00:00"
+      }
+    ],
+    "teacherClicks": 1,
+    "studentHistory": [
+      "e037af4d-d6cf-4a2d-acc2-413b72d6804e",
+      "228114fd-4ee8-4c4b-a5cc-078ed61ffa42"
+    ]
+  },
+  "captionPageWrites": [
+    {
+      "status": 409,
+      "requestId": "20a4010c-53c9-4a85-8d06-d88ad3fd9d0e",
+      "ifMatch": "\"1\"",
+      "key": "790bf88c-88e1-41f5-b71d-16ec4437c76d",
+      "body": {
+        "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d"
+      },
+      "result": {
+        "error": {
+          "code": "VERSION_CONFLICT",
+          "message": "VERSION_CONFLICT",
+          "request_id": "20a4010c-53c9-4a85-8d06-d88ad3fd9d0e",
+          "details": {}
+        }
+      }
+    },
+    {
+      "status": 200,
+      "requestId": "b8387689-b9ec-46fb-b111-883fb4fd29a4",
+      "ifMatch": "\"2\"",
+      "key": "a7639fa8-bab3-4f8c-bf74-c18a4055eaaf",
+      "body": {
+        "ppt_page_id": "60f926b1-e21b-4462-bfe3-6cff879e347d"
+      },
+      "result": {
+        "classroom_id": "d0f9f1f9-5790-4b13-bb48-c7eb0def845e",
+        "version": 3,
+        "last_seq": 3,
+        "status": "live",
+        "active_quiz_id": null,
+        "active_publication_id": null
+      }
+    }
+  ],
+  "oldQuizProbe": {
+    "publishPostCount": 0,
+    "reason": "此小测版本关联其他课件，有关联页不在当前课堂冻结课件中。请前往 D 小测准备，另存关联本课堂冻结页的小测版本。",
+    "quiz": {
+      "id": "demo045-quiz",
+      "version": 1,
+      "created_at": "2026-11-06T16:53:37.306676+00:00",
+      "updated_at": "2026-11-06T16:53:37.306676+00:00",
+      "lesson_id": "demo045-lesson",
+      "title": "Fictional quiz",
+      "instruction": "Read",
+      "content": "Example",
+      "code": "",
+      "steps": [],
+      "ppt_page_ids": [
+        "demo045-page1"
+      ]
+    },
+    "before": {
+      "activeQuiz": null,
+      "version": 5,
+      "lastSeq": 5
+    },
+    "after": {
+      "activeQuiz": null,
+      "version": 5,
+      "lastSeq": 5
+    }
+  },
+  "failure": "locator.fill: Timeout 35000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('跟练步骤 1', { exact: true })\u001b[22m\n\n    at D:\\AI\\hand\\cjj-course\\platform\\web\\tests\\browser-docker-demo.ts:386:55",
+  "cleanup": {
+    "containers": "",
+    "volumes": "",
+    "networks": "",
+    "secretDirectoryAbsent": true
+  }
+}

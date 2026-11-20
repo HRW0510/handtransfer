@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ClassroomApi, type ClassroomController, type ClassroomView, type Course, type Page, type Snapshot, type Term } from '../src/shared';
-import { draftOfTerm, TermEditorSession, validateTermDraft } from '../src/teacher/term-editor';
+import { draftOfTerm, TermEditorSession, validateTermDraft, type TermSourceTarget } from '../src/teacher/term-editor';
 import { TermEditorPanel } from '../src/teacher/TermEditorPanel';
 
 const ok = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
@@ -14,7 +14,7 @@ const source2 = { ppt_page_id: 'page-2', deck_version: 4, region_id: 'region-2',
 const twoPages = [...pages, { ...pages[0], id: 'page-2', page_number: 2, regions: [{ id: 'region-2', kind: 'text', text: '第二页区块原文', bbox: [0, 0, 1, 1] }] }];
 function setup(fetcher = vi.fn()) {
   const api = new ClassroomApi('teacher-demo', 'http://persistent/api', fetcher as unknown as typeof fetch, 'persistent-development', 'class-a');
-  const view = { generation: 1, connection: 'connected', snapshot: { status: 'live' } as Snapshot, error: null } as ClassroomView;
+  const view = { generation: 1, connection: 'connected', snapshot: { status: 'live', course_id: 'course-1', lesson_id: 'lesson-1' } as Snapshot, error: null } as ClassroomView;
   const controller = { getSnapshot: () => view, api, classroomId: 'class-a' } as unknown as ClassroomController;
   const changed = vi.fn(), onSaved = vi.fn(async (_verified: Term, _signal: AbortSignal) => {});
   const editor = new TermEditorSession(controller, changed, onSaved);
@@ -24,6 +24,14 @@ async function loaded(editor: TermEditorSession, fetcher: ReturnType<typeof vi.f
   fetcher.mockResolvedValueOnce(ok(current)); await editor.editCurrent(current.id);
 }
 const workspaceMarkup = (editor: TermEditorSession) => renderToStaticMarkup(<TermEditorPanel editor={editor} terms={[term()]} status="当前 1 项" pages={twoPages} courseId="course-1" enabled={true} verified={{}} refresh={() => {}}/>);
+const importedPages: Page[] = [
+  { ...pages[0], id: 'import-page-1', deck_id: 'import-deck', deck_version: 1, source_file_id: 'import-file', page_number: 1, text: '第一课：动作方向\n手掌向前', regions: [{ id: 'import-title-1', kind: 'text', text: '第一课：动作方向', bbox: [0, 0, 1, 1] }, { id: 'import-body-1', kind: 'text', text: '手掌向前', bbox: [0, 1, 1, 1] }] },
+  { ...pages[0], id: 'import-page-2', deck_id: 'import-deck', deck_version: 1, source_file_id: 'import-file', page_number: 2, text: '第二课：动作节奏\n缓慢重复', regions: [{ id: 'import-title-2', kind: 'text', text: '第二课：动作节奏', bbox: [0, 0, 1, 1] }, { id: 'import-rhythm-2', kind: 'text', text: '缓慢重复', bbox: [0, 1, 1, 1] }] },
+];
+const importedSource = { ppt_page_id: 'import-page-2', deck_version: 1, region_id: 'import-rhythm-2', quote: '缓慢重复' };
+const frozenTarget: TermSourceTarget = { key: 'frozen:lesson-1:deck-1:4', kind: 'frozen', classroomId: 'class-a', courseId: 'course-1', lessonId: 'lesson-1', lessonTitle: '原课次', deckId: 'deck-1', deckVersion: 4, pages: twoPages, available: true };
+const importedTarget = (patch: Partial<TermSourceTarget> = {}): TermSourceTarget => ({ key: 'imported:task-1:import-deck:1', kind: 'imported', classroomId: 'class-a', courseId: 'course-1', lessonId: 'lesson-1', lessonTitle: '原课次', deckId: 'import-deck', deckVersion: 1, pages: importedPages, available: true, taskId: 'task-1', sourceFileId: 'import-file', ...patch });
+const importedMarkup = (editor: TermEditorSession, imported = importedTarget()) => renderToStaticMarkup(<TermEditorPanel editor={editor} terms={[term()]} status="当前 1 项" pages={twoPages} sourceTargets={[frozenTarget, imported]} courseId="course-1" enabled={true} verified={{}} refresh={() => {}}/>);
 
 describe('048B term list, source and version contract', () => {
   it('loads every course term page and rejects invalid source quotes, duplicate regions and non-deck replacements', async () => {
@@ -232,4 +240,197 @@ describe('048B workspace presentation', () => {
     expect(html).toContain('Mock 仅保留课堂冻结包只读展示'); expect(html).toContain('本次已核对 v6'); expect(html).toContain('更新的 v8'); expect(html).toContain('已合并（只读）');
     expect(html).not.toContain('确认专业解释 term-1'); expect(html).not.toContain('新建术语');
   });
+});
+
+describe('048F imported PPTX term sources', () => {
+  it('distinguishes frozen/imported targets and disables queued, empty or unverified imports', () => {
+    const { editor } = setup(); editor.beginNew(frozenTarget.key);
+    const queued = importedTarget({ key: 'imported:task-q:pending:0', taskId: 'task-q', sourceFileId: 'file-q', deckId: '', deckVersion: 0, pages: [], available: false, unavailableReason: '任务 queued，尚未 ready' });
+    const queuedHtml = importedMarkup(editor, queued);
+    expect(queuedHtml).toContain('课堂冻结课件 · 课次 原课次（lesson-1） · deck deck-1 v4');
+    expect(queuedHtml).toContain('本次导入课件 · 课次 原课次（lesson-1） · deck 待生成 v—');
+    expect(queuedHtml).toContain('任务 queued，尚未 ready');
+    expect(queuedHtml).toMatch(/<option value="imported:task-q:pending:0" disabled="">/);
+    const empty = importedTarget({ available: false, pages: [], unavailableReason: '完整有序页为空或尚未核对' });
+    expect(importedMarkup(editor, empty)).toContain('完整有序页为空或尚未核对');
+    editor.selectSourceTarget(importedTarget().key); editor.update({ sources: [{ ...importedSource }] });
+    const readyHtml = importedMarkup(editor);
+    expect(readyHtml).toContain('新增本次导入课件来源'); expect(readyHtml).not.toContain('原导入目标已失效或改选');
+    expect(readyHtml).toContain('第 2 页 · import-rhythm-2 · deck v1');
+  });
+
+  it('creates a candidate from the exact imported page 2 region and verifies v1', async () => {
+    const { editor, fetcher } = setup(), target = importedTarget();
+    editor.beginNew(target.key); editor.update({ name: '缓慢重复', english: 'repeat slowly', explanation: '以较慢节奏再次示范', sources: [{ ...importedSource, quote: '缓慢' }], inclusion: 'included' });
+    const saved = { ...term(1), id: 'import-term', name: '缓慢重复', english: 'repeat slowly', code: '', aliases: [], explanation: '以较慢节奏再次示范', sources: [{ ...importedSource, quote: '缓慢' }], inclusion: 'candidate' as const };
+    fetcher.mockResolvedValueOnce(ok(course())).mockResolvedValueOnce(ok(saved, 201)).mockResolvedValueOnce(ok(saved));
+    await editor.save('course-1', twoPages, [frozenTarget, target]);
+    const request = fetcher.mock.calls[1];
+    expect(request[0]).toBe('http://persistent/api/courses/course-1/terms');
+    expect(JSON.parse(request[1].body).sources).toEqual([{ ...importedSource, quote: '缓慢' }]);
+    expect(JSON.parse(request[1].body).inclusion).toBeUndefined();
+    expect(fetcher.mock.calls[2][0]).toBe('http://persistent/api/terms/import-term?version=1');
+    expect(editor.draft?.sources[0]).toEqual({ ...importedSource, quote: '缓慢' }); expect(editor.retry).toBeNull();
+  });
+
+  it('rechecks the live target after a delayed course GET, blocks a changed task before POST and allows explicit resubmission after restoration', async () => {
+    const { editor, fetcher } = setup(), original = importedTarget();
+    let liveTargets = [frozenTarget, original], release!: () => void;
+    const heldCourse = new Promise<Response>(resolve => { release = () => resolve(ok(course())); });
+    fetcher.mockImplementationOnce(() => heldCourse);
+    editor.beginNew(original.key); editor.update({ name: '延迟读取期间改选', explanation: '解释', sources: [{ ...importedSource }] });
+    const draft = editor.draft;
+    const saving = editor.save('course-1', importedPages, () => liveTargets);
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    liveTargets = [frozenTarget, importedTarget({ key: 'imported:task-2:other-deck:1', taskId: 'task-2', deckId: 'other-deck' })];
+    release(); await saving;
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls.filter(call => call[1]?.method === 'POST')).toHaveLength(0);
+    expect(editor.error).toContain('不会自动改绑另一课件'); expect(editor.retry).toBeNull(); expect(editor.busy).toBe(false);
+    expect(editor.draft).toBe(draft); expect(editor.sourceTargetKey).toBe(original.key);
+
+    liveTargets = [frozenTarget, original];
+    const saved = { ...term(1), id: 'resubmitted-import', name: '延迟读取期间改选', english: '', code: '', aliases: [], explanation: '解释', sources: [{ ...importedSource }] };
+    fetcher.mockResolvedValueOnce(ok(course())).mockResolvedValueOnce(ok(saved, 201)).mockResolvedValueOnce(ok(saved));
+    await editor.save('course-1', importedPages, () => liveTargets);
+    expect(fetcher.mock.calls.filter(call => call[1]?.method === 'POST')).toHaveLength(1);
+    expect(editor.retry).toBeNull(); expect(editor.message).toContain('指定版本 GET 核对');
+  });
+
+  it('uses the still-valid live target after a delayed course GET and completes one normal create', async () => {
+    const { editor, fetcher } = setup(), target = importedTarget();
+    let release!: () => void;
+    const heldCourse = new Promise<Response>(resolve => { release = () => resolve(ok(course(12))); });
+    const saved = { ...term(1), id: 'stable-import', name: '目标持续有效', english: '', code: '', aliases: [], explanation: '解释', sources: [{ ...importedSource }] };
+    fetcher.mockImplementationOnce(() => heldCourse).mockResolvedValueOnce(ok(saved, 201)).mockResolvedValueOnce(ok(saved));
+    editor.beginNew(target.key); editor.update({ name: '目标持续有效', explanation: '解释', sources: [{ ...importedSource }] });
+    const readTargets = vi.fn(() => [frozenTarget, target]);
+    const saving = editor.save('course-1', importedPages, readTargets);
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    release(); await saving;
+    expect(readTargets).toHaveBeenCalledTimes(2); expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(fetcher.mock.calls[1][1].method).toBe('POST'); expect(fetcher.mock.calls[1][1].headers['If-Match']).toBe('"12"');
+    expect(JSON.parse(fetcher.mock.calls[1][1].body).sources).toEqual([importedSource]);
+    expect(fetcher.mock.calls[2][0]).toBe('http://persistent/api/terms/stable-import?version=1'); expect(editor.retry).toBeNull();
+  });
+
+  it('validates imported quotes and page/region uniqueness against real imported regions', () => {
+    const draft = { ...draftOfTerm(term()), sources: [{ ...importedSource }] };
+    expect(validateTermDraft(draft, importedPages).sources).toEqual([importedSource]);
+    expect(() => validateTermDraft({ ...draft, sources: [{ ...importedSource, quote: '不在区块' }] }, importedPages)).toThrow(/非空子串/);
+    expect(() => validateTermDraft({ ...draft, sources: [{ ...importedSource, quote: '' }] }, importedPages)).toThrow(/非空子串/);
+    expect(() => validateTermDraft({ ...draft, sources: [{ ...importedSource }, { ...importedSource, quote: '重复' }] }, importedPages)).toThrow(/不能重复/);
+    expect(() => validateTermDraft({ ...draft, sources: [{ ...importedSource, region_id: 'missing' }] }, importedPages)).toThrow(/真实页和区块/);
+  });
+
+  it('retains frozen/history sources byte-for-byte and labels mixed deck scopes without offering imported freezing', async () => {
+    const { editor, fetcher } = setup(); await loaded(editor, fetcher);
+    editor.selectSourceTarget(importedTarget().key);
+    editor.update({ sources: [{ ...source }, { ...importedSource }] });
+    expect(validateTermDraft(editor.draft!, importedPages, [{ ...source }]).sources).toEqual([source, importedSource]);
+    expect(() => validateTermDraft({ ...editor.draft!, sources: [{ ...source, quote: '改写冻结来源' }, importedSource] }, importedPages, [{ ...source }])).toThrow(/原样保留/);
+    const html = importedMarkup(editor);
+    expect(html).toContain('草稿包含多个课件来源'); expect(html).toContain('不表示可将整份草稿冻结至本次导入课件');
+    expect(html).toContain('课堂冻结课件 · 课次 lesson-1 · deck deck-1 v4');
+    expect(html).toContain('本次导入课件 · 课次 lesson-1 · deck import-deck v1');
+    expect(html).toContain('按 048BR 规则原样保留');
+  });
+
+  it('never rebinds a draft after task replacement/invalidation and blocks every new save', async () => {
+    const { editor, fetcher } = setup(), original = importedTarget();
+    editor.beginNew(original.key); editor.update({ name: '保留原目标', explanation: '解释', sources: [{ ...importedSource }] });
+    const draft = editor.draft;
+    const replacement = importedTarget({ key: 'imported:task-2:other-deck:1', taskId: 'task-2', deckId: 'other-deck' });
+    await editor.save('course-1', replacement.pages, [frozenTarget, replacement]);
+    expect(editor.error).toContain('不会自动改绑另一课件'); expect(editor.sourceTargetKey).toBe(original.key); expect(editor.draft).toBe(draft);
+    await editor.save('course-1', original.pages, [frozenTarget, importedTarget({ available: false, unavailableReason: '来源文件读取失效' })]);
+    expect(editor.error).toContain('来源文件读取失效'); expect(fetcher).not.toHaveBeenCalled();
+    editor.selectSourceTarget(frozenTarget.key);
+    expect(editor.draft).toBe(draft); expect(editor.draft?.sources).toEqual([importedSource]);
+    await editor.save('course-1', twoPages, [frozenTarget, importedTarget()]);
+    expect(editor.error).toContain('真实页和区块'); expect(fetcher).not.toHaveBeenCalled();
+    expect(importedMarkup(editor)).toContain('该新增来源不属于当前所选课件；可删除');
+  });
+
+  it('keeps the explicit source target and draft across panel remounts without changing sources', () => {
+    const { editor } = setup(), target = importedTarget(); editor.beginNew(target.key);
+    editor.update({ name: '跨标签草稿', sources: [{ ...importedSource }] });
+    const draft = editor.draft;
+    const first = importedMarkup(editor), second = importedMarkup(editor);
+    expect(first).toContain('跨标签草稿'); expect(second).toContain('跨标签草稿');
+    expect(editor.draft).toBe(draft); expect(editor.sourceTargetKey).toBe(target.key);
+    editor.selectSourceTarget(frozenTarget.key); editor.selectSourceTarget(target.key);
+    expect(editor.draft).toBe(draft); expect(editor.draft?.sources).toEqual([importedSource]);
+  });
+
+  it('rejects wrong classroom/course/lesson/deck scopes before any write', async () => {
+    const { editor, fetcher } = setup(), target = importedTarget(); editor.beginNew(target.key);
+    editor.update({ name: '作用域保护', sources: [{ ...importedSource }] });
+    for (const invalid of [
+      importedTarget({ classroomId: 'class-b' }), importedTarget({ courseId: 'course-2' }), importedTarget({ lessonId: 'lesson-2' }),
+      importedTarget({ pages: [{ ...importedPages[0], deck_id: 'other-deck' }] }), importedTarget({ taskId: undefined }),
+    ]) {
+      await editor.save('course-1', importedPages, [frozenTarget, invalid]);
+      expect(editor.error).toMatch(/作用域|页清单无效|缺少已核对任务/);
+    }
+    expect(fetcher).not.toHaveBeenCalled(); expect(editor.retry).toBeNull();
+    (editor as any).controller.getSnapshot().snapshot.lesson_id = 'lesson-2';
+    await editor.save('course-1', importedPages, [frozenTarget, target]);
+    expect(fetcher).not.toHaveBeenCalled(); expect(editor.current()).toBe(false);
+  });
+
+  it('continues identical original-write and read-only verification recovery after the import target disappears', async () => {
+    const { editor, fetcher } = setup(), target = importedTarget(); editor.beginNew(target.key);
+    editor.update({ name: '待核对导入术语', explanation: '解释', sources: [{ ...importedSource }] });
+    fetcher.mockResolvedValueOnce(ok(course())).mockRejectedValueOnce(new TypeError('response lost'));
+    await editor.save('course-1', importedPages, [frozenTarget, target]);
+    const original = editor.retry!, draft = editor.draft;
+    expect(editor.sourceTargetKey).toBe(target.key); expect(editor.needsVerification).toBe(false);
+    const saved = { ...term(1), id: 'recovered-import', name: '待核对导入术语', english: '', code: '', aliases: [], explanation: '解释', sources: [{ ...importedSource }] };
+    fetcher.mockResolvedValueOnce(ok(saved, 201)).mockResolvedValueOnce(failure(503, 'INJECTED')).mockResolvedValueOnce(ok(saved));
+    await editor.retryOriginal();
+    expect(editor.needsVerification).toBe(true); expect(editor.draft).toBe(draft); expect(editor.retry).toBe(original);
+    expect(fetcher.mock.calls[2][1].body).toBe(fetcher.mock.calls[1][1].body);
+    expect(fetcher.mock.calls[2][1].headers).toEqual(fetcher.mock.calls[1][1].headers);
+    await editor.retryOriginal();
+    expect(fetcher.mock.calls[4][0]).toBe('http://persistent/api/terms/recovered-import?version=1');
+    expect(editor.retry).toBeNull(); expect(editor.draft?.sources).toEqual([importedSource]);
+    expect(fetcher.mock.calls.filter(call => call[1].method === 'POST')).toHaveLength(2);
+  });
+});
+
+it('preserves a B-source draft if preparation changes during the course GET, and keeps A frozen sources usable', async () => {
+  const { controller, fetcher, changed, onSaved } = setup();
+  let targetLesson = 'lesson-b';
+  const editor = new TermEditorSession(controller, changed, onSaved, () => targetLesson);
+  const target = importedTarget({ key: 'lesson-b-task', lessonId: 'lesson-b',
+    pages: importedPages.map(page => ({ ...page, lesson_id: 'lesson-b' })) });
+  editor.beginNew(target.key);
+  editor.update({ name: '跨课次术语', sources: [importedSource] });
+  const draft = editor.draft;
+  let releaseCourse!: (response: Response) => void;
+  fetcher.mockReturnValueOnce(new Promise<Response>(resolve => { releaseCourse = resolve; }));
+  const saving = editor.save('course-1', twoPages, () => [frozenTarget, target]);
+  targetLesson = 'lesson-c';
+  releaseCourse(ok(course()));
+  await saving;
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(editor.retry).toBeNull();
+  expect(editor.sourceTargetKey).toBe(target.key);
+  expect(editor.draft).toBe(draft);
+  expect(editor.error).toContain('课次作用域');
+
+  const saved = { ...term(1), name: draft!.name, english: '', code: '', aliases: [], explanation: '', sources: [importedSource] };
+  targetLesson = 'lesson-b';
+  fetcher.mockResolvedValueOnce(ok(course())).mockResolvedValueOnce(ok(saved, 201)).mockResolvedValueOnce(ok(saved));
+  await editor.save('course-1', twoPages, [frozenTarget, target]);
+  expect(onSaved).toHaveBeenCalledWith(saved, expect.any(AbortSignal));
+  expect(fetcher.mock.calls[2][0]).toBe('http://persistent/api/courses/course-1/terms');
+
+  editor.beginNew(frozenTarget.key);
+  editor.update({ name: '冻结来源', sources: [source] });
+  const frozenSave = { ...saved, name: '冻结来源', sources: [source] };
+  fetcher.mockResolvedValueOnce(ok(course())).mockResolvedValueOnce(ok(frozenSave, 201)).mockResolvedValueOnce(ok(frozenSave));
+  await editor.save('course-1', twoPages, [frozenTarget, target]);
+  expect(onSaved).toHaveBeenLastCalledWith(frozenSave, expect.any(AbortSignal));
 });

@@ -30,7 +30,7 @@ function validCourse(value: Course, id: string, version?: number) {
   validEntity(value, id, version);
   if (typeof value.owner_teacher_id !== 'string' || !value.owner_teacher_id) throw new Error('课程响应缺少 owner 教师');
 }
-function validLesson(value: Lesson, id: string, courseId: string, version?: number) {
+export function validLesson(value: Lesson, id: string, courseId: string, version?: number) {
   validEntity(value, id, version);
   if (value.course_id !== courseId || !Number.isSafeInteger(value.planned_minutes) || value.planned_minutes < 1 || value.planned_minutes > 2147483647) {
     throw new Error('课次响应的课程归属或预计分钟数无效');
