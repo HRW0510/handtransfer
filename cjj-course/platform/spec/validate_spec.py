@@ -58,13 +58,30 @@ for path, item in api['paths'].items():
         assert all(p['required'] for p in params if p['in'] == 'path')
         assert len({(p['name'], p['in']) for p in params}) == len(params)
         assert op['x-permission'] and op['x-version-target']
-        for code in ('400', '401', '403', '404', '409', '422', '428', '503'):
+        common = ('400', '401', '404', '503')
+        codes = {
+            'publishPageImages': common + ('403', '409', '413', '415', '422'),
+            'getFrozenPageImage': common,
+        }.get(op['operationId'], common + ('403', '409', '422', '428'))
+        for code in codes:
             assert op['responses'][code]['$ref'] == '#/components/responses/Error'
         success = [(k, v) for k, v in op['responses'].items() if k.startswith('2')]
         assert len(success) == 1
-        assert success[0][1]['content']['application/json']['schema']['$ref']
+        content = success[0][1]['content']
+        if op['operationId'] == 'getFrozenPageImage':
+            assert content['image/png']['schema'] == {'type': 'string', 'format': 'binary'}
+            assert success[0][1]['headers']['Cache-Control']['schema']['const'] == 'private, no-store'
+        else:
+            assert content['application/json']['schema']['$ref']
         if method != 'get':
-            assert {'If-Match', 'Idempotency-Key', 'X-CSRF-Token'} <= {p['name'] for p in params if p['in'] == 'header'}
+            headers = {p['name'] for p in params if p['in'] == 'header'}
+            if op['operationId'] == 'publishPageImages':
+                assert headers == {'X-CSRF-Token'}
+                archive = op['requestBody']['content']['application/zip']
+                assert archive['schema'] == {'type': 'string', 'format': 'binary'}
+                assert archive['x-manifest-schema']['$ref'] == '#/components/schemas/PageImageManifest'
+            else:
+                assert {'If-Match', 'Idempotency-Key', 'X-CSRF-Token'} <= headers
             assert op['requestBody']['required']
 assert len(ops) == len(set(ops))
 print(f'PASS {len(ops)} operationIds unique, path parameters, ACL/version annotations, body/response/error/header coverage')

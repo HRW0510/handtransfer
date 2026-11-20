@@ -1,0 +1,797 @@
+{
+  "project": "cjj-050h-final-a1b3",
+  "port": 18059,
+  "migration": "050h_001",
+  "requests": [
+    {
+      "case": "lesson version",
+      "method": "GET",
+      "path": "/api/classroom/v1/lessons/demo045-lesson",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "4f2aee75-7942-49db-a990-1a58d30a7cfb",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "PPTX upload",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports",
+      "actor": "teacher-010c",
+      "status": 202,
+      "request_id": "52cee7a5-4bce-4692-a011-de3b6eb355e3",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "worker ready",
+      "method": "GET",
+      "path": "/api/classroom/v1/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71",
+      "status": 200,
+      "request_id": "9047f787-6456-4e02-a912-5a3062d8d06f",
+      "task": {
+        "id": "eb77631c-048b-4268-b5ae-a0426f51ce71",
+        "version": 3,
+        "created_at": "2026-11-07T02:21:53.782772+00:00",
+        "updated_at": "2026-11-07T02:21:54.253137+00:00",
+        "lesson_id": "demo045-lesson",
+        "file_id": "65dfbc45-d753-4afd-89a8-e3d3d8f289a2",
+        "status": "ready",
+        "deck_id": "f9b25ab5-cd30-4b29-8517-8d08773ec561",
+        "deck_version": 1,
+        "ppt_page_ids": [
+          "f63c01f8-b2f9-4730-804e-1a61fe35a842",
+          "8ff2c772-eb9e-40fd-a1fc-817f0ba24d5b"
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case": "source metadata",
+      "method": "GET",
+      "path": "/api/classroom/v1/files/65dfbc45-d753-4afd-89a8-e3d3d8f289a2",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "c249d6a1-237d-4f38-8995-30be50467c0d",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "lesson version",
+      "method": "GET",
+      "path": "/api/classroom/v1/lessons/demo045-lesson",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "c2d50937-8b63-4cd6-9f44-e1f29900f998",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "freeze ready deck",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/classrooms",
+      "actor": "teacher-010c",
+      "status": 201,
+      "request_id": "e32af85a-c08a-44d4-8ab3-b0f3e8eaef55",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "lesson version",
+      "method": "GET",
+      "path": "/api/classroom/v1/lessons/demo045-lesson",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "58158d1d-6fac-4384-afbb-6bee012370e1",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "PPTX upload",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports",
+      "actor": "teacher-010c",
+      "status": 202,
+      "request_id": "c8f32213-89ca-4c8c-a64b-15516f11e410",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "worker ready",
+      "method": "GET",
+      "path": "/api/classroom/v1/ppt-imports/da0d0b5b-3fe6-4d1d-8e0f-6251c8c4a244",
+      "status": 200,
+      "request_id": "8f6d6212-4d86-445d-a7a5-32d7614a3858",
+      "task": {
+        "id": "da0d0b5b-3fe6-4d1d-8e0f-6251c8c4a244",
+        "version": 3,
+        "created_at": "2026-11-07T02:21:54.389090+00:00",
+        "updated_at": "2026-11-07T02:21:55.003484+00:00",
+        "lesson_id": "demo045-lesson",
+        "file_id": "12d6930b-26b8-4012-a81c-839cf796eb63",
+        "status": "ready",
+        "deck_id": "f9b25ab5-cd30-4b29-8517-8d08773ec561",
+        "deck_version": 2,
+        "ppt_page_ids": [
+          "aefc5554-d32f-4ddc-b1d0-9e3aefe6a498",
+          "94f6d1e4-230e-46e7-a538-697b383f194c"
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case": "source metadata",
+      "method": "GET",
+      "path": "/api/classroom/v1/files/12d6930b-26b8-4012-a81c-839cf796eb63",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "9f3184a7-49bd-462f-9d7c-0c2a5d9daf21",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "lesson version",
+      "method": "GET",
+      "path": "/api/classroom/v1/lessons/demo045-lesson",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "6faa1d92-fb7d-42e3-9a1f-c69f80657b8f",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "freeze ready deck",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/classrooms",
+      "actor": "teacher-010c",
+      "status": 201,
+      "request_id": "c7397612-ad61-4329-a88c-cb31a84a3d8e",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "separate course",
+      "method": "GET",
+      "path": "/api/classroom/v1/courses/f8d0e61c-5dbd-4bc6-91b2-04f225c6ded0",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "779bd6fe-5afb-42c7-9783-5ab3c6fa69e5",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "separate lesson",
+      "method": "POST",
+      "path": "/api/classroom/v1/courses/f8d0e61c-5dbd-4bc6-91b2-04f225c6ded0/lessons",
+      "actor": "teacher-010c",
+      "status": 201,
+      "request_id": "6fb543b0-9906-49e0-bdaa-64b6e74b5647",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "lesson version",
+      "method": "GET",
+      "path": "/api/classroom/v1/lessons/00341eed-c931-4ba3-881f-c8e5442c9329",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "71bb7ad6-65f7-4bca-a6f5-cc3754278df7",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "PPTX upload",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/00341eed-c931-4ba3-881f-c8e5442c9329/ppt-imports",
+      "actor": "teacher-010c",
+      "status": 202,
+      "request_id": "e29de85e-8945-45c5-8d44-39c730678ec5",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "worker ready",
+      "method": "GET",
+      "path": "/api/classroom/v1/ppt-imports/28f86b29-6508-4727-944d-65b528175394",
+      "status": 200,
+      "request_id": "fcfd173d-37a3-421f-9ce2-ee9e9a2774b2",
+      "task": {
+        "id": "28f86b29-6508-4727-944d-65b528175394",
+        "version": 3,
+        "created_at": "2026-11-07T02:21:55.698259+00:00",
+        "updated_at": "2026-11-07T02:21:56.262719+00:00",
+        "lesson_id": "00341eed-c931-4ba3-881f-c8e5442c9329",
+        "file_id": "1488abaa-625f-4c66-af2b-f31ebf037cf6",
+        "status": "ready",
+        "deck_id": "348bf188-29cd-4bba-8ec1-b21c653a767e",
+        "deck_version": 1,
+        "ppt_page_ids": [
+          "9d4c4a19-ccf8-4be0-bf20-1379c95a5548",
+          "841e5e57-6e3f-4afd-9d4a-befe6ce683c2"
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case": "source metadata",
+      "method": "GET",
+      "path": "/api/classroom/v1/files/1488abaa-625f-4c66-af2b-f31ebf037cf6",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "a03e2fb5-d202-4676-9474-e0358b2dc819",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "lesson version",
+      "method": "GET",
+      "path": "/api/classroom/v1/lessons/00341eed-c931-4ba3-881f-c8e5442c9329",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "c3f734e2-17d6-4dfd-8fdd-0a755a2182d2",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "freeze ready deck",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/00341eed-c931-4ba3-881f-c8e5442c9329/classrooms",
+      "actor": "teacher-010c",
+      "status": 201,
+      "request_id": "33b6d3f9-0cf9-48d3-9e54-4d685ab949d2",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "existing seed text",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/b185187c-3941-4519-a619-6aa8f886a359/ppt-pages/demo045-page1",
+      "actor": "student-010c",
+      "status": 200,
+      "request_id": "c5bb9b34-a2c5-4a9e-8d61-786c0efbf306",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "seed deck with no images",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/b185187c-3941-4519-a619-6aa8f886a359/ppt-pages/demo045-page1/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "6990e828-6c13-4a9b-8dcd-53733d42cb0e",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "old frozen deck before backfill",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 404,
+      "request_id": "1474583e-3ac6-471a-9265-8188eecb3ce0",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "cross lesson publish",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/00341eed-c931-4ba3-881f-c8e5442c9329/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 404,
+      "request_id": "8906a955-ebc2-496d-904c-143a56f3e1e2",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "non-owner publish",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "student-010c",
+      "status": 403,
+      "request_id": "0c2a1d65-2562-4bf3-8070-61c0a4b881a1",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "FORBIDDEN"
+    },
+    {
+      "case": "anonymous publish",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": null,
+      "status": 401,
+      "request_id": "a390cde2-931d-48fa-8795-2938b03a459b",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "case": "missing CSRF",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 403,
+      "request_id": "f1347f8c-adff-47c9-b523-9c243fae2207",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "CSRF_FAILED"
+    },
+    {
+      "case": "cross-version bundle",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/da0d0b5b-3fe6-4d1d-8e0f-6251c8c4a244/page-images",
+      "actor": "teacher-010c",
+      "status": 422,
+      "request_id": "fcaa1089-67cf-497c-adef-3ee25da305d6",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "INVALID_REFERENCE"
+    },
+    {
+      "case": "wrong source",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 422,
+      "request_id": "2e0d3d00-35e1-432b-adc0-d806b1503dd2",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "INVALID_REFERENCE"
+    },
+    {
+      "case": "reordered pages",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 422,
+      "request_id": "13fdb875-bc32-4734-af92-b882922430e5",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "INVALID_REFERENCE"
+    },
+    {
+      "case": "missing image",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 422,
+      "request_id": "7e9f8e36-b997-402c-8b8d-d789ee741559",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "VALIDATION_ERROR"
+    },
+    {
+      "case": "first page while second insert is in progress",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 404,
+      "request_id": "d5cf2213-c142-4ac3-84d3-9f64d9f4cfd3",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "second page while second insert is in progress",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/8ff2c772-eb9e-40fd-a1fc-817f0ba24d5b/image",
+      "actor": "teacher-010c",
+      "status": 404,
+      "request_id": "771b71fa-2a17-4ecc-970a-9b3aab850743",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "DB write failure on second page",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 500,
+      "request_id": "5096a966-6d6a-4b3a-9bc0-c218e84dbb65",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "INTERNAL_ERROR"
+    },
+    {
+      "case": "first page after rollback",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 404,
+      "request_id": "69ca05f3-5668-427e-9868-30139ad46b8a",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "second page after rollback",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/8ff2c772-eb9e-40fd-a1fc-817f0ba24d5b/image",
+      "actor": "teacher-010c",
+      "status": 404,
+      "request_id": "c1b07eb7-5397-4f3a-ae04-85c4d92684e2",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "publish attempt A",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "3bc2a19b-96d6-4ea8-9407-a113df710de6",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "publish attempt B",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "d9a13426-0c85-451f-806a-e0040ec822e8",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "same content retry",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "2f9a4a17-5c35-4017-8d04-1f41b1b57fbf",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "reject overwrite",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 409,
+      "request_id": "6f37c579-548c-4045-994d-acfcd9501cd6",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "INVALID_STATE"
+    },
+    {
+      "case": "v1 teacher page 1",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "19a126ea-78bc-4237-a021-7deb70363e48",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "case": "v1 student page 1",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "student-010c",
+      "status": 200,
+      "request_id": "c4d5e96b-fa41-4624-8bd5-6db1240bf2b5",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "case": "v1 teacher page 2",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/8ff2c772-eb9e-40fd-a1fc-817f0ba24d5b/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "3bce3834-b1a2-4ef7-9f65-71be197be5c3",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 42229,
+      "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+    },
+    {
+      "case": "v1 student page 2",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/8ff2c772-eb9e-40fd-a1fc-817f0ba24d5b/image",
+      "actor": "student-010c",
+      "status": 200,
+      "request_id": "817a198b-edbd-444d-b910-0d7b8295e0b0",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 42229,
+      "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+    },
+    {
+      "case": "anonymous read",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": null,
+      "status": 401,
+      "request_id": "00a0c963-a285-41c8-bd85-3a5967a16f3b",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "case": "publish v2",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/da0d0b5b-3fe6-4d1d-8e0f-6251c8c4a244/page-images",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "55b4845a-ac7f-46da-bff2-eaeff5edd527",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "v2 teacher page 1",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/06614b4b-d1b5-4a93-9a63-211bda5d339d/ppt-pages/aefc5554-d32f-4ddc-b1d0-9e3aefe6a498/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "ba2b51ca-6d2b-485e-9f74-c1f9ca828cbb",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 39316,
+      "sha256": "9cf534f46e4bf6ac89c601575012a617f361f83f139a8a441abd1e1bc2c33d08"
+    },
+    {
+      "case": "v2 student page 2",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/06614b4b-d1b5-4a93-9a63-211bda5d339d/ppt-pages/94f6d1e4-230e-46e7-a538-697b383f194c/image",
+      "actor": "student-010c",
+      "status": 200,
+      "request_id": "4525e395-82d0-4b62-b275-062e0fabce55",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 42229,
+      "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+    },
+    {
+      "case": "v2 page via v1 classroom",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/aefc5554-d32f-4ddc-b1d0-9e3aefe6a498/image",
+      "actor": "teacher-010c",
+      "status": 404,
+      "request_id": "6b1d447f-e3fd-44b1-aa78-38345d897f46",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "v1 page via v2 classroom",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/06614b4b-d1b5-4a93-9a63-211bda5d339d/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "3d0c4905-8b35-4918-a34b-6345109fbcf2",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "publish another lesson",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/00341eed-c931-4ba3-881f-c8e5442c9329/ppt-imports/28f86b29-6508-4727-944d-65b528175394/page-images",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "4bef4453-7ed5-44b3-aaed-b6862c0372d7",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "other lesson teacher",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/e087d87e-4158-43ce-b5ff-ea82ee98f659/ppt-pages/9d4c4a19-ccf8-4be0-bf20-1379c95a5548/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "52a17e6d-15d3-4520-998a-43c9b4157105",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "case": "student outside course",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/e087d87e-4158-43ce-b5ff-ea82ee98f659/ppt-pages/9d4c4a19-ccf8-4be0-bf20-1379c95a5548/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "54b5b80d-6760-49d3-8cf9-56e49a87005f",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "cross lesson image",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/9d4c4a19-ccf8-4be0-bf20-1379c95a5548/image",
+      "actor": "teacher-010c",
+      "status": 404,
+      "request_id": "0ac24d26-03dc-4842-aa55-c2b52968306f",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "seed classroom cross deck",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/b185187c-3941-4519-a619-6aa8f886a359/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "c1d77332-bd02-44fc-891d-123ddd08cbb3",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "old classroom keeps v1",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "fb71b395-4929-492a-865c-863bdf8969cc",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "case": "existing seed text after publishing",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/b185187c-3941-4519-a619-6aa8f886a359/ppt-pages/demo045-page1",
+      "actor": "student-010c",
+      "status": 200,
+      "request_id": "f7bf8fd5-c54a-424f-9e88-8d7cb4719e77",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    },
+    {
+      "case": "revoked student v1",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "0cd6c3fa-3fe0-47d7-97de-091465d3372f",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "revoked student v2",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/06614b4b-d1b5-4a93-9a63-211bda5d339d/ppt-pages/aefc5554-d32f-4ddc-b1d0-9e3aefe6a498/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "2574a89f-d7cc-4dc9-be01-5a8229d7286d",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "teacher after student revocation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "d5960bae-5009-4021-a1cd-344c7b0a3273",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "case": "PNG after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "0e77896c-ba28-4d3e-b3ef-70a14818b3db",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "case": "PNG after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/8ff2c772-eb9e-40fd-a1fc-817f0ba24d5b/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "5d4bf746-80db-4242-9ec1-b2d2b5cc4ed1",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 42229,
+      "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+    },
+    {
+      "case": "PNG after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/06614b4b-d1b5-4a93-9a63-211bda5d339d/ppt-pages/aefc5554-d32f-4ddc-b1d0-9e3aefe6a498/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "f064dd36-62af-413d-9958-099efa23654b",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 39316,
+      "sha256": "9cf534f46e4bf6ac89c601575012a617f361f83f139a8a441abd1e1bc2c33d08"
+    },
+    {
+      "case": "PNG after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/06614b4b-d1b5-4a93-9a63-211bda5d339d/ppt-pages/94f6d1e4-230e-46e7-a538-697b383f194c/image",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "4f54c1b7-af33-426d-a95c-13ae29a842be",
+      "cache_control": "private, no-store",
+      "content_type": "image/png",
+      "bytes": 42229,
+      "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+    },
+    {
+      "case": "revocation after container recreation",
+      "method": "GET",
+      "path": "/api/classroom/v1/classrooms/cabdf618-6baa-4e4c-baad-9b0ba1b833dc/ppt-pages/f63c01f8-b2f9-4730-804e-1a61fe35a842/image",
+      "actor": "student-010c",
+      "status": 404,
+      "request_id": "c69677a9-07bb-482a-9ff2-dac289fc7262",
+      "cache_control": "no-store",
+      "content_type": "application/json",
+      "error": "NOT_FOUND"
+    },
+    {
+      "case": "retry after container recreation",
+      "method": "POST",
+      "path": "/api/classroom/v1/lessons/demo045-lesson/ppt-imports/eb77631c-048b-4268-b5ae-a0426f51ce71/page-images",
+      "actor": "teacher-010c",
+      "status": 200,
+      "request_id": "b4ea33b5-ff9c-4290-8ac3-3d01527a2ce2",
+      "cache_control": "no-store",
+      "content_type": "application/json"
+    }
+  ],
+  "after_rollback": {
+    "publications": 0,
+    "images": 0
+  },
+  "publication_v1": {
+    "lesson_id": "demo045-lesson",
+    "import_id": "eb77631c-048b-4268-b5ae-a0426f51ce71",
+    "deck_id": "f9b25ab5-cd30-4b29-8517-8d08773ec561",
+    "deck_version": 1,
+    "source_sha256": "cc8338e0103bac79eb76ccca87d9675014543ef37484d026c5bf7e196b86aa51",
+    "manifest_sha256": "ef39c21f4dcc02abd8dfcc61a4eb89a41485bade9869eb5dbe97f4f709e8628f",
+    "page_count": 2
+  },
+  "publication_v2": {
+    "lesson_id": "demo045-lesson",
+    "import_id": "da0d0b5b-3fe6-4d1d-8e0f-6251c8c4a244",
+    "deck_id": "f9b25ab5-cd30-4b29-8517-8d08773ec561",
+    "deck_version": 2,
+    "source_sha256": "83045c60f35ecac78c199b50c6eb6fc9b6d525b351345f827ebbb710d63d08e1",
+    "manifest_sha256": "b41e8a48f913a8de4826072fd1760b73f8774ec4799e18bf76292c6680a0cdb6",
+    "page_count": 2
+  },
+  "recreated": {
+    "db": {
+      "before": "13877226d70554bd924e744148cd3db7bae840181ac2e084b9124945682693dd",
+      "after": "10e203623778cf896b62ffe773a69806db9739498272db9a6de9457d7f515cda"
+    },
+    "api": {
+      "before": "2bcd417569e13eb8abf16d1e00e9b3c5e201697abd5a8d2af70d8e441171fe93",
+      "after": "3394d2d4111db2f2b9485739bcb8791c93ee26314a4f55e5f67f450e0276d22c"
+    },
+    "worker": {
+      "before": "78ebed4730457a0480aac54b8bb904657d13636b823d33a909a72c0ad5d7c56c",
+      "after": "0252c88f89d549fa23ec468709b3e8281cae8ebb5bc9b094b0226cac32add466"
+    },
+    "web": {
+      "before": "15f8c8d51426937715c0f1afef289908693860e5304cc34ecce846e752225d63",
+      "after": "3323634a822c6947e59e6e687d7eec066364b302f461d05d51f33bd10539668e"
+    }
+  }
+}

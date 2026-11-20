@@ -1,0 +1,112 @@
+{
+  "project": "cjj-050i-a1b3f4",
+  "base": "http://127.0.0.1:18071",
+  "migration": "050h_001",
+  "cases": {
+    "wrongSource": {
+      "exit": 1,
+      "output": "Exception: D:\\AI\\hand\\cjj-course\\platform\\deploy\\090a\\publish-page-images.ps1:120\r\nLine |\r\n 120 |          throw '本地 PPTX 的大小或 SHA-256 与上传文件不符。请选择 D 页实际上传的同一份 PPTX，包括上传 …\r\n     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | 本地 PPTX 的大小或 SHA-256 与上传文件不符。请选择 D 页实际上传的同一份 PPTX，包括上传时使用的图表兼容副本。"
+    },
+    "notReady": {
+      "exit": 1,
+      "output": "Exception: D:\\AI\\hand\\cjj-course\\platform\\deploy\\090a\\publish-page-images.ps1:93\r\nLine |\r\n  93 |      throw \"任务 $TaskId 当前状态为 $($task.status)。请在 D 页刷新，等到「ready · 解析完成」 …\r\n     |      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | 任务 e99236b0-a89b-4389-87cc-352b6218b0d2 当前状态为 failed。请在 D 页刷新，等到「ready · 解析完成」后重试。若任务失败，请处理 D 页的错误后重新导入。"
+    },
+    "studentLink": {
+      "exit": 1,
+      "output": "Exception: D:\\AI\\hand\\cjj-course\\platform\\deploy\\090a\\publish-page-images.ps1:44\r\nLine |\r\n  44 |          throw \"请重新复制 user=$teacher 且带有效课堂 UUID 的本机教师链接。\"\r\n     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | 请重新复制 user=teacher-010c 且带有效课堂 UUID 的本机教师链接。"
+    },
+    "missingClassroom": {
+      "exit": 1,
+      "output": "Exception: D:\\AI\\hand\\cjj-course\\platform\\deploy\\090a\\publish-page-images.ps1:84\r\nLine |\r\n  84 |          throw \"${Purpose}失败（HTTP $status，request ID：$requestId）。$deta …\r\n     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | 读取教师课堂快照失败（HTTP 404，request ID：9aa9cbc0-38cd-4f4a-a4ec-47c6f9650986）。请核对本机端口、教师身份及课堂或任务 ID，确认教师是该课程的 owner。"
+    },
+    "unavailablePowerPoint": {
+      "exit": 1,
+      "output": "Exception: D:\\AI\\hand\\cjj-course\\platform\\deploy\\090a\\export-page-images.ps1:29\r\nLine |\r\n  29 |      catch { throw \"无法启动 PowerPoint。请安装或修复桌面版 Microsoft PowerPoint，并在当 …\r\n     |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | 无法启动 PowerPoint。请安装或修复桌面版 Microsoft PowerPoint，并在当前 Windows 用户下手动打开一次。050I injected COM activation failure"
+    },
+    "busyPowerPoint": {
+      "exit": 1,
+      "output": "Exception: D:\\AI\\hand\\cjj-course\\platform\\deploy\\090a\\export-page-images.ps1:25\r\nLine |\r\n  25 |          throw 'PowerPoint 正在运行。请先保存并退出 PowerPoint，再执行本命令。'\r\n     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | PowerPoint 正在运行。请先保存并退出 PowerPoint，再执行本命令。"
+    },
+    "publishByTeacherLink": {
+      "exit": 0,
+      "output": "已发布 v6，共 2 页。课次 demo045-lesson，deck 75563766-3828-4e62-99dd-e9dd6d0caf13，任务 0877aaac-bdc0-43ef-9388-34445899d707。\r\n页图清单 SHA-256：0fd66fd0846fcf74588c7a3f8c3594636d7d2293a357adbf84b607ccc1294479"
+    },
+    "sameCommandRetry": {
+      "exit": 0,
+      "output": "已发布 v6，共 2 页。课次 demo045-lesson，deck 75563766-3828-4e62-99dd-e9dd6d0caf13，任务 0877aaac-bdc0-43ef-9388-34445899d707。\r\n页图清单 SHA-256：0fd66fd0846fcf74588c7a3f8c3594636d7d2293a357adbf84b607ccc1294479"
+    },
+    "retryByOrigin": {
+      "exit": 0,
+      "output": "已发布 v6，共 2 页。课次 demo045-lesson，deck 75563766-3828-4e62-99dd-e9dd6d0caf13，任务 0877aaac-bdc0-43ef-9388-34445899d707。\r\n页图清单 SHA-256：0fd66fd0846fcf74588c7a3f8c3594636d7d2293a357adbf84b607ccc1294479"
+    },
+    "differentContent": {
+      "exit": 1,
+      "output": "Exception: D:\\AI\\hand\\cjj-course\\platform\\deploy\\090a\\publish-page-images.ps1:84\r\nLine |\r\n  84 |          throw \"${Purpose}失败（HTTP $status，request ID：$requestId）。$deta …\r\n     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | 发布页图失败（HTTP 409，request ID：95bfd584-3a8e-486c-9a15-b3bc039e81b6）。请先确认任务仍为 ready。若该版本已发布不同页图，请在原 Windows\r\n     | 环境用相同字体和原 PPTX 重试，或在 D 页重新导入并使用新任务 ID 发布新版本。"
+    }
+  },
+  "pages": [
+    {
+      "pageId": "c1c7f9c5-b121-4601-a56a-397ac3386a7e",
+      "requestId": "0498ee95-53f8-49fb-9c4a-0096a1696490",
+      "status": 200,
+      "size": [
+        1600,
+        800
+      ],
+      "bytes": 34710,
+      "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+    },
+    {
+      "pageId": "262783ef-8afe-483d-a7b2-6083ff16dfc1",
+      "requestId": "9e2423e7-55de-4c53-9a00-7fe7128a3e25",
+      "status": 200,
+      "size": [
+        1600,
+        800
+      ],
+      "bytes": 42229,
+      "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+    }
+  ],
+  "pageErrors": [],
+  "task": {
+    "id": "0877aaac-bdc0-43ef-9388-34445899d707",
+    "version": 3,
+    "created_at": "2026-11-07T03:19:06.048419+00:00",
+    "updated_at": "2026-11-07T03:19:06.346202+00:00",
+    "lesson_id": "demo045-lesson",
+    "file_id": "126be451-5e1f-44aa-bc83-ccef333f3fcc",
+    "status": "ready",
+    "deck_id": "75563766-3828-4e62-99dd-e9dd6d0caf13",
+    "deck_version": 6,
+    "ppt_page_ids": [
+      "c1c7f9c5-b121-4601-a56a-397ac3386a7e",
+      "262783ef-8afe-483d-a7b2-6083ff16dfc1"
+    ],
+    "error_code": null
+  },
+  "file": {
+    "id": "126be451-5e1f-44aa-bc83-ccef333f3fcc",
+    "version": 1,
+    "created_at": "2026-11-07T03:19:06.048419+00:00",
+    "updated_at": "2026-11-07T03:19:06.048419+00:00",
+    "lesson_id": "demo045-lesson",
+    "filename": "fixture.pptx",
+    "media_type": "application/octet-stream",
+    "size_bytes": 24128,
+    "sha256": "cc8338e0103bac79eb76ccca87d9675014543ef37484d026c5bf7e196b86aa51"
+  },
+  "classroom": "0b57f521-51e9-4f31-9bc8-e8d442a49b35",
+  "browser": "156.0.4314.58",
+  "conflict": {
+    "lesson_id": "demo045-lesson",
+    "import_id": "ee825d27-6505-447f-a2b2-259aa33b36cc",
+    "deck_id": "75563766-3828-4e62-99dd-e9dd6d0caf13",
+    "deck_version": 8,
+    "source_sha256": "cc8338e0103bac79eb76ccca87d9675014543ef37484d026c5bf7e196b86aa51",
+    "manifest_sha256": "e8df9c6baa2b8aee03f36e9e179989c9828bea3294c5a4c166fde61a4915d27c",
+    "page_count": 2
+  },
+  "ownedTempEntries": [],
+  "originalSha256": "cc8338e0103bac79eb76ccca87d9675014543ef37484d026c5bf7e196b86aa51"
+}

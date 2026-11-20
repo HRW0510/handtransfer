@@ -12,14 +12,22 @@ EVENTS = Draft202012Validator(json.loads((Path(__file__).resolve().parents[3] /
     'spec/events-v1.schema.json').read_text(encoding='utf-8-sig')), format_checker=FormatChecker())
 
 
+def request_fingerprint(*parts):
+    original = json.dumps(parts, sort_keys=True, ensure_ascii=False,
+                          separators=(',', ':'), allow_nan=False)
+    return hashlib.sha256(original.encode()).hexdigest()
+
+
+def lock_idempotency_key(conn, *parts):
+    lock = hashlib.sha256(json.dumps(parts, separators=(',', ':')).encode()).digest()[:8]
+    conn.execute('SELECT pg_advisory_xact_lock(%s)', (int.from_bytes(lock, 'big', signed=True),))
+
+
 def execute_once(conn, *, actor, scope, key, method, path, if_match, body, authorize, operation):
     # Always reauthorize before even reading a stored sensitive response.
     authorize(conn)
-    original = json.dumps([method.upper(), path, body, if_match], sort_keys=True,
-                          ensure_ascii=False, separators=(',', ':'), allow_nan=False)
-    fingerprint = hashlib.sha256(original.encode()).hexdigest()
-    lock = hashlib.sha256(json.dumps([actor, scope, key], separators=(',', ':')).encode()).digest()[:8]
-    conn.execute('SELECT pg_advisory_xact_lock(%s)', (int.from_bytes(lock, 'big', signed=True),))
+    fingerprint = request_fingerprint(method.upper(), path, body, if_match)
+    lock_idempotency_key(conn, actor, scope, key)
     old = conn.execute('SELECT * FROM idempotency_record WHERE actor_id=%s AND scope=%s AND key=%s',
                        (actor, scope, key)).fetchone()
     if old:
