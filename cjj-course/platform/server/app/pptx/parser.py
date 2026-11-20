@@ -25,7 +25,7 @@ GRID = 10**8
 
 @dataclass(frozen=True)
 class Limits:
-    input_bytes: int = 20 * 1024**2
+    input_bytes: int = 40 * 1024**2
     entries: int = 2000
     expanded_bytes: int = 100 * 1024**2
     xml_bytes: int = 2 * 1024**2
@@ -122,7 +122,7 @@ def chunks(payload, method):
 
 
 class Package:
-    def __init__(self, data, limits):
+    def __init__(self, data, limits, *, embedding_candidate=None):
         self.limits = limits
         self.expanded = 0
         self.nodes = 0
@@ -155,7 +155,9 @@ class Package:
             require(0 <= entry.header_offset < next_offset <= offset, 'INVALID_ZIP')
             name = package_name(entry.orig_filename.removesuffix('/'))
             inactive(name)
-            require('embeddings' not in name.casefold().split('/'), 'ACTIVE_CONTENT')
+            if 'embeddings' in name.casefold().split('/'):
+                require(embedding_candidate is not None and embedding_candidate(name, entry.is_dir()),
+                        'ACTIVE_CONTENT')
             key = name.casefold()
             require(key not in seen, 'DUPLICATE_PACKAGE_PATH')
             seen.add(key)
@@ -266,8 +268,8 @@ def target_part(source, target):
     return '/'.join(path)
 
 
-def relationships(root, name, types):
-    require(name.endswith('.rels') and root.tag == f'{{{PKG}}}Relationships')
+def relationship_source(name, types):
+    require(name.endswith('.rels'))
     if name == '_rels/.rels':
         source = ''
     else:
@@ -275,6 +277,12 @@ def relationships(root, name, types):
         require(folder == '_rels' or folder.endswith('/_rels'))
         source = folder[:-5] + part.removesuffix('.rels')
         require(source in types and types[source] != REL_TYPE)
+    return source
+
+
+def relationships(root, name, types):
+    require(root.tag == f'{{{PKG}}}Relationships')
+    source = relationship_source(name, types)
     result = {}
     for rel in root:
         require(rel.tag == f'{{{PKG}}}Relationship')
