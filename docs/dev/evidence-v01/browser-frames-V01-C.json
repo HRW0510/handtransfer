@@ -1,0 +1,14 @@
+{
+  "case": "V01-C 对不起，我没听清。没关系。",
+  "note": "从零重建词典并 --fresh 重新合成之后，在演示页真实点击用例按钮；四个时间点各渲染一帧，对画布 PNG 取 SHA-256 前 8 字节",
+  "status": "partial", "nmm": ["head_shake"],
+  "animation": {"url": "/mms-out/01cfb4586573d43617d3.preview.json", "frames": 275, "seconds": 9.133},
+  "missingBones": [],
+  "distinctFrames": 4,
+  "shots": [
+    {"t": 1.5, "row": "SORRY/sign", "subtitle": "对不起", "canvasSha": "aea79581b0c161c3"},
+    {"t": 3.0, "row": "SORRY/sign", "subtitle": "对不起", "canvasSha": "7e147879c715566e"},
+    {"t": 4.2, "row": "REST/missing", "subtitle": "我没听清。暂无手语动作：词表里没有这个词", "canvasSha": "a7473d66c9af48f4"},
+    {"t": 6.5, "row": "NEVER_MIND/sign", "subtitle": "没关系", "canvasSha": "b1aed2c46ad6cb69"}
+  ]
+}

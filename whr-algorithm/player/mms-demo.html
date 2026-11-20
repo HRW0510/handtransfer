@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignCore · 文字 → 手语动画（MMS-Player）</title>
+<style>
+  :root{--bg:#eef2f7;--panel:#fff;--line:#d6dee9;--text:#1f2b3d;--dim:#66758a;--accent:#1f4fd8;--ok:#0f7b4b;--warn:#b26b00;--bad:#c2382f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+  header{padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:16px;margin:0}
+  .tag{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+  main{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:18px;padding:18px 22px;align-items:start}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h2{font-size:13px;color:var(--dim);margin:0 0 10px;font-weight:600}
+  textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;resize:vertical}
+  select,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:#fff;color:var(--text);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .cases button{font-size:12.5px;padding:4px 10px}
+  #status{margin-top:10px;font-size:13px;color:var(--dim);white-space:pre-wrap}
+  #status.bad{color:var(--bad)}
+  #stage{position:relative;height:min(62vh,620px);border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#e9eef5}
+  #overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:14px;pointer-events:none;text-align:center;padding:20px}
+  #subtitle{min-height:64px;margin-top:12px;padding:12px 16px;border-radius:10px;background:#1f2b3d;color:#fff;font-size:24px;font-weight:600;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  #subtitle .miss{font-size:13px;font-weight:500;background:#5c1f1b;color:#ffd7d3;border-radius:6px;padding:2px 8px}
+  #subtitle.idle{color:#9fb0c6;font-size:15px;font-weight:400}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  #bar{flex:1 1 200px;height:6px;background:#d6dee9;border-radius:99px;overflow:hidden;min-width:160px}
+  #bar>i{display:block;height:100%;width:0;background:var(--accent)}
+  #clock{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12.5px;min-width:92px;text-align:right}
+  #chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;background:#fff}
+  .chip.sign{border-color:#9ec2ab}
+  .chip.missing{border-color:#e4b2ad;background:#fff4f3;color:#8a2a22}
+  .chip.active{outline:2px solid var(--accent);outline-offset:1px}
+  .meta{font-size:12.5px;color:var(--dim);margin-top:10px}
+  .meta b{color:var(--text)}
+  #notes{margin:8px 0 0;padding-left:18px;font-size:13px}
+  #notes li.missing{color:var(--bad)}
+  #log{margin-top:10px;font:12px/1.5 Consolas,monospace;color:#3c4a5e;max-height:180px;overflow:auto;background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:8px}
+  .foot{font-size:12px;color:var(--dim);padding:0 22px 22px}
+</style>
+<script type="importmap">
+{ "imports": { "three": "/mms-three/three.module.min.js", "three/addons/": "/mms-three/addons/" } }
+</script>
+</head>
+<body>
+<header>
+  <h1>SignCore · 文字 → 手语动画</h1>
+  <span class="tag">动画由 MMS-Player 合成</span>
+  <span class="tag">动作来自自录关键点（L0，未审核）</span>
+  <span class="tag" id="engine">检查服务…</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>输入</h2>
+    <textarea id="text">你好，同学们。上课了，先喝水。</textarea>
+    <div class="row">
+      <label>场景 <select id="scene"><option value="course">course</option><option value="pm">pm</option></select></label>
+      <button class="primary" id="go">生成并播放</button>
+    </div>
+    <div class="row cases" id="cases"></div>
+    <div id="status">首次合成一句约需十几秒（Blender 在后台运行），同一句再次生成会直接用缓存。</div>
+    <div class="meta" id="meta"></div>
+    <ul id="notes"></ul>
+  </section>
+
+  <section class="card">
+    <h2>手语面板</h2>
+    <div id="stage"><div id="overlay">正在加载 Gloria 数字人…</div></div>
+    <div id="subtitle" class="idle">还没有播放</div>
+    <div class="controls">
+      <button id="btnPlay" disabled>播放</button>
+      <button id="btnPause" disabled>暂停</button>
+      <button id="btnResume" disabled>继续</button>
+      <button id="btnStop" disabled>停止</button>
+      <button id="btnReplay" disabled>重播</button>
+      <div id="bar"><i></i></div>
+      <span id="clock">0.0 / 0.0 s</span>
+    </div>
+    <div id="chips"></div>
+    <div id="log"></div>
+  </section>
+</main>
+<p class="foot">动画引擎：MMS-Player（DFKI，GPL-3.0）；角色：Gloria（Charamel GmbH / DFKI，CC BY-NC-SA 4.0，仅限非商业用途）。
+这里证明的是"文字 → 词条 → 动作 → 播放"的工程链路；打法是否正确、聋人能否看懂，尚未验证。</p>
+
+<script type="module">
+import { MmsSignPlayer } from './mms-sign-player.js';
+
+const $ = (id) => document.getElementById(id);
+const REASON = {
+  not_in_vocab: '词表里没有这个词',
+  no_asset: '词表有，但还没录动作',
+  unverified_vocabulary: '收了词，但没有可靠打法',
+  no_mms_entry: '数字人词典里还没有这个词',
+};
+const player = new MmsSignPlayer($('stage'));
+const events = [];
+let last = null;          // 最近一次接口响应
+window.signcore = { player, events, get last() { return last; } };
+
+function log(type, extra = '') {
+  const t = player.time.toFixed(2);
+  events.push({ type, at: Date.now(), t: player.time, extra });
+  const line = document.createElement('div');
+  line.textContent = `[${new Date().toLocaleTimeString()}] t=${t}s ${type}${extra ? ' · ' + extra : ''}`;
+  $('log').prepend(line);
+}
+
+function setStatus(text, bad = false) {
+  $('status').textContent = text;
+  $('status').classList.toggle('bad', bad);
+}
+
+function syncButtons() {
+  const s = player.state;
+  const has = !!player.anim;
+  $('btnPlay').disabled = !has || s === 'playing' || s === 'paused';
+  $('btnPause').disabled = s !== 'playing';
+  $('btnResume').disabled = s !== 'paused';
+  $('btnStop').disabled = !has || s === 'stopped' || s === 'ready';
+  $('btnReplay').disabled = !has;
+}
+
+function showRow(row) {
+  const sub = $('subtitle');
+  document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', row && Number(c.dataset.seg) === row.seg));
+  if (!row || row.seg == null || !last) {
+    sub.className = 'idle';
+    sub.textContent = player.state === 'stopped' ? '已停止' : row && row.role === 'tail' ? '（本段结束）' : (row ? '准备…' : '还没有播放');
+    return;
+  }
+  const seg = last.segments[row.seg];
+  sub.className = '';
+  sub.textContent = seg.text;
+  if (row.role === 'missing') {
+    const tag = document.createElement('span');
+    tag.className = 'miss';
+    tag.textContent = '暂无手语动作：' + (REASON[row.reason] || row.reason);
+    sub.appendChild(tag);
+  }
+}
+
+player.addEventListener('loaded', (e) => log('loaded', `${e.detail.frames} 帧 · ${e.detail.duration.toFixed(2)}s` + (e.detail.missingBones.length ? ` · 角色缺骨骼 ${e.detail.missingBones.length}` : '')));
+player.addEventListener('statechange', (e) => { log('state', `${e.detail.prev} → ${e.detail.state}`); syncButtons(); });
+player.addEventListener('rowchange', (e) => {
+  const r = e.detail.row;
+  log('rowchange', r ? `#${e.detail.index} ${r.role} ${r.gloss}` + (r.seg != null && last ? ` 「${last.segments[r.seg].text}」` : '') : '—');
+  showRow(r);
+});
+player.addEventListener('timeupdate', (e) => {
+  const d = e.detail.duration || 1;
+  $('bar').firstElementChild.style.width = (100 * e.detail.time / d).toFixed(1) + '%';
+  $('clock').textContent = `${e.detail.time.toFixed(1)} / ${e.detail.duration.toFixed(1)} s`;
+});
+player.addEventListener('ended', (e) => { log('ended', `播放完成 ${e.detail.duration.toFixed(2)}s`); showRow({ role: 'tail' }); });
+
+$('btnPlay').onclick = () => { player.play(); log('cmd', 'play'); };
+$('btnPause').onclick = () => { player.pause(); log('cmd', 'pause'); };
+$('btnResume').onclick = () => { player.resume(); log('cmd', 'resume'); };
+$('btnStop').onclick = () => { player.stop(); log('cmd', 'stop'); showRow(null); };
+$('btnReplay').onclick = () => { player.replay(); log('cmd', 'replay'); };
+
+function renderSegments(res) {
+  const chips = $('chips');
+  chips.innerHTML = '';
+  const notes = $('notes');
+  notes.innerHTML = '';
+  const rowsBySeg = {};
+  (res.animation ? res.animation.rows : []).forEach((r) => { if (r.seg != null) rowsBySeg[r.seg] = r; });
+  res.segments.forEach((s, i) => {
+    const r = rowsBySeg[i];
+    const missing = r ? r.role === 'missing' : s.mode !== 'sign';
+    const reason = r && r.reason ? r.reason : s.reason;
+    const c = document.createElement('span');
+    c.className = 'chip ' + (missing ? 'missing' : 'sign');
+    c.dataset.seg = String(i);
+    c.textContent = s.text;
+    c.title = missing ? '暂无手语动作：' + (REASON[reason] || reason) : s.gloss.join(' ') + ' · ' + s.review_status;
+    chips.appendChild(c);
+    const li = document.createElement('li');
+    li.className = missing ? 'missing' : '';
+    li.textContent = missing ? `「${s.text}」暂无手语动作（${REASON[reason] || reason}）`
+                             : `「${s.text}」→ ${s.gloss.join(' ')}（${s.review_status}，自录未审核）`;
+    notes.appendChild(li);
+  });
+  const st = { full: '全部有手语', partial: '部分有手语', empty: '全部无手语' }[res.status] || res.status;
+  const nSign = (res.animation ? res.animation.rows : []).filter((r) => r.role === 'sign').length;
+  const nMiss = (res.animation ? res.animation.rows : []).filter((r) => r.role === 'missing').length;
+  $('meta').innerHTML = `状态 <b>${st}</b> · 手语 <b>${nSign}</b> 段 · 缺动作 <b>${nMiss}</b> 段` +
+    (res.animation ? ` · 动画 <b>${res.animation.seconds}s</b>（${res.animation.cached ? '缓存' : 'MMS-Player 合成 ' + (res.animation.render_ms / 1000).toFixed(1) + 's'}）` : '');
+}
+
+async function generate(text, scene) {
+  $('go').disabled = true;
+  player.stop();
+  setStatus('MMS-Player 合成中…');
+  log('request', text);
+  const t0 = performance.now();
+  try {
+    const r = await fetch('/v1/text-to-animation', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, scene }),
+    });
+    const res = await r.json();
+    if (!r.ok || !res.ok) throw new Error((res.error && res.error.message) || 'HTTP ' + r.status);
+    last = res;
+    renderSegments(res);
+    if (!res.animation) {
+      setStatus('数字人动画不可用：' + res.animation_error.message + '\n下方仍列出每段文字及原因。', true);
+      log('animation_error', res.animation_error.code);
+      return;
+    }
+    setStatus(`已生成（${((performance.now() - t0) / 1000).toFixed(1)}s）。`);
+    await player.load(res.animation.url, res.animation.rows);
+    $('overlay').style.display = 'none';
+    player.play();
+  } catch (e) {
+    setStatus('生成失败：' + e.message, true);
+    log('error', e.message);
+  } finally {
+    $('go').disabled = false;
+  }
+}
+
+$('go').onclick = () => generate($('text').value.trim(), $('scene').value);
+
+(async () => {
+  try {
+    const h = await (await fetch('/v1/health')).json();
+    $('engine').textContent = h.mms && h.mms.available ? `MMS-Player 就绪 · 词典 ${h.mms.glosses} 个词条` : 'MMS-Player 不可用';
+    if (!h.mms || !h.mms.available) setStatus('MMS-Player 不可用：' + ((h.mms && h.mms.problems) || []).join('；'), true);
+  } catch (e) {
+    $('engine').textContent = '服务未启动';
+    setStatus('连不上服务：先运行 python whr-algorithm/server/mock_t2s.py（参数见 whr-algorithm/mms/README.md）', true);
+  }
+  try {
+    const cases = (await (await fetch('./mms-demo-cases.json')).json()).cases;
+    for (const c of cases) {
+      const b = document.createElement('button');
+      b.textContent = c.id + ' ' + c.title;
+      b.title = c.text;
+      b.onclick = () => { $('text').value = c.text; $('scene').value = c.scene; generate(c.text, c.scene); };
+      $('cases').appendChild(b);
+    }
+  } catch (e) { /* 用例清单可选 */ }
+  try {
+    await player.init();
+    $('overlay').textContent = '输入一句话，点「生成并播放」';
+  } catch (e) {
+    $('overlay').textContent = 'Gloria 加载失败：' + e.message;
+  }
+  syncButtons();
+})();
+</script>
+</body>
+</html>

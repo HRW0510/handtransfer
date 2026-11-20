@@ -1,0 +1,163 @@
+{
+  "source_dir": "C:\\Users\\whr\\handtransfer-dev\\whr-algorithm\\player\\samples",
+  "mms_player_dir": "D:\\handtransfer\\vendor\\MMS-Player-main",
+  "source_fps": 30.0,
+  "y_aspect": 0.5625,
+  "z_scale": 1.0,
+  "trim": true,
+  "glosses": [
+    {
+      "gloss": "HELLO",
+      "term_id": "C001",
+      "zh": "你好",
+      "file": "C001.json",
+      "source_sha256": "9e31c207de513ba379025991a55d3d4315d07fde066ba4bb5ef8bc50e64633fc",
+      "frames_source": 89,
+      "frames_trimmed_head": 0,
+      "frames": 89,
+      "seconds": 2.933,
+      "blend": "signs\\trimmed\\HELLO.blend"
+    },
+    {
+      "gloss": "THANKS",
+      "term_id": "C002",
+      "zh": "谢谢",
+      "file": "C002.json",
+      "source_sha256": "c40d745c4e3b2fab14a5a27f33a7bb7e85fa8df419a2bc8025c9d67f485c248a",
+      "frames_source": 89,
+      "frames_trimmed_head": 2,
+      "frames": 87,
+      "seconds": 2.867,
+      "blend": "signs\\trimmed\\THANKS.blend"
+    },
+    {
+      "gloss": "THANKS_VARIANT",
+      "term_id": "C003",
+      "zh": "感谢",
+      "file": "C003.json",
+      "source_sha256": "683b1b42256b415781f734bf43f841dc54feec3b4d9806684a3708bd1de6c313",
+      "frames_source": 89,
+      "frames_trimmed_head": 7,
+      "frames": 82,
+      "seconds": 2.7,
+      "blend": "signs\\trimmed\\THANKS_VARIANT.blend"
+    },
+    {
+      "gloss": "SORRY",
+      "term_id": "C004",
+      "zh": "对不起",
+      "file": "C004.json",
+      "source_sha256": "eac9a6ff6ba34c45994ef4715dfc5b9b1f4f7354a2a50b6ad7c92c953e051d2f",
+      "frames_source": 89,
+      "frames_trimmed_head": 10,
+      "frames": 79,
+      "seconds": 2.6,
+      "blend": "signs\\trimmed\\SORRY.blend"
+    },
+    {
+      "gloss": "NEVER_MIND",
+      "term_id": "C005",
+      "zh": "没关系",
+      "file": "C005.json",
+      "source_sha256": "fd179f2d50dd795f8a84588b9f6178eb5cc7bf0de1dcbf291f5992e016af2384",
+      "frames_source": 89,
+      "frames_trimmed_head": 0,
+      "frames": 89,
+      "seconds": 2.933,
+      "blend": "signs\\trimmed\\NEVER_MIND.blend"
+    },
+    {
+      "gloss": "YOURE_WELCOME",
+      "term_id": "C006",
+      "zh": "不客气",
+      "file": "C006.json",
+      "source_sha256": "2e372d685393fa4d32685e825960bf3920c620b0c0416a487ae98b2d5bc82c6a",
+      "frames_source": 88,
+      "frames_trimmed_head": 3,
+      "frames": 85,
+      "seconds": 2.8,
+      "blend": "signs\\trimmed\\YOURE_WELCOME.blend"
+    },
+    {
+      "gloss": "YOURE_WELCOME_2",
+      "term_id": "C007",
+      "zh": "不客气",
+      "file": "C007.json",
+      "source_sha256": "1716c47b8c8c39c37cb1c15bfe90cef753a4894e2a5bbc1a6a0a3cb2858ca699",
+      "frames_source": 89,
+      "frames_trimmed_head": 4,
+      "frames": 85,
+      "seconds": 2.8,
+      "blend": "signs\\trimmed\\YOURE_WELCOME_2.blend"
+    },
+    {
+      "gloss": "GOODBYE",
+      "term_id": "C008",
+      "zh": "再见",
+      "file": "C008.json",
+      "source_sha256": "4331474d9fd8763c617300f24c42dcbc8d559dbdc7bfb7046f8a8f3a8238e8e4",
+      "frames_source": 88,
+      "frames_trimmed_head": 9,
+      "frames": 79,
+      "seconds": 2.6,
+      "blend": "signs\\trimmed\\GOODBYE.blend"
+    },
+    {
+      "gloss": "EAT",
+      "term_id": "C009",
+      "zh": "吃饭",
+      "file": "C009.json",
+      "source_sha256": "2ac804521108c443f0f13b61cf598f9ffa1acab944c12d2d0fd9580413adcb84",
+      "frames_source": 89,
+      "frames_trimmed_head": 9,
+      "frames": 80,
+      "seconds": 2.633,
+      "blend": "signs\\trimmed\\EAT.blend"
+    },
+    {
+      "gloss": "DRINK",
+      "term_id": "C010",
+      "zh": "喝水",
+      "file": "C010.json",
+      "source_sha256": "0bfb9802f91455ea216727398ae53afee9cb1f1e00632e1993d35733d2f416a4",
+      "frames_source": 89,
+      "frames_trimmed_head": 8,
+      "frames": 81,
+      "seconds": 2.667,
+      "blend": "signs\\trimmed\\DRINK.blend"
+    },
+    {
+      "gloss": "CLASS_START",
+      "term_id": "C011",
+      "zh": "上课",
+      "file": "C011.json",
+      "source_sha256": "03c8f04829cdb9f7961f43c9fe016c2e42429b095dc2a3626d6b8c58a2b080fd",
+      "frames_source": 89,
+      "frames_trimmed_head": 39,
+      "frames": 50,
+      "seconds": 1.633,
+      "blend": "signs\\trimmed\\CLASS_START.blend"
+    },
+    {
+      "gloss": "CLASS_END",
+      "term_id": "C012",
+      "zh": "下课",
+      "file": "C012.json",
+      "source_sha256": "5a869dbaa2ffb5576faaba5e3ba6a397d16edf7475cdf5029acb59eb3e0434cd",
+      "frames_source": 89,
+      "frames_trimmed_head": 6,
+      "frames": 83,
+      "seconds": 2.733,
+      "blend": "signs\\trimmed\\CLASS_END.blend"
+    },
+    {
+      "gloss": "REST",
+      "term_id": "",
+      "zh": "（静止姿态）",
+      "file": "C002#frame0",
+      "frames": 15,
+      "seconds": 0.467,
+      "blend": "signs\\trimmed\\REST.blend"
+    }
+  ]
+}

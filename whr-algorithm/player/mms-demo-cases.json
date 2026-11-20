@@ -1,0 +1,33 @@
+{
+  "note": "V0.1 固定演示用例。演示页（mms-demo.html）与回归脚本（whr-algorithm/mms/run_cases.py）共用这一份。expect 是工程链路的预期，不代表打法正确。",
+  "cases": [
+    {
+      "id": "V01-A",
+      "title": "全部有动作",
+      "scene": "course",
+      "text": "你好，谢谢。再见。",
+      "expect": {"status": "full", "signs": ["HELLO", "THANKS", "GOODBYE"], "missing": 0}
+    },
+    {
+      "id": "V01-B",
+      "title": "部分缺词（课堂开场）",
+      "scene": "course",
+      "text": "你好，同学们。上课了，先喝水。",
+      "expect": {"status": "partial", "signs": ["HELLO", "CLASS_START", "DRINK"], "missing": 3}
+    },
+    {
+      "id": "V01-C",
+      "title": "道歉与回应（含否定句式）",
+      "scene": "course",
+      "text": "对不起，我没听清。没关系。",
+      "expect": {"status": "partial", "signs": ["SORRY", "NEVER_MIND"], "missing": 1}
+    },
+    {
+      "id": "V01-D",
+      "title": "全部缺词（课件原句）",
+      "scene": "course",
+      "text": "点击提交按钮，系统会生成一份缺陷报告。",
+      "expect": {"status": "empty", "signs": [], "missing": 2}
+    }
+  ]
+}

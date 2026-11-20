@@ -97,3 +97,9 @@ _nmm-check.html
 
 # 第三方仓库（体积大，按需下载，不入库）
 vendor/MMS-Player-main/
+
+# MMS-Player 词典与合成缓存（由 whr-algorithm/mms/kp2gloria.py 与服务端生成，可随时重建）
+whr-algorithm/mms/dictionary/
+whr-algorithm/mms/out/
+# vendor/ 下的第三方源码与下载包都不入库（此前只忽略了解压目录，mms.tar.gz 仍会被 git add 带进来）
+vendor/

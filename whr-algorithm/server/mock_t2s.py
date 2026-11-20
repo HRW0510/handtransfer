@@ -35,6 +35,9 @@ MEDIA = ROOT / "media"                          # whr-algorithm/server/media/<sc
 SAMPLES = REPO / "whr-algorithm" / "player" / "samples"   # 骨架动作 JSON（export_skeleton.py 的产物）
 PLAYER = REPO / "whr-algorithm" / "player"                # 播放器 JS 与示例页
 HOST_DEMO = REPO / "whr-algorithm" / "host-demo"          # 模拟宿主页（进杰接之前用来演练）
+sys.path.insert(0, str(REPO / "whr-algorithm" / "mms"))
+from bridge import MmsBridge, MmsError  # noqa: E402  文字 → MMS-Player 动画
+BRIDGE: MmsBridge | None = None                           # main() 里按命令行配置
 SCENES = ("course", "pm")
 REVIEW_LEVELS = ("L0", "L1", "L2", "L3")
 MIME = {
@@ -46,6 +49,8 @@ MIME = {
     ".png": "image/png",
     ".jpg": "image/jpeg",
     ".svg": "image/svg+xml",
+    ".glb": "model/gltf-binary",
+    ".csv": "text/csv; charset=utf-8",
 }
 
 # 标点切句；保留标点便于展示
@@ -341,12 +346,21 @@ class Handler(BaseHTTPRequestHandler):
             # 只数真正能播的动作（顶层 *.json，排除 manifest）；_demo/ 是合成演示数据，不算
             skeleton = (sum(1 for p in SAMPLES.glob("*.json") if p.name != "manifest.json")
                         if SAMPLES.exists() else 0)
+            mms = BRIDGE.status() if BRIDGE else {"available": False, "problems": ["未配置"], "glosses": []}
             return self._json(200, {
                 "ok": True, "version": "0.2.0", "schema": "t2s/0.2",
                 "scenes": list(SCENES), "signs_loaded": counts,
                 "assets": {"skeleton": skeleton, "video": media},
+                "mms": {"available": mms["available"], "problems": mms["problems"],
+                        "glosses": len(mms["glosses"])},
             })
-        for prefix, base in (("/player/", PLAYER), ("/host-demo/", HOST_DEMO), ("/media/", MEDIA)):
+        statics = [("/player/", PLAYER), ("/host-demo/", HOST_DEMO), ("/media/", MEDIA)]
+        if BRIDGE:
+            statics += [("/mms-out/", BRIDGE.out_dir), ("/mms-three/", BRIDGE.three_dir)]
+            glb = BRIDGE.character_glb
+            if glb and path == "/mms-character/gloria.glb":
+                return self._static_from(glb.parent, glb.name, "/mms-character/")
+        for prefix, base in statics:
             if path.startswith(prefix):
                 return self._static_from(base, path[len(prefix):], prefix)
         if path in ("/", "/host-demo"):
@@ -386,7 +400,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path != "/v1/text-to-sign":
+        if path not in ("/v1/text-to-sign", "/v1/text-to-animation"):
             return self._err(404, "not_found", f"没有这个接口：{path}")
         length = int(self.headers.get("Content-Length") or 0)
         if length > 64 * 1024:
@@ -409,6 +423,9 @@ class Handler(BaseHTTPRequestHandler):
         if len(text) > 2000:
             return self._err(400, "bad_request", "text 超过 2000 字")
 
+        if path == "/v1/text-to-animation":
+            return self._animation(text, scene, max_seg)
+
         key = req_id or None
         if key and key in CACHE:
             ts, cached = CACHE[key]
@@ -424,17 +441,43 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(200, out)
 
 
+    def _animation(self, text: str, scene: str, max_seg: float):
+        """文字 → 片段 → MMS-Player 动画。动画不可用时照样返回片段，前端退成纯字幕。"""
+        out = translate(text, scene, max_seg)
+        try:
+            if BRIDGE is None:
+                raise MmsError("mms_unavailable", "服务启动时没有配置 MMS-Player")
+            out["animation"] = BRIDGE.realize(out["segments"])
+        except MmsError as e:
+            out["animation"] = None
+            out["animation_error"] = {"code": e.code, "message": e.message}
+        return self._json(200, out)
+
+
 def main():
+    global BRIDGE
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--blender-exe", default=None, help="Blender 4.2 LTS 可执行文件（默认读环境变量 BLENDER_EXE）")
+    ap.add_argument("--mms-player-dir", default=None, help="MMS-Player 目录（默认 MMS_PLAYER_DIR 或 <仓库>/vendor/MMS-Player-main）")
+    ap.add_argument("--mms-dict-dir", default=None, help="kp2gloria.py 生成的词典（默认 whr-algorithm/mms/dictionary）")
+    ap.add_argument("--mms-out-dir", default=None, help="合成结果缓存（默认 whr-algorithm/mms/out）")
     args = ap.parse_args()
+    BRIDGE = MmsBridge(blender_exe=args.blender_exe, mms_player_dir=args.mms_player_dir,
+                       dictionary_dir=args.mms_dict_dir, out_dir=args.mms_out_dir)
 
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"[OK] 服务已启动 / listening on {args.host}:{args.port}", flush=True)
     print(f"  宿主演示 : http://{args.host}:{args.port}/host-demo/", flush=True)
     print(f"  播放器   : http://{args.host}:{args.port}/player/skeleton-demo.html", flush=True)
     print(f"  接口自检 : http://{args.host}:{args.port}/v1/health", flush=True)
+    st = BRIDGE.status()
+    if st["available"]:
+        print(f"  数字人   : http://{args.host}:{args.port}/player/mms-demo.html"
+              f"（MMS-Player，词典 {len(st['glosses'])} 个词条）", flush=True)
+    else:
+        print("  数字人   : 不可用 —— " + "；".join(st["problems"]), flush=True)
     print("  Ctrl+C 停止", flush=True)
     try:
         srv.serve_forever()

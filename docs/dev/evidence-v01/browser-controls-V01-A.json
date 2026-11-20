@@ -1,0 +1,19 @@
+{
+  "case": "V01-A 你好，谢谢。再见。",
+  "page": "http://127.0.0.1:8123/player/mms-demo.html",
+  "browser": "Claude Browser 预览窗格（Chromium），视口 1440x900",
+  "script": "play 1.5s → pause 1s → resume 1.2s → stop 1.5s → replay 并等待 ended",
+  "result": {
+    "afterPlay": {"state": "playing", "t": 1.48},
+    "pauseHeld": {"state": "paused", "t0": 1.483, "t1": 1.483, "frozen": true},
+    "afterResume": {"state": "playing", "t": 2.68, "advanced": true},
+    "afterStop": {"state": "stopped", "t": 0, "rowEventsAfterStop": 0},
+    "replayEnded": {"state": "ended", "wallSeconds": 10.84, "duration": 10.83},
+    "eventSequence": [
+      "state:stopped → playing", "rowchange:#1 sign HELLO 「你好」", "state:playing → paused",
+      "state:paused → playing", "state:playing → stopped", "rowchange:#0 lead REST",
+      "state:stopped → playing", "rowchange:#1 sign HELLO 「你好」", "rowchange:#2 sign THANKS 「谢谢」",
+      "rowchange:#3 sign GOODBYE 「再见」", "rowchange:#4 tail REST", "state:playing → ended", "ended:播放完成 10.83s"
+    ]
+  }
+}
