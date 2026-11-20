@@ -1,0 +1,24 @@
+{
+  "listArgs": [
+    "-B",
+    "D:\\AI\\hand\\cjj-course\\platform\\deploy\\090a\\..\\..\\server\\spikes\\local_stt_060a\\local_stt.py",
+    "--list-devices"
+  ],
+  "deviceArgs": [
+    "-B",
+    "D:\\AI\\hand\\cjj-course\\platform\\deploy\\090a\\..\\..\\server\\spikes\\local_stt_060a\\relay_to_classroom.py",
+    "--base-url",
+    "http://127.0.0.1:61853",
+    "--classroom",
+    "2b81b607-d0d8-417a-9469-e44bb8829413",
+    "--model-dir",
+    "C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror",
+    "--device",
+    0,
+    "--seconds",
+    140,
+    "--gain",
+    "1"
+  ],
+  "passed": true
+}
