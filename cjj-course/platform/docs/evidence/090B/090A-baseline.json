@@ -1,0 +1,226 @@
+{
+  "project": "cjj-090a-2bbcc083a05942939715e3518165b84f",
+  "base": "http://127.0.0.1:56319",
+  "errors": [],
+  "seed": {
+    "classroom": "c3921262-682e-4433-ad40-6836f3291a2f",
+    "teacher": "teacher-010c",
+    "student": "student-010c",
+    "migration": "050e_001",
+    "storage_scope": "050d-91db39da37e37ecfe577aec4acb40d60-"
+  },
+  "ps": "{\"Command\":\"\\\"python -m scripts.d…\\\"\",\"CreatedAt\":\"2026-11-07 00:20:10 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"60a55e4eecfa\",\"Image\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-api\",\"Labels\":\"desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090a-2bbcc083a05942939715e3518165b84f\\\\runtime-password,desktop.docker.io/mounts/0/Target=/run/secrets/runtime_password,desktop.docker.io/ports.scheme=v2,com.docker.compose.container-number=1,com.docker.compose.depends_on=init:service_completed_successfully:false,db:service_healthy:false,com.docker.compose.project=cjj-090a-2bbcc083a05942939715e3518165b84f,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,com.docker.compose.service=api,com.docker.compose.version=5.6.1,desktop.docker.io/mounts/0/SourceKind=hostFile,com.docker.compose.config-hash=c4ae08f507eab3bffcce31e44ba51c81a69a81182c40bde3b1cbc29a608672b2,com.docker.compose.image=sha256:773bc1871b81cf9590fc85ebe02cfa3e0f4f67795f71820e94c231e9f75cc64d,com.docker.compose.oneoff=False\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,cjj-090a-2bbcc…,cjj-090a-2bbcc…\",\"Name\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-api-1\",\"Names\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-api-1\",\"Networks\":\"cjj-090a-2bbcc083a05942939715e3518165b84f_backend\",\"Ports\":\"\",\"Project\":\"cjj-090a-2bbcc083a05942939715e3518165b84f\",\"Publishers\":[],\"RunningFor\":\"10 seconds ago\",\"Service\":\"api\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 4 seconds (healthy)\"}\n{\"Command\":\"\\\"docker-entrypoint.s…\\\"\",\"CreatedAt\":\"2026-11-07 00:20:10 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"bec9ede3dcce\",\"Image\":\"postgres:16-bookworm\",\"Labels\":\"com.docker.compose.service=db,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090a-2bbcc083a05942939715e3518165b84f\\\\admin-password,desktop.docker.io/mounts/0/SourceKind=hostFile,com.docker.compose.config-hash=e2157563b92f1647787d87daeacc5707cd830d9e365fa20ad3548ad110fc666d,com.docker.compose.project=cjj-090a-2bbcc083a05942939715e3518165b84f,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.version=5.6.1,desktop.docker.io/mounts/0/Target=/run/secrets/admin_password,desktop.docker.io/ports.scheme=v2,com.docker.compose.container-number=1,com.docker.compose.depends_on=,com.docker.compose.image=sha256:5983db9a9c6ad225a48a46cfe2e03e6680b1826662befd0465eb05b34cb1c64e,com.docker.compose.oneoff=False,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,cjj-090a-2bbcc…,cjj-090a-2bbcc…\",\"Name\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-db-1\",\"Names\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-db-1\",\"Networks\":\"cjj-090a-2bbcc083a05942939715e3518165b84f_backend\",\"Ports\":\"5432/tcp\",\"Project\":\"cjj-090a-2bbcc083a05942939715e3518165b84f\",\"Publishers\":[{\"URL\":\"\",\"TargetPort\":5432,\"PublishedPort\":0,\"Protocol\":\"tcp\"}],\"RunningFor\":\"10 seconds ago\",\"Service\":\"db\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 9 seconds (healthy)\"}\n{\"Command\":\"\\\"python -m scripts.d…\\\"\",\"CreatedAt\":\"2026-11-07 00:20:10 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"\",\"ID\":\"a588b5489043\",\"Image\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-init\",\"Labels\":\"desktop.docker.io/mounts/0/Target=/run/secrets/admin_password,com.docker.compose.container-number=1,com.docker.compose.depends_on=db:service_healthy:false,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,desktop.docker.io/mounts/1/Target=/run/secrets/runtime_password,desktop.docker.io/ports.scheme=v2,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090a-2bbcc083a05942939715e3518165b84f\\\\admin-password,desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/mounts/1/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090a-2bbcc083a05942939715e3518165b84f\\\\runtime-password,com.docker.compose.config-hash=c91192cc4486e23588a5683dfd29e2b9ae9d667abf7f38861b18435f3d9ae00a,com.docker.compose.project=cjj-090a-2bbcc083a05942939715e3518165b84f,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.service=init,com.docker.compose.version=5.6.1,com.docker.compose.image=sha256:12027bf8a45383078991e7bd78113f6c351302130c62a18249d506e1dbd42048,com.docker.compose.oneoff=False,desktop.docker.io/mounts/1/SourceKind=hostFile\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,/run/desktop/m…,cjj-090a-2bbcc…,cjj-090a-2bbcc…\",\"Name\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-init-1\",\"Names\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-init-1\",\"Networks\":\"cjj-090a-2bbcc083a05942939715e3518165b84f_backend\",\"Ports\":\"\",\"Project\":\"cjj-090a-2bbcc083a05942939715e3518165b84f\",\"Publishers\":[],\"RunningFor\":\"10 seconds ago\",\"Service\":\"init\",\"Size\":\"0B\",\"State\":\"exited\",\"Status\":\"Exited (0) 5 seconds ago\"}\n{\"Command\":\"\\\"/docker-entrypoint.…\\\"\",\"CreatedAt\":\"2026-11-07 00:20:10 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"\",\"ID\":\"d0d7f03c3fdb\",\"Image\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-web\",\"Labels\":\"com.docker.compose.depends_on=api:service_healthy:false,com.docker.compose.project=cjj-090a-2bbcc083a05942939715e3518165b84f,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,com.docker.compose.version=5.6.1,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/8080/tcp=127.0.0.1:56319,com.docker.compose.image=sha256:3477a1b0c174bccd548bf2a8d5d578b1b010a4c696b323ab1258266a8fd81545,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.service=web,maintainer=NGINX Docker Maintainers \\u003cdocker-maint@nginx.com\\u003e,com.docker.compose.config-hash=31939c54206fea86e6cfa0197800471524b675211ee5e8e353ff89aa348310d0,com.docker.compose.container-number=1\",\"LocalVolumes\":\"0\",\"Mounts\":\"\",\"Name\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-web-1\",\"Names\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-web-1\",\"Networks\":\"cjj-090a-2bbcc083a05942939715e3518165b84f_backend,cjj-090a-2bbcc083a05942939715e3518165b84f_frontend\",\"Ports\":\"127.0.0.1:56319-\\u003e8080/tcp\",\"Project\":\"cjj-090a-2bbcc083a05942939715e3518165b84f\",\"Publishers\":[{\"URL\":\"127.0.0.1\",\"TargetPort\":8080,\"PublishedPort\":56319,\"Protocol\":\"tcp\"}],\"RunningFor\":\"10 seconds ago\",\"Service\":\"web\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 2 seconds\"}\n{\"Command\":\"\\\"python -m scripts.d…\\\"\",\"CreatedAt\":\"2026-11-07 00:20:10 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"\",\"ID\":\"a0c45bbcb92c\",\"Image\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-worker\",\"Labels\":\"desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=8abac2d781055ba9050cd0ce09fa37bfffa290b13153ddec22d73d9f00060a73,com.docker.compose.container-number=1,com.docker.compose.depends_on=db:service_healthy:false,init:service_completed_successfully:false,com.docker.compose.image=sha256:1882c1bd01b68470e74e2a7da9ab49bd5624595b6fb241e93848522d74ef202e,com.docker.compose.oneoff=False,com.docker.compose.project=cjj-090a-2bbcc083a05942939715e3518165b84f,com.docker.compose.project.config_files=D:\\\\AI\\\\hand\\\\cjj-course\\\\compose.yaml,com.docker.compose.project.working_dir=D:\\\\AI\\\\hand\\\\cjj-course,com.docker.compose.service=worker,com.docker.compose.version=5.6.1,desktop.docker.io/mounts/0/Source=D:\\\\AI\\\\hand\\\\cjj-course\\\\.demo090a\\\\cjj-090a-2bbcc083a05942939715e3518165b84f\\\\runtime-password,desktop.docker.io/mounts/0/SourceKind=hostFile,desktop.docker.io/mounts/0/Target=/run/secrets/runtime_password\",\"LocalVolumes\":\"2\",\"Mounts\":\"/run/desktop/m…,cjj-090a-2bbcc…,cjj-090a-2bbcc…\",\"Name\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-worker-1\",\"Names\":\"cjj-090a-2bbcc083a05942939715e3518165b84f-worker-1\",\"Networks\":\"cjj-090a-2bbcc083a05942939715e3518165b84f_backend\",\"Ports\":\"\",\"Project\":\"cjj-090a-2bbcc083a05942939715e3518165b84f\",\"Publishers\":[],\"RunningFor\":\"10 seconds ago\",\"Service\":\"worker\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 4 seconds\"}",
+  "engine": "29.9.2",
+  "compose": "5.6.1",
+  "edge": "156.0.4314.58",
+  "browser": {
+    "writes": [
+      {
+        "path": "/classrooms/c3921262-682e-4433-ad40-6836f3291a2f/start",
+        "status": 200
+      },
+      {
+        "path": "/classrooms/c3921262-682e-4433-ad40-6836f3291a2f/page",
+        "status": 200
+      },
+      {
+        "path": "/classrooms/c3921262-682e-4433-ad40-6836f3291a2f/quizzes/publish",
+        "status": 200
+      },
+      {
+        "path": "/classrooms/c3921262-682e-4433-ad40-6836f3291a2f/quizzes/close",
+        "status": 200
+      },
+      {
+        "path": "/classrooms/c3921262-682e-4433-ad40-6836f3291a2f/feedback",
+        "status": 201
+      },
+      {
+        "path": "/lessons/demo045-lesson/ppt-imports",
+        "status": 202
+      },
+      {
+        "path": "/lessons/demo045-lesson/classrooms",
+        "status": 201
+      },
+      {
+        "path": "/lessons/demo045-lesson/ppt-imports",
+        "status": 202
+      }
+    ],
+    "links": {
+      "Teacher": "http://127.0.0.1:56319/?user=teacher-010c&classroom=c3921262-682e-4433-ad40-6836f3291a2f",
+      "Student": "http://127.0.0.1:56319/?user=student-010c&classroom=c3921262-682e-4433-ad40-6836f3291a2f"
+    },
+    "queued": {
+      "id": "d0a063ba-c5dd-41b5-8c25-3d96bac24b46",
+      "version": 1,
+      "created_at": "2026-11-06T16:20:33.720818+00:00",
+      "updated_at": "2026-11-06T16:20:33.720818+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "ae92bd86-1e37-4ff3-a87d-2e80380e1ab5",
+      "status": "queued",
+      "deck_id": "02a61474-df1d-41bf-8676-0bbc05458214",
+      "deck_version": 1,
+      "ppt_page_ids": [],
+      "error_code": null
+    },
+    "ready": {
+      "id": "d0a063ba-c5dd-41b5-8c25-3d96bac24b46",
+      "version": 3,
+      "created_at": "2026-11-06T16:20:33.720818+00:00",
+      "updated_at": "2026-11-06T16:20:34.360714+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "ae92bd86-1e37-4ff3-a87d-2e80380e1ab5",
+      "status": "ready",
+      "deck_id": "02a61474-df1d-41bf-8676-0bbc05458214",
+      "deck_version": 1,
+      "ppt_page_ids": [
+        "2a111c5c-b085-49c5-9adb-6e17e459e566",
+        "f38c079d-09da-42e2-aa7e-0bb4698b64ee"
+      ],
+      "error_code": null
+    },
+    "file": {
+      "id": "ae92bd86-1e37-4ff3-a87d-2e80380e1ab5",
+      "version": 1,
+      "created_at": "2026-11-06T16:20:33.720818+00:00",
+      "updated_at": "2026-11-06T16:20:33.720818+00:00",
+      "lesson_id": "demo045-lesson",
+      "filename": "fixture.pptx",
+      "media_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size_bytes": 21994,
+      "sha256": "81a1e8a50cc3216f79ac02e3fee8b3c0d7a19a1dcbd124ac18ff20cfea09add5"
+    },
+    "feedback": {
+      "id": "9ee12e3f-e9eb-494d-a9db-6d3b4594e346",
+      "version": 1,
+      "created_at": "2026-11-06T16:20:30.149381+00:00",
+      "updated_at": "2026-11-06T16:20:30.149381+00:00",
+      "classroom_id": "c3921262-682e-4433-ad40-6836f3291a2f",
+      "author_id": "student-010c",
+      "ppt_page_id": "demo045-page2",
+      "caption_id": null,
+      "caption_text_version": null,
+      "term_id": null,
+      "term_version": null,
+      "type": "other",
+      "text": "090A 复验：学生已看到翻页和小测。",
+      "status": "open",
+      "resolution": null,
+      "resolved_by": null
+    },
+    "newRoom": {
+      "id": "e46962a5-fea9-4d8b-b377-69187da79ac9",
+      "version": 0,
+      "created_at": "2026-11-06T16:20:41.838574+00:00",
+      "updated_at": "2026-11-06T16:20:41.838574+00:00",
+      "lesson_id": "demo045-lesson",
+      "teacher_id": "teacher-010c",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "f38c079d-09da-42e2-aa7e-0bb4698b64ee",
+      "term_pack_id": "7b020a1f-fa67-4c69-8513-c3829d0da63a",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "02a61474-df1d-41bf-8676-0bbc05458214",
+      "deck_version": 1
+    },
+    "created": {
+      "classroom_id": "e46962a5-fea9-4d8b-b377-69187da79ac9",
+      "course_id": "demo045-course",
+      "lesson_id": "demo045-lesson",
+      "status": "not_started",
+      "started_at": null,
+      "ended_at": null,
+      "current_ppt_page_id": "f38c079d-09da-42e2-aa7e-0bb4698b64ee",
+      "term_pack_id": "7b020a1f-fa67-4c69-8513-c3829d0da63a",
+      "active_quiz_id": null,
+      "active_quiz_version": null,
+      "active_publication_id": null,
+      "deck_id": "02a61474-df1d-41bf-8676-0bbc05458214",
+      "deck_version": 1,
+      "version": 0,
+      "last_seq": 0,
+      "term_usage": [],
+      "active_quiz": null,
+      "captions": []
+    },
+    "pack": {
+      "id": "7b020a1f-fa67-4c69-8513-c3829d0da63a",
+      "version": 1,
+      "created_at": "2026-11-06T16:20:41.838574+00:00",
+      "updated_at": "2026-11-06T16:20:41.838574+00:00",
+      "classroom_id": "e46962a5-fea9-4d8b-b377-69187da79ac9",
+      "lesson_id": "demo045-lesson",
+      "frozen_at": "2026-11-06T16:20:41.838574+00:00",
+      "entries": []
+    },
+    "newStudentLink": "http://127.0.0.1:56319/?user=student-010c&classroom=e46962a5-fea9-4d8b-b377-69187da79ac9"
+  },
+  "limits": {
+    "appLimit": 413,
+    "proxyLimit": 413,
+    "receiveTimeout": {
+      "status": 400,
+      "body": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"BAD_REQUEST\",\"request_id\":\"f5de4cf1-423d-4f1c-9d0b-8f9b0be5bbd8\",\"details\":{}}}",
+      "elapsed": 30037
+    }
+  },
+  "recreation": {
+    "dbBefore": "bec9ede3dccea5475727ed9a31053cef136d39e3a0ae42b47637f18ac24cfa63",
+    "dbAfter": "b8a2b5e88c5262bb439d8b951b31b7c37f007728f1fcb2c0d174c69004f1eb6a",
+    "pending": {
+      "id": "39420ec7-f763-4106-b60c-79bba32a8b3e",
+      "version": 1,
+      "created_at": "2026-11-06T16:21:31.675721+00:00",
+      "updated_at": "2026-11-06T16:21:31.675721+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "3d596da7-e6f5-4abf-8f19-982d9c994865",
+      "status": "queued",
+      "deck_id": "02a61474-df1d-41bf-8676-0bbc05458214",
+      "deck_version": 2,
+      "ppt_page_ids": [],
+      "error_code": null
+    },
+    "finalTask": {
+      "id": "39420ec7-f763-4106-b60c-79bba32a8b3e",
+      "version": 3,
+      "created_at": "2026-11-06T16:21:31.675721+00:00",
+      "updated_at": "2026-11-06T16:21:48.422402+00:00",
+      "lesson_id": "demo045-lesson",
+      "file_id": "3d596da7-e6f5-4abf-8f19-982d9c994865",
+      "status": "ready",
+      "deck_id": "02a61474-df1d-41bf-8676-0bbc05458214",
+      "deck_version": 2,
+      "ppt_page_ids": [
+        "c1bb10a3-ab13-4c3c-987b-cafc1c4b4644",
+        "87ddc933-fd50-4888-8f0b-68d637b4ae57"
+      ],
+      "error_code": null
+    },
+    "preservedFile": {
+      "id": "3d596da7-e6f5-4abf-8f19-982d9c994865",
+      "version": 1,
+      "created_at": "2026-11-06T16:21:31.675721+00:00",
+      "updated_at": "2026-11-06T16:21:31.675721+00:00",
+      "lesson_id": "demo045-lesson",
+      "filename": "fixture.pptx",
+      "media_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size_bytes": 21994,
+      "sha256": "81a1e8a50cc3216f79ac02e3fee8b3c0d7a19a1dcbd124ac18ff20cfea09add5"
+    },
+    "seed": {
+      "classroom": "c3921262-682e-4433-ad40-6836f3291a2f",
+      "teacher": "teacher-010c",
+      "student": "student-010c",
+      "migration": "050e_001",
+      "storage_scope": "050d-91db39da37e37ecfe577aec4acb40d60-"
+    },
+    "feedbackPreserved": true
+  },
+  "passed": true,
+  "cleanup": true
+}

@@ -1,0 +1,102 @@
+name: cjj-demo
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: platform/deploy/090a/backend.Dockerfile
+  networks: [backend]
+
+x-runtime: &runtime
+  <<: *backend
+  environment: &runtime-environment
+    CLASSROOM_ENV: development
+    CLASSROOM_DEV_IDENTITY: "true"
+    CLASSROOM_PPTX_STORAGE_ROOT: /var/lib/classroom-pptx
+  secrets: [runtime_password]
+  volumes:
+    - pg-socket:/var/run/postgresql:ro
+    - pptx-data:/var/lib/classroom-pptx
+  depends_on:
+    db:
+      condition: service_healthy
+    init:
+      condition: service_completed_successfully
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: classroom_admin
+      POSTGRES_DB: classroom_demo
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin_password
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
+    command: ["postgres", "-c", "unix_socket_directories=/var/run/postgresql", "-c", "log_min_error_statement=panic"]
+    secrets: [admin_password]
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - pg-socket:/var/run/postgresql
+    networks: [backend]
+    healthcheck:
+      # The entrypoint's temporary initialization server listens on sockets only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "classroom_admin", "-d", "classroom_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  init:
+    <<: *backend
+    command: ["init"]
+    secrets: [admin_password, runtime_password]
+    volumes:
+      - pg-socket:/var/run/postgresql:ro
+      - pptx-data:/var/lib/classroom-pptx
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *runtime
+    command: ["api"]
+    environment:
+      <<: *runtime-environment
+      CLASSROOM_DEV_CAPTION_INGEST: "${CLASSROOM_DEV_CAPTION_INGEST:-false}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/readiness', timeout=3).close()"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+
+  worker:
+    <<: *runtime
+    command: ["worker"]
+    stop_grace_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: platform/deploy/090a/web.Dockerfile
+    ports:
+      - "127.0.0.1:${DEMO_WEB_PORT:-8080}:8080"
+    networks: [frontend, backend]
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  pg-data:
+  pptx-data:
+  pg-socket:
+
+secrets:
+  admin_password:
+    file: "${DEMO_SECRET_DIR:-.demo090a/cjj-demo}/admin-password"
+  runtime_password:
+    file: "${DEMO_SECRET_DIR:-.demo090a/cjj-demo}/runtime-password"
