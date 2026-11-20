@@ -192,6 +192,27 @@
 
       // 建立别名（标准名 → 资产里的真实骨骼名）
       this.alias = {};
+      // Gloria（MMS-Player / AVASAG 角色）专用别名：Bone_* + Finger{0..4}{seg}
+      if (this.bones['Bone_L_UpperArm'] || this.bones['Bone_Pelvis']) {
+        const G = {
+          Hips: 'Bone_Pelvis', Spine: 'Bone_Spine', Spine1: 'Bone_Spine1', Spine2: 'Bone_Spine2',
+          Neck: 'Bone_Neck', Head: 'Bone_Head',
+          LeftShoulder: 'Bone_L_Clavicle', LeftArm: 'Bone_L_UpperArm', LeftForeArm: 'Bone_L_Forearm', LeftHand: 'Bone_L_Hand',
+          RightShoulder: 'Bone_R_Clavicle', RightArm: 'Bone_R_UpperArm', RightForeArm: 'Bone_R_Forearm', RightHand: 'Bone_R_Hand',
+          LeftUpLeg: 'Bone_L_Thigh', LeftLeg: 'Bone_L_Calf', LeftFoot: 'Bone_L_Foot',
+          RightUpLeg: 'Bone_R_Thigh', RightLeg: 'Bone_R_Calf', RightFoot: 'Bone_R_Foot',
+        };
+        const FING = [['Thumb', 0], ['Index', 1], ['Middle', 2], ['Ring', 3], ['Pinky', 4]];
+        ['Left', 'Right'].forEach((side) => {
+          const pre = side === 'Left' ? 'Bone_L_Finger' : 'Bone_R_Finger';
+          FING.forEach(([canon, idx]) => {
+            const segs = ['', '1', '2', '3'].map((tail) => pre + idx + tail);
+            segs.slice(0, 3).forEach((nm, i) => { G[side + 'Hand' + canon + (i + 1)] = nm; });
+          });
+        });
+        Object.keys(G).forEach((k) => { if (this.bones[G[k]]) this.alias[k] = G[k]; });
+      }
+
       // 手指：LeftHandIndex1 → L_Index1 / R_Pinky3 / HandMid2 …
       [['Left', 'L'], ['Right', 'R']].forEach(([side, pre]) => {
         [['Thumb', 'Thumb'], ['Index', 'Index'], ['Middle', 'Mid'], ['Ring', 'Ring'], ['Pinky', 'Pinky']].forEach(([canon, short]) => {
@@ -399,10 +420,7 @@
         this._aim('Spine1', (neck ? neck.clone().sub(hips) : null) || new T.Vector3(0, 1, 0));
         this._aim('Spine2', (neck ? neck.clone().sub(hips) : null) || new T.Vector3(0, 1, 0));
       }
-      if (neck) {
-        const head = P('nose');
-        if (head) this._aim('Head', head.clone().sub(neck).normalize());
-      }
+      // 头部暂不 aim：不同角色头骨轴向差异大，硬对齐会把头压下去；表情层后续用偏移量处理
 
       const arm = (side, sh, el, wr) => {
         if (sh && el) this._aim(side + 'Arm', el.clone().sub(sh));
