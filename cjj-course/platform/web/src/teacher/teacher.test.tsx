@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ApiError, ClassroomApi, classroomEnvironment, NetworkError, type ClassroomController, type ClassroomView, type ClientMode, type Snapshot, type Quiz } from '../shared';
-import { permissions, quizKey, selectedVersion, TeacherOperations } from './operations';
+import { ApiError, ClassroomApi, classroomEnvironment, NetworkError, type ClassroomController, type ClassroomView, type ClientMode, type Deck, type Snapshot, type Quiz } from '../shared';
+import { permissions, quizCompatibility, quizKey, selectedVersion, TeacherOperations } from './operations';
 import { QuizContent, TeacherClassroom } from './TeacherClassroom';
 import { startHarness } from '../../tests/harness';
 
@@ -89,6 +89,64 @@ describe('teacher operation behavior', () => {
     next.view.generation++; await next.operations.retryOriginal();
     expect(next.execute).toHaveBeenCalledTimes(1);
     next.operations.dispose(); expect(next.operations.retry).toBeNull();
+  });
+});
+
+describe('publishing a selected quiz against the verified frozen deck', () => {
+  const identity = { lesson_id: 'lesson', deck_id: 'deck', deck_version: 2 };
+  const snapshot = { ...identity, classroom_id: 'class-demo', status: 'live', version: 7, active_quiz_id: null } as Snapshot;
+  const deck: Deck = { ...identity, next_cursor: null, items: ['first', 'second'].map((id, index) => ({
+    ...identity, id, page_number: index + 1, version: 1, created_at: '', updated_at: '', text: '', source_file_id: 'file', regions: [],
+  })) };
+  const quiz = { lesson_id: 'lesson', id: 'same-quiz', version: 3, ppt_page_ids: ['first', 'second'] } as Quiz;
+
+  it('checks every page ID and allows an empty association only after checking the deck', async () => {
+    const { execute, operations, view } = setup();
+    view.snapshot = snapshot;
+    const mixed = { ...quiz, ppt_page_ids: ['first', 'old-second'] };
+    const unlinked = { ...quiz, version: 4, ppt_page_ids: [] };
+    expect(quizCompatibility(snapshot, deck, mixed)).toBe('other-deck');
+    expect(quizCompatibility(snapshot, deck, quiz)).toBe('compatible');
+    expect(quizCompatibility(snapshot, deck, unlinked)).toBe('compatible');
+    expect(quizCompatibility(snapshot, { ...deck, next_cursor: 'incomplete' }, unlinked)).toBe('unverified');
+    await operations.publishQuiz(mixed, deck, 7);
+    await operations.publishQuiz(unlinked, undefined, 7);
+    expect(execute).not.toHaveBeenCalled();
+    await operations.publishQuiz(unlinked, deck, 7);
+    expect(execute).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      path: '/classrooms/class-demo/quizzes/publish', ifMatch: '"7"',
+      body: JSON.stringify({ quiz_id: quiz.id, quiz_version: unlinked.version }),
+    }));
+  });
+
+  it('blocks new requests during recovery, deck changes and classroom switches', async () => {
+    const { execute, operations, view, controller } = setup();
+    view.snapshot = snapshot;
+    view.connection = 'recovering';
+    await operations.publishQuiz(quiz, deck, 7);
+    view.connection = 'connected';
+    view.snapshot = { ...snapshot, deck_version: 3 };
+    await operations.publishQuiz(quiz, deck, 7);
+    view.snapshot = snapshot;
+    controller.classroomId = 'class-empty';
+    view.generation++;
+    await operations.publishQuiz(quiz, deck, 7);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it('replays the identical publication request after an unknown write result', async () => {
+    const { execute, operations, view } = setup();
+    view.snapshot = snapshot;
+    execute.mockRejectedValueOnce(new NetworkError());
+    await operations.publishQuiz(quiz, deck, 7);
+    const original = operations.retry;
+    expect(original).toBe(execute.mock.calls[0][0]);
+    view.snapshot = { ...snapshot, version: 8, active_quiz_id: quiz.id };
+    await operations.publishQuiz(quiz, deck, 8);
+    expect(execute).toHaveBeenCalledTimes(1);
+    await operations.retryOriginal();
+    expect(execute).toHaveBeenCalledTimes(2);
+    expect(execute.mock.calls[1][0]).toBe(original);
   });
 });
 

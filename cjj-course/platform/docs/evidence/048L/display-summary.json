@@ -1,0 +1,16 @@
+{
+  "powerpoint_version": "16.0",
+  "source_bytes": 40255913,
+  "launch_and_open_ms": 1067,
+  "through_last_export_ms": 8521,
+  "png_bytes": 17639204.0,
+  "pages": 22,
+  "slide_order_matches": true,
+  "zip_bytes": 17644294,
+  "largest_png_bytes": 1957044,
+  "dimensions": [
+    1600,
+    900
+  ],
+  "local_validation_with_temporary_ids": true
+}

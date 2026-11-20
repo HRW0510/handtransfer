@@ -9,7 +9,21 @@ export type LessonWriteBody = Pick<Lesson, 'title' | 'planned_minutes'>;
 export type LessonPatchBody = LessonWriteBody;
 export interface Page extends Entity { lesson_id: string; deck_id: string; deck_version: number; page_number: number; text: string; source_file_id: string; regions: { id: string; kind: string; text: string; bbox: number[] }[] }
 export interface Deck extends List<Page> { deck_id: string; deck_version: number }
+export interface FileMetadata extends Entity { lesson_id: string; filename: string; media_type: string; size_bytes: number; sha256: string }
+export type ImportStatus = 'queued' | 'processing' | 'ready' | 'failed';
+export interface ImportTask extends Entity {
+  lesson_id: string; file_id: string; status: ImportStatus; deck_id: string | null; deck_version: number | null;
+  ppt_page_ids: string[]; error_code: string | null;
+}
 export interface TermRef { term_id: string; term_version: number; }
+export interface CreateClassroom {
+  teacher_id: string; ppt_page_id: string; deck_id: string; deck_version: number; term_refs: TermRef[];
+}
+export interface Classroom extends Entity {
+  lesson_id: string; teacher_id: string; status: Status; started_at: string | null; ended_at: string | null;
+  current_ppt_page_id: string; deck_id: string; deck_version: number; term_pack_id: string;
+  active_quiz_id: string | null; active_quiz_version: number | null; active_publication_id: string | null;
+}
 export interface TermSource { ppt_page_id: string; deck_version: number; region_id: string; quote: string }
 export type SignStatus = 'missing' | 'pending' | 'available' | 'failed' | 'text_only';
 export interface SignResource { status: SignStatus; resource_id: string | null; resource_version: number | null; review: 'pending' | 'confirmed' }

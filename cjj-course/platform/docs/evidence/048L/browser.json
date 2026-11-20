@@ -1,0 +1,150 @@
+{
+  "project": "cjj-048l-a1b3",
+  "base": "http://127.0.0.1:18068",
+  "seed": "24b5528a-106a-4a3f-aff0-f6ea75d3c8bf",
+  "migration": "050h_001",
+  "cases": {
+    "PNG1": {
+      "url": "http://127.0.0.1:18068/api/classroom/v1/classrooms/eb7850d1-368b-4205-a52b-193e2cc403e7/ppt-pages/eefbda22-8026-4330-b3fc-b689217115d9/image",
+      "pageId": "eefbda22-8026-4330-b3fc-b689217115d9",
+      "status": 200,
+      "actor": "student-010c",
+      "headers": {
+        "type": "image/png",
+        "cache": "private, no-store"
+      },
+      "bytes": 34710,
+      "hash": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341",
+      "dimensions": [
+        1600,
+        800,
+        "contain"
+      ]
+    },
+    "PNG2": {
+      "url": "http://127.0.0.1:18068/api/classroom/v1/classrooms/eb7850d1-368b-4205-a52b-193e2cc403e7/ppt-pages/0c271b44-5c26-45c9-972c-ea9cd3c769b4/image",
+      "pageId": "0c271b44-5c26-45c9-972c-ea9cd3c769b4",
+      "status": 200,
+      "actor": "student-010c",
+      "headers": {
+        "type": "image/png",
+        "cache": "private, no-store"
+      },
+      "bytes": 42229,
+      "hash": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d",
+      "dimensions": [
+        1600,
+        800,
+        "contain"
+      ]
+    },
+    "layoutAndContent": {
+      "caption": "048L 隔离课堂字幕：缓慢重复。",
+      "explanation": "放慢节奏，再完整做一遍同一个动作。",
+      "narrow": [
+        390,
+        844
+      ],
+      "fullscreen": true,
+      "pip": true,
+      "repeatedPage2Requests": 0
+    },
+    "latePage": [
+      "eefbda22-8026-4330-b3fc-b689217115d9: text",
+      "0c271b44-5c26-45c9-972c-ea9cd3c769b4: image",
+      "0c271b44-5c26-45c9-972c-ea9cd3c769b4: same image after late first PNG"
+    ],
+    "unauthorized": {
+      "status": 401,
+      "fallbackPage": "0c271b44-5c26-45c9-972c-ea9cd3c769b4"
+    },
+    "missing": {
+      "status": 404,
+      "fallbackPage": "0c271b44-5c26-45c9-972c-ea9cd3c769b4"
+    },
+    "unavailable": {
+      "status": 503,
+      "fallbackPage": "0c271b44-5c26-45c9-972c-ea9cd3c769b4"
+    },
+    "nonPngType": {
+      "status": 200,
+      "fallbackPage": "0c271b44-5c26-45c9-972c-ea9cd3c769b4"
+    },
+    "invalidSignature": {
+      "status": 200,
+      "fallbackPage": "0c271b44-5c26-45c9-972c-ea9cd3c769b4"
+    },
+    "decodeError": {
+      "status": 200,
+      "fallbackPage": "0c271b44-5c26-45c9-972c-ea9cd3c769b4"
+    },
+    "classroomSwitch": {
+      "latePng": "eb7850d1-368b-4205-a52b-193e2cc403e7",
+      "fallbackPage": "demo045-page1",
+      "status": 404
+    },
+    "identitySwitch": {
+      "latePng": "eb7850d1-368b-4205-a52b-193e2cc403e7",
+      "alternate": "teacher-010c",
+      "restored": "student-010c"
+    },
+    "revoked": {
+      "actor": "student-010c",
+      "status": 404,
+      "fallbackPage": "0c271b44-5c26-45c9-972c-ea9cd3c769b4",
+      "teacherStatus": 200
+    }
+  },
+  "errors": [],
+  "browser": "156.0.4314.58",
+  "setup": {
+    "exported": {
+      "powerpoint_version": "16.0",
+      "source_sha256": "cc8338e0103bac79eb76ccca87d9675014543ef37484d026c5bf7e196b86aa51",
+      "source_bytes": 24128,
+      "launch_and_open_ms": 831,
+      "through_last_export_ms": 1123,
+      "png_bytes": 76939,
+      "pages": [
+        {
+          "page_number": 1,
+          "powerpoint_slide_id": 256,
+          "file": "slide-1.png",
+          "width": 1600,
+          "height": 800,
+          "export_ms": 117,
+          "bytes": 34710,
+          "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341"
+        },
+        {
+          "page_number": 2,
+          "powerpoint_slide_id": 257,
+          "file": "slide-2.png",
+          "width": 1600,
+          "height": 800,
+          "export_ms": 27,
+          "bytes": 42229,
+          "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+        }
+      ]
+    },
+    "bundleBytes": 77663,
+    "task": "a5b3e9b3-7302-45ea-ad9a-48649f509c24",
+    "published": {
+      "lesson_id": "demo045-lesson",
+      "import_id": "a5b3e9b3-7302-45ea-ad9a-48649f509c24",
+      "deck_id": "3a80f74b-88ec-48fb-a2e0-01dde651248a",
+      "deck_version": 4,
+      "source_sha256": "cc8338e0103bac79eb76ccca87d9675014543ef37484d026c5bf7e196b86aa51",
+      "manifest_sha256": "ee51c9b354591d684fe7fc870718d7edf812464645b9f8c90f11f2db878183cc",
+      "page_count": 2
+    },
+    "classroom": "eb7850d1-368b-4205-a52b-193e2cc403e7",
+    "deck_id": "3a80f74b-88ec-48fb-a2e0-01dde651248a",
+    "deck_version": 4,
+    "pages": [
+      "eefbda22-8026-4330-b3fc-b689217115d9",
+      "0c271b44-5c26-45c9-972c-ea9cd3c769b4"
+    ]
+  }
+}

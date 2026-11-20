@@ -1,0 +1,146 @@
+{
+  "browser": "156.0.4314.58",
+  "origin": "http://127.0.0.1:63262",
+  "mock": "http://127.0.0.1:63261",
+  "builtOrigin": "http://127.0.0.1:65157",
+  "checks": [
+    "root renders new TeacherClassroom/StudentClassroom with isolated identity and role navigation; waiting controls disabled",
+    "start/page/publish → B; reload B clears local checks; close → A; new publication clears checks",
+    "actual browser offline pauses stale B; network recovery and resync restore B",
+    "offline feedback retains input, no false success; recovery retries identical body/If-Match/idempotency key",
+    "sign failure retains PPT/caption; student contextual POST → D GET → PATCH → GET resolved with incremented version",
+    "switch with pending deck read and injected 503 both disable publication and send zero POSTs; retry reloads content",
+    "identity clears draft; classroom clears caption/feedback; URL reload restores scope; role switch clears previous navigation; other tab unchanged",
+    "ended state visible and server confirmed",
+    "actual dist root renders both pages/styles; built student/teacher independent previews remain accessible"
+  ],
+  "layouts": [
+    {
+      "screen": "B",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "mainMargin": "0px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "B",
+      "width": 390,
+      "scrollWidth": 390,
+      "mainMargin": "0px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "A",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "mainMargin": "0px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "A",
+      "width": 390,
+      "scrollWidth": 390,
+      "mainMargin": "0px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "C",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "mainMargin": "24px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "C",
+      "width": 390,
+      "scrollWidth": 390,
+      "mainMargin": "12px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "D",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "mainMargin": "24px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "D",
+      "width": 390,
+      "scrollWidth": 390,
+      "mainMargin": "12px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "C-quiz-switch-loading",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "mainMargin": "24px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "C-quiz-read-failed",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "mainMargin": "24px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "built-C",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "mainMargin": "24px",
+      "mainMaxWidth": "none"
+    },
+    {
+      "screen": "built-A",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "mainMargin": "0px",
+      "mainMaxWidth": "none"
+    }
+  ],
+  "feedback": {
+    "ppt_page_id": "page-demo-2",
+    "caption_id": "caption-auto-1",
+    "caption_text_version": 1,
+    "term_id": "term-demo",
+    "term_version": 1,
+    "type": "explanation_unclear",
+    "text": "031 双端真实反馈：请核对原文与字幕",
+    "id": "feedback-1",
+    "classroom_id": "class-demo",
+    "author_id": "student-demo",
+    "version": 1,
+    "created_at": "2026-11-06T16:57:08.188769Z",
+    "updated_at": "2026-11-06T16:57:08.188769Z",
+    "status": "open",
+    "resolution": null,
+    "resolved_by": null
+  },
+  "resolved": {
+    "ppt_page_id": "page-demo-2",
+    "caption_id": "caption-auto-1",
+    "caption_text_version": 1,
+    "term_id": "term-demo",
+    "term_version": 1,
+    "type": "explanation_unclear",
+    "text": "031 双端真实反馈：请核对原文与字幕",
+    "id": "feedback-1",
+    "classroom_id": "class-demo",
+    "author_id": "student-demo",
+    "version": 2,
+    "created_at": "2026-11-06T16:57:08.188769Z",
+    "updated_at": "2026-11-06T16:57:14.241793Z",
+    "status": "resolved",
+    "resolution": "已核对原文与字幕，下次课修订。",
+    "resolved_by": "teacher-demo"
+  },
+  "errors": [],
+  "quizFaultInjection": {
+    "path": "**/api/classroom/v1/classrooms/class-empty/deck",
+    "status": 503,
+    "publishPostCount": 0
+  },
+  "normalHttpIntercepted": false
+}

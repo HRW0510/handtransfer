@@ -1,0 +1,17 @@
+{
+  "before": [
+    "7ce94a1aa92d cjj-demo-web-1",
+    "c853a46339cb cjj-demo-worker-1",
+    "888c7a1fdaf8 cjj-demo-api-1",
+    "a05e2b60ce3a cjj-demo-init-1",
+    "bddf077fcc52 cjj-demo-db-1"
+  ],
+  "after": [
+    "7ce94a1aa92d cjj-demo-web-1",
+    "c853a46339cb cjj-demo-worker-1",
+    "888c7a1fdaf8 cjj-demo-api-1",
+    "a05e2b60ce3a cjj-demo-init-1",
+    "bddf077fcc52 cjj-demo-db-1"
+  ],
+  "unchanged": true
+}
