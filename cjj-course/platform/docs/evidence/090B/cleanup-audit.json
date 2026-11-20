@@ -1,0 +1,80 @@
+{
+  "projects": [
+    {
+      "project": "cjj-090a-2bbcc083a05942939715e3518165b84f",
+      "containers": [],
+      "volumes": [],
+      "networks": [],
+      "images": [],
+      "secretDirectoryAbsent": true
+    },
+    {
+      "project": "cjj-090b-715fd22dee5c4d43a8c1e0c920a6e0b6",
+      "containers": [],
+      "volumes": [],
+      "networks": [],
+      "images": [],
+      "secretDirectoryAbsent": true
+    },
+    {
+      "project": "cjj-090b-0188e6a966f24967a66cf88936f229b8",
+      "containers": [],
+      "volumes": [],
+      "networks": [],
+      "images": [],
+      "secretDirectoryAbsent": true
+    },
+    {
+      "project": "cjj-090b-c3fe02b0770f45ca890616c20d9de8d2",
+      "containers": [],
+      "volumes": [],
+      "networks": [],
+      "images": [],
+      "secretDirectoryAbsent": true
+    },
+    {
+      "project": "cjj-090b-0e4d9d305c044b7880c87d53b351e574",
+      "containers": [],
+      "volumes": [],
+      "networks": [],
+      "images": [],
+      "secretDirectoryAbsent": true
+    },
+    {
+      "project": "cjj-090b-9bb99ad3037a45e592d0c47db3e374ef",
+      "containers": [],
+      "volumes": [],
+      "networks": [],
+      "images": [],
+      "secretDirectoryAbsent": true
+    }
+  ],
+  "relays": [
+    {
+      "mode": "wav",
+      "pid": 32284,
+      "exitCode": 0,
+      "processAbsent": true
+    },
+    {
+      "mode": "fixed",
+      "pid": 61024,
+      "exitCode": 0,
+      "processAbsent": true
+    }
+  ],
+  "defaultProjectBefore": [
+    "7ce94a1aa92d cjj-demo-web-1",
+    "c853a46339cb cjj-demo-worker-1",
+    "888c7a1fdaf8 cjj-demo-api-1",
+    "a05e2b60ce3a cjj-demo-init-1",
+    "bddf077fcc52 cjj-demo-db-1"
+  ],
+  "defaultProjectAfter": [
+    "7ce94a1aa92d cjj-demo-web-1",
+    "c853a46339cb cjj-demo-worker-1",
+    "888c7a1fdaf8 cjj-demo-api-1",
+    "a05e2b60ce3a cjj-demo-init-1",
+    "bddf077fcc52 cjj-demo-db-1"
+  ]
+}

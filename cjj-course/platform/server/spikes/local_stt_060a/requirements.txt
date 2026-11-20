@@ -1,0 +1,5 @@
+sherpa-onnx==1.13.3
+sherpa-onnx-core==1.13.3
+sounddevice==0.5.5
+cffi==2.0.0
+pycparser==2.23

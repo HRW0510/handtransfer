@@ -1,0 +1,30 @@
+{
+  "powerpoint_version": "16.0",
+  "source_sha256": "83045c60f35ecac78c199b50c6eb6fc9b6d525b351345f827ebbb710d63d08e1",
+  "source_bytes": 24129,
+  "launch_and_open_ms": 757,
+  "through_last_export_ms": 1018,
+  "png_bytes": 81545.0,
+  "pages": [
+    {
+      "page_number": 1,
+      "powerpoint_slide_id": 256,
+      "file": "slide-1.png",
+      "width": 1600,
+      "height": 800,
+      "export_ms": 88,
+      "bytes": 39316,
+      "sha256": "9cf534f46e4bf6ac89c601575012a617f361f83f139a8a441abd1e1bc2c33d08"
+    },
+    {
+      "page_number": 2,
+      "powerpoint_slide_id": 257,
+      "file": "slide-2.png",
+      "width": 1600,
+      "height": 800,
+      "export_ms": 25,
+      "bytes": 42229,
+      "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d"
+    }
+  ]
+}

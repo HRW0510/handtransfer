@@ -1,0 +1,90 @@
+{
+  "passed": true,
+  "pageErrors": [],
+  "binding": {
+    "owned_cluster": "demo045-2a4dbb4c3add4803a8f5f522a47213bf",
+    "import_id": "ab7a7da3-afe3-4411-9e13-32d63d1b2367",
+    "source_file_id": "dabc8aed-432d-40ba-885b-7ba86b0bd62d",
+    "source_sha256": "cc8338e0103bac79eb76ccca87d9675014543ef37484d026c5bf7e196b86aa51",
+    "classroom_id": "80fd25f1-7679-42cc-a298-8d7c47a8abac",
+    "deck_id": "0ad040ab-8286-4e74-9dfb-1b4ee6b24938",
+    "deck_version": 1,
+    "mapping": [
+      {
+        "page_number": 1,
+        "powerpoint_slide_id": 256,
+        "file": "slide-1.png",
+        "width": 1600,
+        "height": 800,
+        "export_ms": 180,
+        "bytes": 34710,
+        "sha256": "55d78406abb75f6e59161ae04317079bd66272c383e18a16b31d5076a4d5f341",
+        "ppt_page_id": "80a8adc1-6617-4818-8a1a-ebd52e4e7354",
+        "src": "/__050g/frames/0ad040ab-8286-4e74-9dfb-1b4ee6b24938/1/80a8adc1-6617-4818-8a1a-ebd52e4e7354.png",
+        "text": "第一课：动作方向\n手掌向前"
+      },
+      {
+        "page_number": 2,
+        "powerpoint_slide_id": 257,
+        "file": "slide-2.png",
+        "width": 1600,
+        "height": 800,
+        "export_ms": 32,
+        "bytes": 42229,
+        "sha256": "602baa5c4b9c57adc08879392c9b8561803a565c03303ad2abd9342be09d2e0d",
+        "ppt_page_id": "82a36166-590e-4ad7-9711-503343d03828",
+        "src": "/__050g/frames/0ad040ab-8286-4e74-9dfb-1b4ee6b24938/1/82a36166-590e-4ad7-9711-503343d03828.png",
+        "text": "第二课：动作节奏\n缓慢重复"
+      }
+    ]
+  },
+  "existingPageAcl": {
+    "wrongDeckPage": 404,
+    "anonymous": 401
+  },
+  "edge": "156.0.4314.58",
+  "lateResponse": {
+    "releasedAfterPage2Ready": true,
+    "trace": [
+      {
+        "title": "PPT 文本 · 第 1 页 / 2",
+        "id": "80a8adc1-6617-4818-8a1a-ebd52e4e7354",
+        "visible": false,
+        "src": "/__050g/frames/0ad040ab-8286-4e74-9dfb-1b4ee6b24938/1/80a8adc1-6617-4818-8a1a-ebd52e4e7354.png"
+      },
+      {
+        "title": "PPT 文本 · 第 2 页 / 2",
+        "id": "82a36166-590e-4ad7-9711-503343d03828",
+        "visible": false,
+        "src": "/__050g/frames/0ad040ab-8286-4e74-9dfb-1b4ee6b24938/1/82a36166-590e-4ad7-9711-503343d03828.png"
+      },
+      {
+        "title": "PPT 文本 · 第 2 页 / 2",
+        "id": "82a36166-590e-4ad7-9711-503343d03828",
+        "visible": true,
+        "src": "/__050g/frames/0ad040ab-8286-4e74-9dfb-1b4ee6b24938/1/82a36166-590e-4ad7-9711-503343d03828.png"
+      }
+    ]
+  },
+  "missing": {
+    "status": 404,
+    "pageId": "82a36166-590e-4ad7-9711-503343d03828",
+    "text": "第二课：动作节奏\n缓慢重复",
+    "caption": "合成字幕仍在课堂中显示。",
+    "explanation": "放慢节奏再做一次。"
+  },
+  "turns": [
+    "82a36166-590e-4ad7-9711-503343d03828",
+    "80a8adc1-6617-4818-8a1a-ebd52e4e7354",
+    "82a36166-590e-4ad7-9711-503343d03828",
+    "80a8adc1-6617-4818-8a1a-ebd52e4e7354",
+    "82a36166-590e-4ad7-9711-503343d03828"
+  ],
+  "cleanup": {
+    "exitCode": 0,
+    "owned_cluster": "demo045-2a4dbb4c3add4803a8f5f522a47213bf",
+    "api_stopped": true,
+    "pg_stopped": true,
+    "data_retained": false
+  }
+}

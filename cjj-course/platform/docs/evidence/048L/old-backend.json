@@ -1,0 +1,15 @@
+{
+  "project": "cjj-048l-old-a1b3",
+  "base": "http://127.0.0.1:18069",
+  "seed": "f7482eb8-5626-4d17-913b-da067723fa4a",
+  "migration": "050e_001",
+  "cases": {
+    "oldBackend": {
+      "image": "cjj-demo-api:latest",
+      "status": 404,
+      "page": "demo045-page1"
+    }
+  },
+  "errors": [],
+  "browser": "156.0.4314.58"
+}

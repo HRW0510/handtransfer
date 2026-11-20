@@ -1,0 +1,180 @@
+{
+  "seedLink": "http://127.0.0.1:61853/?user=teacher-010c&classroom=2b81b607-d0d8-417a-9469-e44bb8829413",
+  "rejected": {
+    "student": {
+      "code": 1,
+      "signal": null,
+      "stdout": "",
+      "stderr": "请使用 user=teacher-010c 的本机教师链接。\r\n"
+    },
+    "badUuid": {
+      "code": 1,
+      "signal": null,
+      "stdout": "",
+      "stderr": "课堂 UUID 缺失或无效。请重新复制当前课堂的教师页地址。\r\n"
+    },
+    "unknownUuid": {
+      "code": 1,
+      "signal": null,
+      "stdout": "",
+      "stderr": "未找到该课堂。请核对教师链接中的端口和课堂 UUID。\r\n"
+    },
+    "duplicateUser": {
+      "code": 1,
+      "signal": null,
+      "stdout": "",
+      "stderr": "教师链接必须明确包含一个 user 和一个 classroom。请重新复制教师页地址。\r\n"
+    },
+    "notStarted": {
+      "code": 1,
+      "signal": null,
+      "stdout": "",
+      "stderr": "课堂尚未开始。请在教师页点击「开始课堂」后重试。\r\n"
+    },
+    "unreachable": {
+      "code": 1,
+      "signal": null,
+      "stdout": "",
+      "stderr": "无法读取 http://127.0.0.1:50066 的课堂快照。请检查 Docker 演示是否已启动、端口是否正确。\r\n"
+    },
+    "ended": {
+      "code": 1,
+      "signal": null,
+      "stdout": "",
+      "stderr": "课堂已结束。请打开并开始新的课堂，再使用新教师链接。\r\n"
+    }
+  },
+  "pageErrors": [],
+  "teacherLink": "http://127.0.0.1:61853/?user=teacher-010c&classroom=bf08bd22-d071-46ef-af4c-844b90e0fa6e",
+  "studentLink": "http://127.0.0.1:61853/?user=student-010c&classroom=bf08bd22-d071-46ef-af4c-844b90e0fa6e",
+  "firstVisibleSeconds": 10.050006899999998,
+  "normal": {
+    "code": 0,
+    "signal": null,
+    "stdout": "课堂授课中，启动字幕 http://127.0.0.1:61853 / bf08bd22-d071-46ef-af4c-844b90e0fa6e\r\n字幕进程已正常结束。请在学生端核对末段，再结束课堂。\r\n",
+    "stderr": "model_dir=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror load_s=1.462\r\nwav=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav rate=16000 real_time_replay=true\r\npartial 这是\r\npartial 这是第一种\r\npartial 这是第一种第二种\r\npartial 这是第一种第二种叫\r\npartial 这是第一种第二种叫呃\r\npartial 这是第一种第二种叫呃与\r\npartial 这是第一种第二种叫呃与 ALWAYS\r\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS\r\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么\r\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊\r\nconfirmed seq=1 reason=endpoint audio_s=6.500 elapsed_s=6.531\r\naccepted event_id=3ac2cd33-7426-479d-9768-5298f61b337c replayed=false\r\npartial 这是\r\npartial 这是第一种\r\npartial 这是第一种第二种\r\npartial 这是第一种第二种叫\r\npartial 这是第一种第二种叫呃\r\npartial 这是第一种第二种叫呃与\r\npartial 这是第一种第二种叫呃与 ALWAYS\r\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS\r\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊\r\nconfirmed seq=2 reason=endpoint audio_s=13.600 elapsed_s=13.634\r\naccepted event_id=fffe83ad-2b8c-46ad-93e4-95c11aeead95 replayed=false\r\ndone segments=2 audio_s=14.200\r\n"
+  },
+  "studentHistory": [
+    "3a962af6-e063-4e25-bdb1-d82c37117eb7",
+    "7fe1d0db-d0ea-4457-8195-3558bc2d27f6"
+  ],
+  "relayRejected": {
+    "code": 1,
+    "signal": null,
+    "stdout": "课堂授课中，启动字幕 http://127.0.0.1:61853 / bf08bd22-d071-46ef-af4c-844b90e0fa6e\r\n",
+    "stderr": "model_dir=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20-mirror load_s=1.689\r\nwav=C:\\Users\\wopgg\\AppData\\Local\\Temp\\cjj-local-stt-060a\\official-two-pauses.wav rate=16000 real_time_replay=true\r\npartial 这是\r\npartial 这是第一种\r\npartial 这是第一种第二种\r\npartial 这是第一种第二种叫\r\npartial 这是第一种第二种叫呃\r\npartial 这是第一种第二种叫呃与\r\npartial 这是第一种第二种叫呃与 ALWAYS\r\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS\r\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么\r\npartial 这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊\r\nconfirmed seq=1 reason=endpoint audio_s=6.500 elapsed_s=6.525\r\nstopped event_id=ce400eb7-fb26-4805-8cc3-691ff5a98d85: HTTP 409 INVALID_STATE; classroom is not live (not started or already ended)\r\n字幕失败（退出码 1）。请查看上方识别或 relay 错误。\r\n"
+  },
+  "browser": "156.0.4314.58",
+  "events": [
+    {
+      "classroom_id": "bf08bd22-d071-46ef-af4c-844b90e0fa6e",
+      "seq": 1,
+      "version": 1,
+      "event_id": "df878079-9cca-4c05-9ba3-5446556df1c1",
+      "type": "classroom_started",
+      "payload": {
+        "status": "live",
+        "started_at": "2026-11-06T17:47:32.626598+00:00",
+        "term_usage": []
+      },
+      "occurred_at": "2026-11-06T17:47:32.629369+00:00"
+    },
+    {
+      "classroom_id": "bf08bd22-d071-46ef-af4c-844b90e0fa6e",
+      "seq": 2,
+      "version": 2,
+      "event_id": "019dfc15-45be-43cb-8d54-3e4b99b8dde9",
+      "type": "caption_appended",
+      "payload": {
+        "caption": {
+          "id": "3a962af6-e063-4e25-bdb1-d82c37117eb7",
+          "sign": {
+            "status": "text_only",
+            "error_code": null,
+            "resource_id": null,
+            "resource_version": null,
+            "source_text_version": 1
+          },
+          "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+          "version": 1,
+          "term_refs": [],
+          "created_at": "2026-11-06T17:47:42.799955+00:00",
+          "updated_at": "2026-11-06T17:47:42.799955+00:00",
+          "ppt_page_id": "demo045-page1",
+          "classroom_id": "bf08bd22-d071-46ef-af4c-844b90e0fa6e",
+          "text_version": 1
+        },
+        "term_usage": []
+      },
+      "occurred_at": "2026-11-06T17:47:42.802333+00:00"
+    },
+    {
+      "classroom_id": "bf08bd22-d071-46ef-af4c-844b90e0fa6e",
+      "seq": 3,
+      "version": 3,
+      "event_id": "1d035153-f5cb-42c3-8571-4acc5d303201",
+      "type": "caption_appended",
+      "payload": {
+        "caption": {
+          "id": "7fe1d0db-d0ea-4457-8195-3558bc2d27f6",
+          "sign": {
+            "status": "text_only",
+            "error_code": null,
+            "resource_id": null,
+            "resource_version": null,
+            "source_text_version": 1
+          },
+          "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+          "version": 1,
+          "term_refs": [],
+          "created_at": "2026-11-06T17:47:49.898147+00:00",
+          "updated_at": "2026-11-06T17:47:49.898147+00:00",
+          "ppt_page_id": "demo045-page1",
+          "classroom_id": "bf08bd22-d071-46ef-af4c-844b90e0fa6e",
+          "text_version": 1
+        },
+        "term_usage": []
+      },
+      "occurred_at": "2026-11-06T17:47:49.900596+00:00"
+    }
+  ],
+  "finalCaptions": [
+    {
+      "id": "3a962af6-e063-4e25-bdb1-d82c37117eb7",
+      "version": 1,
+      "created_at": "2026-11-06T17:47:42.799955+00:00",
+      "updated_at": "2026-11-06T17:47:42.799955+00:00",
+      "classroom_id": "bf08bd22-d071-46ef-af4c-844b90e0fa6e",
+      "ppt_page_id": "demo045-page1",
+      "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "text_version": 1,
+      "term_refs": [],
+      "sign": {
+        "status": "text_only",
+        "error_code": null,
+        "resource_id": null,
+        "resource_version": null,
+        "source_text_version": 1
+      }
+    },
+    {
+      "id": "7fe1d0db-d0ea-4457-8195-3558bc2d27f6",
+      "version": 1,
+      "created_at": "2026-11-06T17:47:49.898147+00:00",
+      "updated_at": "2026-11-06T17:47:49.898147+00:00",
+      "classroom_id": "bf08bd22-d071-46ef-af4c-844b90e0fa6e",
+      "ppt_page_id": "demo045-page1",
+      "text": "这是第一种第二种叫呃与 ALWAYS ALWAYS什么意思啊",
+      "text_version": 1,
+      "term_refs": [],
+      "sign": {
+        "status": "text_only",
+        "error_code": null,
+        "resource_id": null,
+        "resource_version": null,
+        "source_text_version": 1
+      }
+    }
+  ],
+  "passed": true
+}
