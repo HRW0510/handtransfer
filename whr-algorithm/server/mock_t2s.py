@@ -474,8 +474,9 @@ def main():
     print(f"  接口自检 : http://{args.host}:{args.port}/v1/health", flush=True)
     st = BRIDGE.status()
     if st["available"]:
-        print(f"  数字人   : http://{args.host}:{args.port}/player/mms-demo.html"
-              f"（MMS-Player，词典 {len(st['glosses'])} 个词条）", flush=True)
+        print(f"  课程学习 : http://{args.host}:{args.port}/host-demo/course.html"
+              f"（数字人主讲，MMS-Player 词典 {len(st['glosses'])} 个词条）", flush=True)
+        print(f"  句子试播 : http://{args.host}:{args.port}/player/mms-demo.html", flush=True)
     else:
         print("  数字人   : 不可用 —— " + "；".join(st["problems"]), flush=True)
     print("  Ctrl+C 停止", flush=True)

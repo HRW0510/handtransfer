@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程学习 · SignCore 手语课堂（演示）</title>
+<link rel="stylesheet" href="/player/ui/signcore.css">
+<style>
+  /* 布局：顶栏 + 左栏（目录、术语）+ 主区（材料 | 数字人，字幕条跨两栏，控制条，标签页） */
+  .app { display: grid; grid-template-columns: var(--sc-sidebar-w) minmax(0, 1fr); min-height: calc(100vh - var(--sc-topbar-h)); }
+  .app.side-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+  .app.side-collapsed .side { visibility: hidden; }
+
+  .side { border-right: 1px solid var(--sc-line); background: var(--sc-surface); overflow: auto; max-height: calc(100vh - var(--sc-topbar-h)); position: sticky; top: var(--sc-topbar-h); }
+  .side-sec { padding: var(--sc-4); border-bottom: 1px solid var(--sc-line); }
+  .side-title { font-size: var(--sc-fs-xs); font-weight: 600; letter-spacing: .08em; color: var(--sc-text-3); margin: 0 0 var(--sc-2); }
+  .course-name { font-size: var(--sc-fs-md); font-weight: 600; margin: 0; }
+  .course-meta { font-size: var(--sc-fs-xs); color: var(--sc-text-2); margin-top: 2px; }
+  .progress-line { display: flex; align-items: center; gap: var(--sc-2); margin-top: var(--sc-3); font-size: var(--sc-fs-xs); color: var(--sc-text-2); }
+  .progress-line .track { flex: 1; height: 6px; border-radius: 99px; background: var(--sc-line); overflow: hidden; }
+  .progress-line .track i { display: block; height: 100%; background: var(--sc-ok); }
+  .progress-src { font-size: 11px; color: var(--sc-text-3); margin-top: 4px; }
+
+  .chap { margin: 0 0 var(--sc-2); font-size: var(--sc-fs-sm); font-weight: 600; display: flex; justify-content: space-between; gap: var(--sc-2); }
+  .chap small { font-weight: 400; color: var(--sc-text-2); }
+  .lessons { list-style: none; margin: 0 0 var(--sc-3); padding: 0; }
+  .lesson-item { width: 100%; display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: var(--sc-2); padding: var(--sc-2) var(--sc-2); border: 0; border-radius: var(--sc-r-sm); background: none; text-align: left; font: inherit; font-size: var(--sc-fs-sm); color: var(--sc-text); cursor: pointer; }
+  .lesson-item:hover { background: var(--sc-surface-2); }
+  .lesson-item[aria-current="true"] { background: var(--sc-primary-soft); color: var(--sc-primary); font-weight: 600; }
+  .lesson-item .ico { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--sc-line-strong); display: grid; place-items: center; font-size: 10px; line-height: 1; }
+  .lesson-item .ico.doing { border-color: var(--sc-primary); }
+  .lesson-item .ico.doing::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sc-primary); }
+  .lesson-item .ico.done { border-color: var(--sc-ok); background: var(--sc-ok); color: #fff; }
+  .lesson-item .ico.done::after { content: "✓"; font-weight: 700; }
+  .lesson-item .st { font-size: 11px; color: var(--sc-text-3); font-weight: 400; }
+
+  .term-list { display: flex; flex-wrap: wrap; gap: var(--sc-2); }
+  .term { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 var(--sc-3); border: 1px solid var(--sc-line-strong); border-radius: var(--sc-r-sm); background: var(--sc-surface); font: 500 var(--sc-fs-sm) var(--sc-font); color: var(--sc-text); cursor: pointer; }
+  .term:hover { border-color: var(--sc-primary); }
+  .term .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sc-ok); }
+  .term.no-sign .dot { background: var(--sc-text-3); }
+  .term.no-sign { color: var(--sc-text-2); }
+
+  .main { padding: var(--sc-4) var(--sc-6) var(--sc-8); min-width: 0; }
+  .lesson-head { display: flex; align-items: flex-end; gap: var(--sc-4); margin-bottom: var(--sc-3); flex-wrap: wrap; }
+  .lesson-head h1 { font-size: var(--sc-fs-xl); margin: 0; line-height: 1.3; }
+  .lesson-head .kicker { font-size: var(--sc-fs-xs); color: var(--sc-text-2); margin-bottom: 2px; }
+  .lesson-head .tags { display: flex; gap: var(--sc-2); flex-wrap: wrap; }
+  .view-switch { margin-left: auto; display: flex; align-items: center; gap: var(--sc-2); }
+
+  .split { display: grid; grid-template-columns: minmax(0, var(--left, 58fr)) 10px minmax(0, var(--right, 42fr)); align-items: stretch; height: clamp(380px, calc(100vh - 380px), 600px); }
+  .divider { cursor: col-resize; display: grid; place-items: center; }
+  .divider::before { content: ""; width: 4px; height: 40px; border-radius: 4px; background: var(--sc-line-strong); }
+  .divider:hover::before, .divider.drag::before { background: var(--sc-primary); }
+
+  .material { overflow: auto; padding: var(--sc-6); }
+  .material .mat-kicker { font-size: var(--sc-fs-xs); color: var(--sc-text-3); margin-bottom: var(--sc-3); }
+  .sentence { display: block; width: 100%; text-align: left; border: 0; border-left: 3px solid transparent; background: none; padding: var(--sc-2) var(--sc-3); margin: 0 0 var(--sc-2); font: 400 var(--sc-fs-lg)/1.7 var(--sc-font); color: var(--sc-text); border-radius: 0 var(--sc-r-sm) var(--sc-r-sm) 0; cursor: pointer; }
+  .sentence:hover { background: var(--sc-surface-2); }
+  .sentence.on { border-left-color: var(--sc-primary); background: var(--sc-primary-soft); font-weight: 600; }
+  .sentence .n { font: 500 var(--sc-fs-xs) var(--sc-mono); color: var(--sc-text-3); margin-right: var(--sc-2); }
+  .sentence .cover { font-size: var(--sc-fs-xs); color: var(--sc-text-3); font-weight: 400; margin-left: var(--sc-2); }
+
+  .stage-col { display: flex; flex-direction: column; min-height: 0; }
+  .stage-col .ss-stage { flex: 1 1 auto; }
+  .credit { font-size: 11px; color: var(--sc-text-3); margin-top: 6px; line-height: 1.5; }
+
+  /* 数字人视图：分栏（默认）/ 小窗 / 关闭 */
+  .main[data-view="pip"] .split { grid-template-columns: 1fr; position: relative; }
+  .main[data-view="pip"] .divider { display: none; }
+  .main[data-view="pip"] .stage-col { position: absolute; right: var(--sc-4); bottom: var(--sc-4); width: 300px; height: 340px; z-index: 2; box-shadow: 0 6px 24px rgba(16,24,40,.18); border-radius: var(--sc-r-lg); }
+  .main[data-view="pip"] .credit { display: none; }
+  .main[data-view="off"] .split { grid-template-columns: 1fr; }
+  .main[data-view="off"] .divider, .main[data-view="off"] .stage-col { display: none; }
+
+  .sub-wrap { margin-top: var(--sc-3); }
+  .ctl-wrap { margin-top: var(--sc-3); padding: var(--sc-3) var(--sc-4); }
+  .tabs-card { margin-top: var(--sc-4); }
+  .tab-panel { padding: var(--sc-4) var(--sc-6); }
+  .tab-panel[hidden] { display: none; }
+  .points { margin: 0; padding-left: 20px; }
+  .points li { margin: 0 0 var(--sc-2); }
+  .seg-table { width: 100%; border-collapse: collapse; font-size: var(--sc-fs-sm); }
+  .seg-table th, .seg-table td { text-align: left; padding: var(--sc-2) var(--sc-3); border-bottom: 1px solid var(--sc-line); vertical-align: top; }
+  .seg-table th { font-weight: 600; color: var(--sc-text-2); font-size: var(--sc-fs-xs); }
+
+  .lesson-foot { display: flex; gap: var(--sc-3); align-items: center; margin-top: var(--sc-4); }
+
+  /* 1024–1279：目录改为抽屉 */
+  @media (max-width: 1279px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .side { position: fixed; left: 0; top: var(--sc-topbar-h); bottom: 0; width: var(--sc-sidebar-w); z-index: 20; box-shadow: 0 0 24px rgba(16,24,40,.16); transform: translateX(-100%); transition: transform .16s; max-height: none; }
+    .app.side-open .side { transform: none; }
+    .app.side-collapsed .side { visibility: visible; }
+  }
+  /* 小于 1024：数字人在材料上方 */
+  @media (max-width: 1023px) {
+    .split { grid-template-columns: 1fr !important; height: auto; }
+    .divider { display: none; }
+    .stage-col { order: -1; height: 40vh; margin-bottom: var(--sc-3); }
+    .material { max-height: 40vh; }
+    .main { padding: var(--sc-3); }
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/mms-three/three.module.min.js", "three/addons/": "/mms-three/addons/" } }
+</script>
+</head>
+<body class="sc">
+<header class="sc-topbar">
+  <button class="sc-btn icon ghost" id="btnSide" type="button" title="课程目录" aria-label="课程目录">☰</button>
+  <div class="sc-brand">手语课堂<small>SIGNCORE · DEMO</small></div>
+  <nav class="sc-crumbs" aria-label="当前位置"><span id="crumbCourse">课程</span><span class="sep">›</span><b id="crumbLesson">—</b></nav>
+  <span class="sc-spacer"></span>
+  <span class="sc-tag" id="svcTag">检查手语服务…</span>
+  <a class="sc-btn ghost sm" href="/player/mms-demo.html">句子试播</a>
+</header>
+
+<div class="app" id="app">
+  <aside class="side" aria-label="课程目录">
+    <div class="side-sec">
+      <p class="side-title">课程</p>
+      <p class="course-name" id="courseName">—</p>
+      <div class="course-meta" id="courseMeta"></div>
+      <div class="progress-line"><span class="track"><i id="progFill"></i></span><span id="progText">—</span></div>
+      <div class="progress-src">进度为本浏览器的学习记录，未接入平台账号</div>
+    </div>
+    <div class="side-sec" id="catalog"></div>
+    <div class="side-sec">
+      <p class="side-title">本课术语 · 点击看手语</p>
+      <div class="term-list" id="sideTerms"></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main" data-view="split">
+    <div class="lesson-head">
+      <div>
+        <div class="kicker" id="lessonKicker">—</div>
+        <h1 id="lessonTitle">—</h1>
+      </div>
+      <div class="tags" id="lessonTags"></div>
+      <div class="view-switch">
+        <span class="sc-small sc-muted">数字人</span>
+        <div class="sc-seg" role="group" aria-label="数字人显示方式">
+          <button type="button" data-view="split" aria-pressed="true">分栏</button>
+          <button type="button" data-view="pip" aria-pressed="false">小窗</button>
+          <button type="button" data-view="off" aria-pressed="false">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="split" id="split">
+      <div class="sc-card material" id="material" aria-label="教学材料">
+        <div class="mat-kicker">课件文字 · 点一句可跳到这句</div>
+        <div id="sentences"></div>
+      </div>
+      <div class="divider" id="divider" role="separator" aria-orientation="vertical" aria-label="拖动调整教学材料与数字人的宽度" tabindex="0"></div>
+      <div class="stage-col" id="stageCol">
+        <div id="stage"></div>
+        <div class="credit">数字人：Gloria（Charamel GmbH / DFKI，CC BY-NC-SA 4.0，仅限非商业）· 动画：MMS-Player（DFKI，GPL-3.0）· 动作为自录 L0，未经审核</div>
+      </div>
+    </section>
+
+    <div class="sub-wrap" id="subtitle"></div>
+    <div class="sc-card ctl-wrap" id="controls"></div>
+
+    <div class="sc-card tabs-card">
+      <div class="sc-tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="points">知识点</button>
+        <button role="tab" aria-selected="false" data-tab="terms">术语</button>
+        <button role="tab" aria-selected="false" data-tab="segs">本句手语对照</button>
+      </div>
+      <div class="tab-panel" data-panel="points"><ul class="points" id="points"></ul></div>
+      <div class="tab-panel" data-panel="terms" hidden><div class="term-list" id="tabTerms"></div><p class="sc-small sc-muted" style="margin:12px 0 0">绿点：已录手语动作；灰点：词表里有、但还没有动作，点击会显示字幕与原因。</p></div>
+      <div class="tab-panel" data-panel="segs" hidden><div id="segs" class="sc-muted">播放一句后，这里列出每段文字对应的手语词条或缺失原因。</div></div>
+    </div>
+
+    <div class="lesson-foot">
+      <button class="sc-btn" id="btnPrevLesson" type="button">上一课时</button>
+      <button class="sc-btn" id="btnNextLesson" type="button">下一课时</button>
+      <span class="sc-small sc-muted" id="footNote"></span>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import { SignStage, REASON } from '/player/sign-stage.js';
+
+const $ = (id) => document.getElementById(id);
+const PROG_KEY = 'signcore.course.progress';
+const VIEW_KEY = 'signcore.course.view';
+const SPLIT_KEY = 'signcore.course.split';
+
+let course = null;
+let lessons = [];          // 扁平：{chapter, lesson}
+let cur = -1;              // 当前课时下标
+let recorded = new Set();  // 已录动作的中文词（来自 player/samples/manifest.json）
+let progress = {};
+
+function loadProgress() {
+  try { progress = JSON.parse(localStorage.getItem(PROG_KEY) || '{}'); } catch (e) { progress = {}; }
+  progress[course.id] = progress[course.id] || {};
+}
+function saveProgress() { try { localStorage.setItem(PROG_KEY, JSON.stringify(progress)); } catch (e) {} }
+function lessonState(id) { return (progress[course.id] || {})[id] || 'todo'; }
+function setLessonState(id, s) {
+  const p = progress[course.id];
+  if (p[id] === 'done' && s !== 'done') return;   // 已完成不回退
+  p[id] = s; saveProgress(); renderCatalog();
+}
+
+const stage = new SignStage({
+  stage: $('stage'), subtitle: $('subtitle'), controls: $('controls'),
+  fullscreen: $('stageCol'), scene: 'course',
+});
+window.signcore = { stage };
+
+// ---------------------------------------------------------------- 目录与进度
+function renderCatalog() {
+  const box = $('catalog');
+  box.replaceChildren();
+  let done = 0;
+  for (const ch of course.chapters) {
+    const n = ch.lessons.filter((l) => lessonState(l.id) === 'done').length;
+    done += n;
+    const head = document.createElement('p');
+    head.className = 'chap';
+    head.innerHTML = '<span></span><small></small>';
+    head.firstChild.textContent = ch.title;
+    head.lastChild.textContent = `${n}/${ch.lessons.length} 完成`;
+    const ul = document.createElement('ul');
+    ul.className = 'lessons';
+    ch.lessons.forEach((l) => {
+      const i = lessons.findIndex((x) => x.lesson === l);
+      const st = lessonState(l.id);
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.className = 'lesson-item';
+      b.type = 'button';
+      b.setAttribute('aria-current', i === cur ? 'true' : 'false');
+      const ico = document.createElement('span');
+      ico.className = 'ico ' + (st === 'done' ? 'done' : st === 'doing' ? 'doing' : '');
+      const t = document.createElement('span');
+      t.textContent = `${l.id}　${l.title}`;
+      const s = document.createElement('span');
+      s.className = 'st';
+      s.textContent = st === 'done' ? '已完成' : st === 'doing' ? '学习中' : '未开始';
+      b.append(ico, t, s);
+      b.onclick = () => { openLesson(i); closeDrawer(); };
+      li.append(b);
+      ul.append(li);
+    });
+    box.append(head, ul);
+  }
+  const total = lessons.length;
+  $('progFill').style.width = total ? (100 * done / total) + '%' : '0';
+  $('progText').textContent = `${done}/${total} 课时`;
+}
+
+// ---------------------------------------------------------------- 课时
+function termButton(text) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'term' + (recorded.has(text) ? '' : ' no-sign');
+  b.title = recorded.has(text) ? '点击看这个词的手语' : '还没有这个词的手语动作';
+  const d = document.createElement('span'); d.className = 'dot';
+  b.append(d, document.createTextNode(text));
+  b.onclick = () => stage.playText(text, text);
+  return b;
+}
+
+function openLesson(i) {
+  if (i < 0 || i >= lessons.length) return;
+  cur = i;
+  const { chapter, lesson } = lessons[i];
+  $('crumbLesson').textContent = `${lesson.id} ${lesson.title}`;
+  $('lessonKicker').textContent = chapter.title;
+  $('lessonTitle').textContent = `${lesson.id}　${lesson.title}`;
+  const tags = $('lessonTags');
+  tags.replaceChildren();
+  const tg = (cls, text) => { const s = document.createElement('span'); s.className = 'sc-tag ' + cls; s.textContent = text; return s; };
+  tags.append(tg('plain', `${lesson.sentences.length} 句`), tg('plain', `${lesson.terms.length} 个术语`));
+
+  const sbox = $('sentences');
+  sbox.replaceChildren();
+  lesson.sentences.forEach((text, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sentence';
+    b.dataset.k = String(k);
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = String(k + 1).padStart(2, '0');
+    const t = document.createElement('span'); t.textContent = text;
+    const c = document.createElement('span'); c.className = 'cover';
+    b.append(n, t, c);
+    b.onclick = () => stage.goTo(k);
+    sbox.append(b);
+  });
+
+  const pts = $('points');
+  pts.replaceChildren(...lesson.points.map((p) => { const li = document.createElement('li'); li.textContent = p; return li; }));
+  $('sideTerms').replaceChildren(...lesson.terms.map(termButton));
+  $('tabTerms').replaceChildren(...lesson.terms.map(termButton));
+  $('segs').textContent = '播放一句后，这里列出每段文字对应的手语词条或缺失原因。';
+
+  $('btnPrevLesson').disabled = i === 0;
+  $('btnNextLesson').disabled = i === lessons.length - 1;
+  $('footNote').textContent = '';
+  stage.setSentences(lesson.sentences);
+  renderCatalog();
+  history.replaceState(null, '', '#' + lesson.id);
+}
+
+function markSentence(k) {
+  document.querySelectorAll('.sentence').forEach((el) => el.classList.toggle('on', Number(el.dataset.k) === k));
+  const el = document.querySelector(`.sentence[data-k="${k}"]`);
+  if (el) el.scrollIntoView({ block: 'nearest' });
+}
+
+function renderSegs(res) {
+  const box = $('segs');
+  if (!res || !res.segments) return;
+  const tbl = document.createElement('table');
+  tbl.className = 'seg-table';
+  tbl.innerHTML = '<thead><tr><th>文字</th><th>手语</th><th>说明</th></tr></thead>';
+  const tb = document.createElement('tbody');
+  const rows = res.animation ? res.animation.rows : [];
+  res.segments.forEach((s, i) => {
+    const row = rows.find((r) => r.seg === i);
+    const missing = s.mode !== 'sign' || (row && row.role === 'missing');
+    const tr = document.createElement('tr');
+    const td = (t) => { const c = document.createElement('td'); c.textContent = t; return c; };
+    tr.append(td(s.text), td(missing ? '—' : (s.gloss || []).join(' ')),
+      td(missing ? '暂无手语动作：' + (REASON[(row && row.reason) || s.reason] || (row && row.reason) || s.reason) : `${s.review_status} · 自录未审核`));
+    tb.append(tr);
+  });
+  tbl.append(tb);
+  box.replaceChildren(tbl);
+  // 在课件句子旁标注覆盖情况
+  const k = stage.index;
+  const el = document.querySelector(`.sentence[data-k="${k}"] .cover`);
+  if (el) {
+    const n = res.segments.filter((s, i) => !(s.mode !== 'sign' || (rows.find((r) => r.seg === i) || {}).role === 'missing')).length;
+    el.textContent = n === res.segments.length ? '全部有手语' : n ? `${n}/${res.segments.length} 段有手语` : '暂无手语';
+  }
+}
+
+stage.addEventListener('sentencechange', (e) => {
+  markSentence(e.detail.index);
+  if (cur >= 0) setLessonState(lessons[cur].lesson.id, 'doing');
+});
+stage.addEventListener('state', (e) => {
+  if (e.detail.state === 'playing' && stage.res) renderSegs(stage.res);
+});
+stage.addEventListener('allended', () => {
+  if (cur < 0) return;
+  setLessonState(lessons[cur].lesson.id, 'done');
+  $('footNote').textContent = cur < lessons.length - 1 ? '本课时已播完，可以进入下一课时。' : '本课程最后一个课时已播完。';
+});
+stage.addEventListener('unavailable', (e) => {
+  $('svcTag').className = 'sc-tag warn';
+  $('svcTag').textContent = '手语服务不可用 · 只看字幕';
+});
+stage.addEventListener('ready', () => {
+  $('svcTag').className = 'sc-tag ok';
+  $('svcTag').textContent = '手语服务就绪';
+});
+
+$('btnPrevLesson').onclick = () => openLesson(cur - 1);
+$('btnNextLesson').onclick = () => openLesson(cur + 1);
+
+// ---------------------------------------------------------------- 数字人视图与分栏宽度
+function setView(v) {
+  $('main').dataset.view = v;
+  document.querySelectorAll('.view-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  if (v === 'off' && stage.player.state === 'playing') stage.player.pause();
+  try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+}
+document.querySelectorAll('.view-switch button').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
+
+function setSplit(leftPct) {
+  const l = Math.min(70, Math.max(50, leftPct));
+  $('split').style.setProperty('--left', l + 'fr');
+  $('split').style.setProperty('--right', (100 - l) + 'fr');
+  try { localStorage.setItem(SPLIT_KEY, String(l)); } catch (e) {}
+}
+(() => {
+  const d = $('divider');
+  let dragging = false;
+  d.addEventListener('pointerdown', (e) => { dragging = true; d.classList.add('drag'); d.setPointerCapture(e.pointerId); });
+  d.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const r = $('split').getBoundingClientRect();
+    setSplit(100 * (e.clientX - r.left) / r.width);
+  });
+  d.addEventListener('pointerup', () => { dragging = false; d.classList.remove('drag'); });
+  d.addEventListener('keydown', (e) => {
+    const cur = Number(localStorage.getItem(SPLIT_KEY) || 58);
+    if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); setSplit(cur - 2); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); setSplit(cur + 2); }
+  });
+})();
+
+// ---------------------------------------------------------------- 目录开合
+function closeDrawer() { $('app').classList.remove('side-open'); }
+$('btnSide').onclick = () => {
+  if (window.matchMedia('(max-width: 1279px)').matches) $('app').classList.toggle('side-open');
+  else $('app').classList.toggle('side-collapsed');
+};
+
+// ---------------------------------------------------------------- 启动
+(async () => {
+  course = await (await fetch('./course-greeting.json', { cache: 'no-store' })).json();
+  lessons = course.chapters.flatMap((chapter) => chapter.lessons.map((lesson) => ({ chapter, lesson })));
+  $('courseName').textContent = course.title;
+  $('crumbCourse').textContent = course.title;
+  $('courseMeta').textContent = `${course.teacher} · ${lessons.length} 课时`;
+  try {
+    const m = await (await fetch('/player/samples/manifest.json', { cache: 'no-store' })).json();
+    recorded = new Set((m.items || []).map((x) => x.zh).filter(Boolean));
+  } catch (e) { recorded = new Set(); }
+  loadProgress();
+  try { setView(localStorage.getItem(VIEW_KEY) || 'split'); } catch (e) { setView('split'); }
+  setSplit(Number(localStorage.getItem(SPLIT_KEY) || 58));
+  const want = lessons.findIndex((x) => '#' + x.lesson.id === location.hash);
+  openLesson(want >= 0 ? want : 0);
+  await stage.init();
+})().catch((e) => {
+  document.querySelector('.main').prepend(Object.assign(document.createElement('div'), {
+    className: 'sc-note bad', textContent: '课程加载失败：' + e.message,
+  }));
+});
+</script>
+</body>
+</html>

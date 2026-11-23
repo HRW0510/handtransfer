@@ -36,6 +36,9 @@ player/mms-sign-player.js：套到 Gloria 上播放；按帧区间切字幕；�
 | `../player/mms-sign-player.js` | 浏览器播放组件（ES module） |
 | `../player/mms-demo.html` | 演示页 |
 | `../player/mms-demo-cases.json` | 固定用例（演示页与回归脚本共用） |
+| `../player/sign-stage.js` | 数字人主讲组件：字幕条、控制条、状态提示、按句队列（V0.2） |
+| `../player/ui/signcore.css` | 统一视觉规范与组件样式（V0.2） |
+| `../host-demo/course.html` | 课程学习页：目录 + 教学材料 + 数字人主讲（V0.2） |
 
 `dictionary/`、`out/` 是生成物，已忽略，随时可重建。
 
@@ -64,7 +67,7 @@ player/mms-sign-player.js：套到 Gloria 上播放；按帧区间切字幕；�
 python whr-algorithm/server/mock_t2s.py --port 8123 --blender-exe <blender.exe> --mms-player-dir <MMS-Player 目录>
 ```
 
-打开 `http://127.0.0.1:8123/player/mms-demo.html`。启动横幅和 `/v1/health` 的 `mms` 字段会说明数字人是否可用、缺什么。
+打开 `http://127.0.0.1:8123/host-demo/course.html`（课程学习页）或 `http://127.0.0.1:8123/player/mms-demo.html`（句子试播）。启动横幅和 `/v1/health` 的 `mms` 字段会说明数字人是否可用、缺什么。
 
 首次合成一句约 1.5–3 秒（Blender 后台运行），同一句再次请求直接命中缓存。
 

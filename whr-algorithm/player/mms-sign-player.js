@@ -14,31 +14,58 @@
  *   await p.load(res.animation.url, res.animation.rows);
  *   p.addEventListener('rowchange', (e) => showSubtitle(e.detail.row));
  *   p.addEventListener('ended', () => ...);
- *   p.play(); p.pause(); p.resume(); p.stop(); p.replay();
+ *   p.play(); p.pause(); p.resume(); p.stop(); p.replay(); p.setSpeed(0.75);
  *
  * 状态：idle（没加载）→ ready → playing ⇄ paused → ended；stop() 回到 stopped（停在第 0 帧）。
- * 事件：loaded、statechange、rowchange、timeupdate、ended、error。
+ * 事件：loaded、statechange、rowchange、timeupdate、ended、speedchange、error。
+ * 字幕时间轴：落在某一行帧区间内就是那一行；落在两行之间的过渡段时仍算上一行，
+ * 到下一行的起始帧才切换（字幕与该词的动作同时出现）。
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const tmpQuat = [0, 0, 0, 1];
 
+export const SPEEDS = [0.5, 0.75, 1, 1.25];
+const MAX_DT = 0.1;   // 单帧最多推进 0.1 秒：标签页切回来时不会一下跳到结尾
+
+/** 校验并展开 mms-preview 数据。任何长度或数值不对都直接报错，不带病播放。 */
 function prepare(data) {
   if (!data || data.format !== 'mms-preview') throw new Error('不是 mms-preview 动画数据');
-  const nb = data.bones.length;
+  const bones = data.bones;
   const frames = data.frame_count;
-  const flat = (arr, n) => {
+  const t = data.tracks || {};
+  if (!Array.isArray(bones) || !bones.length) throw new Error('动画数据缺少骨骼列表');
+  if (!Number.isInteger(frames) || frames < 1) throw new Error('动画帧数无效：' + frames);
+  if (!(data.fps > 0)) throw new Error('动画帧率无效：' + data.fps);
+  const nb = bones.length;
+  const flat = (arr, n, label) => {
+    if (!Array.isArray(arr) || arr.length !== frames) {
+      throw new Error(`${label} 轨道应有 ${frames} 帧，实际 ${arr ? arr.length : 0}`);
+    }
     const out = new Float32Array(frames * nb * n);
-    arr.forEach((row, f) => out.set(row, f * nb * n));
+    arr.forEach((row, f) => {
+      if (!Array.isArray(row) || row.length !== nb * n) throw new Error(`${label} 第 ${f} 帧长度应为 ${nb * n}`);
+      out.set(row, f * nb * n);
+    });
+    for (let i = 0; i < out.length; i++) {
+      if (!Number.isFinite(out[i])) throw new Error(`${label} 含非数值`);
+    }
     return out;
   };
   const nm = (data.morph_names || []).length;
-  const morphs = nm ? new Float32Array(frames * nm) : null;
-  if (morphs) data.morphs.forEach((row, f) => morphs.set(row, f * nm));
+  let morphs = null;
+  if (nm) {
+    if (!Array.isArray(data.morphs) || data.morphs.length !== frames) throw new Error('面部形变轨道帧数不对');
+    morphs = new Float32Array(frames * nm);
+    data.morphs.forEach((row, f) => {
+      if (!Array.isArray(row) || row.length !== nm) throw new Error(`面部形变第 ${f} 帧长度应为 ${nm}`);
+      morphs.set(row, f * nm);
+    });
+  }
   return {
     fps: data.fps, frames, frameStart: data.frame_start, nb, boneNames: data.bones,
-    pos: flat(data.tracks.position, 3), quat: flat(data.tracks.quaternion, 4), scale: flat(data.tracks.scale, 3),
+    pos: flat(t.position, 3, 'position'), quat: flat(t.quaternion, 4, 'quaternion'), scale: flat(t.scale, 3, 'scale'),
     morphNames: data.morph_names || [], nm, morphs,
   };
 }
@@ -99,7 +126,7 @@ export class MmsSignPlayer extends EventTarget {
     return this._initPromise;
   }
 
-  /** 取景：手语区（头顶到腰下），按骨骼位置算，不依赖网格包围盒。 */
+  /** 取景：手语区（头顶到髋部），按骨骼位置算，不依赖网格包围盒。 */
   _frameUpperBody() {
     const pos = (n) => {
       const o = this.character.getObjectByName(n);
@@ -107,25 +134,29 @@ export class MmsSignPlayer extends EventTarget {
     };
     const head = pos('Bone_Head') || new THREE.Vector3(0, 148, 0);
     const pelvis = pos('Bone_Pelvis') || new THREE.Vector3(0, 85, 0);
-    const top = head.y + 22;
-    const bottom = pelvis.y - 8;
-    this._target = new THREE.Vector3(0, (top + bottom) / 2, 0);
-    this._viewH = top - bottom;
+    this._top = head.y + 20;          // 头顶留一点空
+    this._bottom = pelvis.y - 4;      // 到髋部：手语动作基本都在这以上
+    this._viewH = this._top - this._bottom;
+    this._centerX = head.x;
   }
 
   resize() {
     if (!this.renderer) return;
     const w = this.container.clientWidth || 640;
     const h = this.container.clientHeight || 480;
+    if (w < 2 || h < 2) return;       // 被隐藏（关闭数字人、折叠）时不改相机，恢复后再算
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    // 手语区要装得下张开的双臂：竖向按身高、横向按约 1.6 倍身高取较大者
+    // 竖向装下"头顶到髋部"，横向装下手语区（约等于这段高度的 1.05 倍宽）
     const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const distH = (this._viewH * 1.08) / 2 / tan;
-    const distW = (this._viewH * 1.25) / 2 / (tan * this.camera.aspect);
+    const distH = (this._viewH * 1.06) / 2 / tan;
+    const distW = (this._viewH * 1.05) / 2 / (tan * this.camera.aspect);
     const dist = Math.max(distH, distW);
-    this.camera.position.set(this._target.x, this._target.y + 4, this._target.z + dist);
-    this.camera.lookAt(this._target);
+    // 横向受限时画面会比手语区高：顶端对齐头顶，多出的高度留在下方，不让人物沉到画面中间
+    const visH = 2 * dist * tan;
+    const cy = this._top + this._viewH * 0.03 - visH / 2;
+    this.camera.position.set(this._centerX, cy, dist);
+    this.camera.lookAt(this._centerX, cy, 0);
     this.camera.updateProjectionMatrix();
     this._needsRender = true;
   }
@@ -134,6 +165,15 @@ export class MmsSignPlayer extends EventTarget {
 
   /** 加载一段合成好的动画。rows 是服务端返回的时间轴（每行带 start_frame / end_frame / seg / role）。 */
   async load(source, rows = []) {
+    try {
+      await this._load(source, rows);
+    } catch (e) {
+      this._emit('error', { stage: 'load', message: e.message, error: e });
+      throw e;
+    }
+  }
+
+  async _load(source, rows) {
     await this.init();
     let data = source;
     if (typeof source === 'string') {
@@ -141,7 +181,9 @@ export class MmsSignPlayer extends EventTarget {
       if (!r.ok) throw new Error('动画加载失败 HTTP ' + r.status + '：' + source);
       data = await r.json();
     }
-    this.anim = prepare(data);
+    const anim = prepare(data);
+    if (this.state === 'playing' || this.state === 'paused') this._setState('stopped');   // 换数据前先停住旧动画
+    this.anim = anim;
     this.rows = rows;
     const missing = [];
     this.bones = this.anim.boneNames.map((n) => {
@@ -206,6 +248,22 @@ export class MmsSignPlayer extends EventTarget {
 
   seek(t) { if (this.anim) this._setTime(t); }
 
+  /** 倍速只接受 SPEEDS 里的值，免得误传 0 或负数让播放卡住。 */
+  setSpeed(v) {
+    const n = Number(v);
+    if (!SPEEDS.includes(n)) return false;
+    this.speed = n;
+    this._emit('speedchange', { speed: n });
+    return true;
+  }
+
+  /** 某一行（rows 下标）的起始时间，秒。 */
+  rowStartTime(i) {
+    const r = this.rows[i];
+    if (!r || !this.anim) return null;
+    return Math.max(0, (r.start_frame - this.anim.frameStart) / this.anim.fps);
+  }
+
   /** 测试用：当前某根骨骼的局部四元数。 */
   boneQuaternion(name) {
     const o = this.character && this.character.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name));
@@ -230,15 +288,15 @@ export class MmsSignPlayer extends EventTarget {
     this._emit('timeupdate', { time: this.time, duration: this.duration, frame: this.frame });
   }
 
-  /** 当前帧落在哪一行；落在两行之间的过渡段时，算作下一行（字幕提前出现）。 */
+  /** 当前帧落在哪一行；落在两行之间的过渡段时仍算上一行，到下一行起始帧才切换。 */
   _rowAt(frame) {
-    let next = -1;
+    let last = -1;
     for (let i = 0; i < this.rows.length; i++) {
       const r = this.rows[i];
       if (frame >= r.start_frame && frame <= r.end_frame) return i;
-      if (next < 0 && r.start_frame > frame) next = i;
+      if (r.end_frame < frame) last = i;
     }
-    return next;
+    return last;
   }
 
   _updateRow() {
@@ -288,7 +346,7 @@ export class MmsSignPlayer extends EventTarget {
   }
 
   _tick(now) {
-    const dt = this._last ? (now - this._last) / 1000 : 0;
+    const dt = this._last ? Math.min((now - this._last) / 1000, MAX_DT) : 0;
     this._last = now;
     if (this.state === 'playing' && this.anim) {
       const t = this.time + dt * this.speed;

@@ -1,0 +1,38 @@
+{
+  "page": "http://127.0.0.1:8123/host-demo/course.html",
+  "browser": "Claude Browser 预览窗格（Chromium），视口 1440x900；另测 1280x720、1024x768",
+  "lesson_1_1_continuous": {
+    "note": "点「播放」后连续播完两句；时间为相对点击的秒数",
+    "events": [
+      [0, "sentencechange 0「你好！上课了。」"], [0, "synth"], [1.74, "row REST/lead"], [1.74, "playing"],
+      [2.57, "row HELLO/sign"], [5.87, "row CLASS_START/sign"], [7.8, "row REST/missing"], [9.37, "row REST/tail"],
+      [9.84, "ended · sentenceended 0"], [10.34, "sentencechange 1「谢谢大家来上课。」"], [10.35, "playing（预取命中，0.01 s）"],
+      [11.19, "row THANKS/sign"], [14.35, "row REST/missing"], [15.89, "row CLASS_START/sign"], [17.92, "row REST/tail"],
+      [18.39, "ended · sentenceended 1 · allended"]
+    ],
+    "subtitle_timing": "HELLO 字幕在 1.74+0.83=2.57 s 出现，等于 HELLO 起始帧 26 / 30 fps = 0.83 s；修改前会在上一行结束（帧 15，0.47 s）就切换",
+    "catalog_after": "1-1 已完成（仅在最后一句 allended 后标记）"
+  },
+  "lesson_1_3_controls": {
+    "jump_to_sentence_3": {"counter": "第 3 / 4 句", "subtitle": "对不起，我没听清。", "missing_tag": "暂无手语动作：词表里没有这个词"},
+    "pause_frozen": true,
+    "speed_0_5": {"wall_seconds": 1.0, "advanced": 0.5},
+    "stop": {"state": "stopped", "t": 0, "no_auto_next_within_1_5s": true},
+    "prev_sentence": {"index": 1, "highlight": "02 不客气。 全部有手语"},
+    "term_click_没关系": {"term": "没关系", "sentence_list_kept": 4, "after_end_no_auto_next": true}
+  },
+  "failure_paths": {
+    "synthesis_http_500": {"state": "error", "status": "这句手语没能生成：模拟服务端错误", "action": "重试"},
+    "preview_json_404": {"state": "error", "status": "动画加载失败 HTTP 404：/mms-out/….preview.json", "action": "重试"},
+    "retry_after_recovery": {"state": "playing"},
+    "service_unavailable": {"state": "unavailable", "status": "手语服务暂不可用：没有 Blender。已改为只看字幕，课程其他内容照常可用。", "subtitle_still_shown": "你好！上课了。", "play_disabled": true, "webgl_created": false},
+    "method": "在页面内替换 window.fetch 模拟，服务端未改动"
+  },
+  "view_modes": {
+    "pip": {"size": [300, 340]},
+    "off": {"player": "paused", "stage_visible": false, "subtitle_visible": true},
+    "back_to_split": {"canvas": [694, 721], "aspect": 0.96}
+  },
+  "responsive": {"1280x720": "两栏 + 侧栏", "1024x768": "侧栏改为抽屉，☰ 打开后 left=0 width=264"},
+  "v01_demo_regression": {"page": "/player/mms-demo.html", "case": "V01-A", "sequence": "ready → playing → HELLO → THANKS → GOODBYE → tail → ended 10.83 s"}
+}

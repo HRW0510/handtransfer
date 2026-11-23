@@ -10,6 +10,7 @@
     3. MMS 每一行在动画时间轴上都有帧区间，且依次递增、互不重叠
     4. 每个手语词条的时间段内，手臂骨骼确实在动（相对该段首帧的最大转角 > 阈值）
     5. 缺动作的时间段（数字人回到静止姿态）内，全身骨骼不动
+    6. 每个手语词条的时间段内，手臂、手掌、手指相邻两帧的转角不超过上限（防止单帧闪跳，独立验证 F02）
 这些只证明工程链路成立，不证明打法正确。
 """
 
@@ -34,6 +35,8 @@ CASES = REPO / "whr-algorithm" / "player" / "mms-demo-cases.json"
 ARM_BONES = ["Bone_L_UpperArm", "Bone_L_Forearm", "Bone_L_Hand", "Bone_R_UpperArm", "Bone_R_Forearm", "Bone_R_Hand"]
 MOTION_MIN_DEG = 5.0
 HOLD_MAX_DEG = 0.5
+# 30 fps 下相邻帧转角上限。kp2gloria 的限速是 arm 25 / hand 20 / finger 30，这里留出插值余量
+STEP_MAX_DEG = 35.0
 
 
 def quat_angle_deg(a, b) -> float:
@@ -54,6 +57,22 @@ def max_motion(preview: dict, bones: list[str], f0: int, f1: int) -> float:
         q0 = Q[f0 - base][b * 4:b * 4 + 4]
         for f in range(f0, f1 + 1):
             worst = max(worst, quat_angle_deg(q0, Q[f - base][b * 4:b * 4 + 4]))
+    return worst
+
+
+def max_step(preview: dict, f0: int, f1: int) -> tuple[float, str, int]:
+    """[f0, f1] 内所有手臂/手/手指骨骼相邻两帧的最大转角。"""
+    names = preview["bones"]
+    Q = preview["tracks"]["quaternion"]
+    base = preview["frame_start"]
+    worst = (0.0, "", 0)
+    for b, name in enumerate(names):
+        if not any(k in name for k in ("Arm", "Forearm", "Hand", "Finger")):
+            continue
+        for f in range(f0 + 1, f1 + 1):
+            a = quat_angle_deg(Q[f - 1 - base][b * 4:b * 4 + 4], Q[f - base][b * 4:b * 4 + 4])
+            if a > worst[0]:
+                worst = (a, name, f)
     return worst
 
 
@@ -98,6 +117,8 @@ def run_case(case: dict, bridge: MmsBridge) -> dict:
         if r["role"] == "sign":
             deg = max_motion(preview, ARM_BONES, int(r["start_frame"]), int(r["end_frame"]))
             check(f"motion:{r['gloss']}", deg > MOTION_MIN_DEG, f"手臂最大转角 {deg:.1f}°")
+            step, bone, at = max_step(preview, int(r["start_frame"]), int(r["end_frame"]))
+            check(f"smooth:{r['gloss']}", step <= STEP_MAX_DEG, f"相邻帧最大转角 {step:.1f}°（{bone} 第 {at} 帧）")
         elif r["role"] == "missing":
             deg = max_motion(preview, preview["bones"], int(r["start_frame"]), int(r["end_frame"]))
             check(f"hold:{res['segments'][r['seg']]['text']}", deg < HOLD_MAX_DEG, f"段内全身最大转角 {deg:.3f}°")

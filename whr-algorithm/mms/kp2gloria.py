@@ -58,6 +58,43 @@ FINGER_CHAINS = {
 }
 FRONT = Vector((0.0, -1.0, 0.0))   # Gloria 面朝 -Y
 
+# 退化手的判定阈值（肩宽为单位）。正常帧手腕间距 0.01–0.17，退化帧 2.8 以上；
+# 正常手掌长度在片段内基本稳定，退化帧缩到中位数的 5%–50%。
+HAND_WRIST_MAX_GAP = 0.5
+PALM_MIN_RATIO = 0.6
+# 每帧最大转角（30 fps 下 20° ≈ 600°/s）。超过就分几帧追上，防止单帧闪跳。
+MAX_STEP_DEG = {"arm": 25.0, "hand": 20.0, "finger": 30.0}
+
+
+def palm_size(pts: list, y_aspect: float) -> float:
+    """腕→中指根的长度（x、y 校正到同一尺度）。"""
+    return math.hypot(pts[9][0] - pts[0][0], (pts[9][1] - pts[0][1]) * y_aspect)
+
+
+def clip_palm_ref(frames: list, y_aspect: float) -> dict:
+    """每只手在整段里的手掌长度中位数；用来识别缩小的退化帧。"""
+    ref = {}
+    for s, ids in SIDES.items():
+        sizes = []
+        for f in frames:
+            fr = Frame(f, y_aspect, 1.0)
+            pts = fr.raw_hand(ids["hand"])
+            if max(max(abs(p[k] - pts[0][k]) for k in range(3)) for p in pts) < 1e-6:
+                continue
+            o = ids["wrist"] * 4
+            if f[o + 3] >= 0.3 and math.hypot(pts[0][0] - f[o], (pts[0][1] - f[o + 1]) * y_aspect) > HAND_WRIST_MAX_GAP:
+                continue
+            sizes.append(palm_size(pts, y_aspect))
+        sizes.sort()
+        ref[s] = sizes[len(sizes) // 2] if sizes else 0.0
+    return ref
+
+
+def bone_kind(name: str) -> str:
+    if "Finger" in name:
+        return "finger"
+    return "hand" if name.endswith("_Hand") else "arm"
+
 
 def parse_args() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -131,12 +168,25 @@ class Frame:
             return None
         return self._w(self.f[o], self.f[o + 1], self.f[o + 2])
 
-    def hand(self, base: int) -> list | None:
-        """21 个手部点；整块为 0（没检测到）或塌成一点（归一化缺陷）都视为缺失。"""
+    def raw_hand(self, base: int) -> list:
         block = self.f[base:base + HAND_LEN]
-        pts = [block[i * 3:i * 3 + 3] for i in range(21)]
+        return [block[i * 3:i * 3 + 3] for i in range(21)]
+
+    def hand(self, base: int, wrist: int, palm_ref: float) -> list | None:
+        """21 个手部点；以下情况都视为"这一帧没认出手"：
+        - 整块为 0，或塌成一点（旧导出把缺失的手也做了平移缩放，见审计 R-13）；
+        - 手的腕点离姿态腕点太远，或手掌明显缩小——旧导出的平滑把真实手往那个塌缩点上拉，
+          会出现几帧"缩成一团、飞离手腕"的过渡手，直接对准会让手掌近 180° 翻转。"""
+        pts = self.raw_hand(base)
         spread = max(max(abs(p[k] - pts[0][k]) for k in range(3)) for p in pts)
         if spread < 1e-6:
+            return None
+        o = wrist * 4
+        if self.f[o + 3] >= 0.3:
+            gap = math.hypot(pts[0][0] - self.f[o], (pts[0][1] - self.f[o + 1]) * self.ay)
+            if gap > HAND_WRIST_MAX_GAP:
+                return None
+        if palm_ref > 0 and palm_size(pts, self.ay) < PALM_MIN_RATIO * palm_ref:
             return None
         return [self._w(*p) for p in pts]
 
@@ -173,9 +223,11 @@ def two_axis(o_rest: Matrix, rest_primary: Vector, rest_secondary: Vector,
 
 
 class Retargeter:
-    def __init__(self, rest: dict, finger_smooth: float):
+    def __init__(self, rest: dict, finger_smooth: float, palm_ref: dict | None = None):
         self.b = rest["bones"]
         self.alpha = finger_smooth
+        self.palm_ref = palm_ref or {"L": 0.0, "R": 0.0}
+        self.limit = True
         self.prev_basis: dict[str, Matrix] = {}
         self.prev_dir: dict[str, Vector] = {}
         # 静止时的参考轴
@@ -210,6 +262,17 @@ class Retargeter:
             basis[name] = b
             return
         b = o_cur.inverted() @ o_des
+        prev = self.prev_basis.get(name)
+        if self.limit and prev is not None:
+            # 限制每帧转角：转太多就只走一部分，剩下的留到后面几帧
+            q0, q1 = prev.to_quaternion(), b.to_quaternion()
+            if q0.dot(q1) < 0:
+                q1.negate()
+            step = math.degrees(q0.rotation_difference(q1).angle)
+            limit = MAX_STEP_DEG[bone_kind(name)]
+            if step > limit:
+                b = q0.slerp(q1, limit / step).to_matrix()
+                o_des = o_cur @ b
         o[name] = o_des
         basis[name] = b
         self.prev_basis[name] = b
@@ -247,7 +310,7 @@ class Retargeter:
 
             # 手掌：腕→中指根 + 小指根→食指根
             hand_name = f"Bone_{s}_Hand"
-            h = fr.hand(ids["hand"])
+            h = fr.hand(ids["hand"], ids["wrist"], self.palm_ref[s])
             o_des = None
             if h is not None:
                 o_des = two_axis(self.b[hand_name]["M"], ax["palm_primary"], ax["palm_lateral"],
@@ -282,7 +345,15 @@ def trim_leading_idle(frames: list, y_aspect: float, keep: int = 3, thresh: floa
 
 
 def build_action(gloss: str, frames: list, rest: dict, args: argparse.Namespace) -> tuple:
-    rt = Retargeter(rest, args.finger_smooth)
+    rt = Retargeter(rest, args.finger_smooth, clip_palm_ref(frames, args.y_aspect))
+    # 预热：片段开头若没认出手，先用后面第一帧有效数据把"上一帧姿态"填好，
+    # 否则开头几帧会用 T 姿势的手，再一下跳到真实手型。预热不限速，结果丢弃。
+    rt.limit = False
+    for f in frames:
+        rt.solve(Frame(f, args.y_aspect, args.z_scale))
+        if all(f"Bone_{s}_Hand" in rt.prev_basis for s in SIDES):
+            break
+    rt.limit = True
     animated = rest["animated"]
     body = bpy.data.actions.new(BODY_PREFIX + gloss)
     body.use_fake_user = True
