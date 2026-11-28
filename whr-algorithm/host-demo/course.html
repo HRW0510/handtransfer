@@ -63,6 +63,7 @@
 
   .stage-col { display: flex; flex-direction: column; min-height: 0; }
   .stage-col .ss-stage { flex: 1 1 auto; }
+  .ss-stage:is([data-state="synth"], [data-state="error"]) .ss-canvas { visibility: hidden; }
   .credit { font-size: 11px; color: var(--sc-text-3); margin-top: 6px; line-height: 1.5; }
 
   /* 数字人视图：分栏（默认）/ 小窗 / 关闭 */
@@ -99,6 +100,8 @@
     .divider { display: none; }
     .stage-col { order: -1; height: 40vh; margin-bottom: var(--sc-3); }
     .material { max-height: 40vh; }
+    .main[data-view="pip"] .split { grid-template-columns: minmax(0, 1fr) minmax(0, 32%) !important; gap: var(--sc-2); }
+    .main[data-view="pip"] .stage-col { position: static; order: 0; width: auto; height: clamp(150px, 27vh, 260px); margin: 0; }
     .main { padding: var(--sc-3); }
   }
 </style>
@@ -349,12 +352,12 @@ stage.addEventListener('sentencechange', (e) => {
   if (cur >= 0) setLessonState(lessons[cur].lesson.id, 'doing');
 });
 stage.addEventListener('state', (e) => {
+  if (e.detail.state === 'synth' || e.detail.state === 'error') $('segs').textContent = '当前句暂无可显示的动作对照。';
   if (e.detail.state === 'playing' && stage.res) renderSegs(stage.res);
 });
 stage.addEventListener('allended', () => {
   if (cur < 0) return;
-  setLessonState(lessons[cur].lesson.id, 'done');
-  $('footNote').textContent = cur < lessons.length - 1 ? '本课时已播完，可以进入下一课时。' : '本课程最后一个课时已播完。';
+  $('footNote').textContent = '已播至本课时末句。';
 });
 stage.addEventListener('unavailable', (e) => {
   $('svcTag').className = 'sc-tag warn';

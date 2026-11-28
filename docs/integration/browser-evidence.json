@@ -1,0 +1,139 @@
+{
+  "caption_at_pause": {
+    "text": "你好",
+    "seconds": 0.9
+  },
+  "course": [
+    {
+      "channel": "signcore.v1",
+      "contentId": "4e3c24ee522aa068d2eba76db47fb46f44ca56c187837bc4bba19022c7264403",
+      "type": "ready",
+      "detail": {
+        "seconds": 10.833333333333334,
+        "coverage": "full",
+        "warnings": []
+      }
+    },
+    {
+      "channel": "signcore.v1",
+      "contentId": "4e3c24ee522aa068d2eba76db47fb46f44ca56c187837bc4bba19022c7264403",
+      "type": "play",
+      "detail": {}
+    },
+    {
+      "channel": "signcore.v1",
+      "contentId": "4e3c24ee522aa068d2eba76db47fb46f44ca56c187837bc4bba19022c7264403",
+      "type": "pause",
+      "detail": {}
+    },
+    {
+      "channel": "signcore.v1",
+      "contentId": "4e3c24ee522aa068d2eba76db47fb46f44ca56c187837bc4bba19022c7264403",
+      "type": "play",
+      "detail": {}
+    },
+    {
+      "channel": "signcore.v1",
+      "contentId": "4e3c24ee522aa068d2eba76db47fb46f44ca56c187837bc4bba19022c7264403",
+      "type": "stop",
+      "detail": {}
+    },
+    {
+      "channel": "signcore.v1",
+      "contentId": "4e3c24ee522aa068d2eba76db47fb46f44ca56c187837bc4bba19022c7264403",
+      "type": "play",
+      "detail": {}
+    },
+    {
+      "channel": "signcore.v1",
+      "contentId": "4e3c24ee522aa068d2eba76db47fb46f44ca56c187837bc4bba19022c7264403",
+      "type": "ended",
+      "detail": {}
+    }
+  ],
+  "delivery": [
+    {
+      "channel": "signcore.v1",
+      "contentId": "c96a04df560bfc26d5a83f306b7bd9a0602b865d2657a8dac70329ac5127f74e",
+      "type": "ready",
+      "detail": {
+        "seconds": 9,
+        "coverage": "empty",
+        "warnings": [
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 0,
+            "text": "点击",
+            "reason": "not_in_vocab"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 1,
+            "text": "提交",
+            "reason": "no_asset"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 2,
+            "text": "按钮，",
+            "reason": "not_in_vocab"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 3,
+            "text": "系统会生成一份缺陷报告。",
+            "reason": "not_in_vocab"
+          }
+        ]
+      }
+    }
+  ],
+  "delivery_partial": [
+    {
+      "channel": "signcore.v1",
+      "contentId": "c31c098d35b5297a3911db83914012d4294f48614584f6d78479ac0b61d5fe52",
+      "type": "ready",
+      "detail": {
+        "seconds": 9.033333333333333,
+        "coverage": "partial",
+        "warnings": [
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 1,
+            "text": "请",
+            "reason": "not_in_vocab"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 2,
+            "text": "提交",
+            "reason": "no_asset"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 3,
+            "text": "任务。",
+            "reason": "no_asset"
+          }
+        ]
+      }
+    },
+    {
+      "channel": "signcore.v1",
+      "contentId": "c31c098d35b5297a3911db83914012d4294f48614584f6d78479ac0b61d5fe52",
+      "type": "play",
+      "detail": {}
+    }
+  ],
+  "unknown": [
+    {
+      "channel": "signcore.v1",
+      "contentId": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "type": "error",
+      "detail": {
+        "code": "CONTENT_NOT_FOUND",
+        "message": "找不到该内容或接口，请检查服务地址、内容 ID 和缓存目录"
+      }
+    }
+  ]
+}

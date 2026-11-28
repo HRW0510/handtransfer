@@ -1,0 +1,591 @@
+{
+  "health": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "available": true,
+        "glosses": 13
+      },
+      "error": null
+    }
+  ],
+  "course": {
+    "request": {
+      "text": "你好，谢谢。再见。",
+      "context": {
+        "source": "course"
+      }
+    },
+    "response": {
+      "success": true,
+      "data": {
+        "status": "ready",
+        "source": "course",
+        "original_text": "你好，谢谢。再见。",
+        "coverage": "full",
+        "subtitle": {
+          "enabled": true,
+          "segments": [
+            {
+              "seg": 0,
+              "start_frame": 26,
+              "end_frame": 114,
+              "role": "sign",
+              "gloss": "HELLO",
+              "text": "你好"
+            },
+            {
+              "seg": 1,
+              "start_frame": 125,
+              "end_frame": 211,
+              "role": "sign",
+              "gloss": "THANKS",
+              "text": "谢谢"
+            },
+            {
+              "seg": 2,
+              "start_frame": 222,
+              "end_frame": 300,
+              "role": "sign",
+              "gloss": "GOODBYE",
+              "text": "再见"
+            }
+          ]
+        },
+        "autoplay": false,
+        "player": {
+          "engine": "MMS-Player",
+          "avatar": "Gloria",
+          "asset_url": "/mms-out/132e13edb12eaa4f40b1.preview.json",
+          "mms_url": "/mms-out/132e13edb12eaa4f40b1.mms.csv",
+          "character_url": "/mms-character/gloria.glb",
+          "rows": [
+            {
+              "gloss": "REST",
+              "duration": "100%",
+              "transition": 0.0,
+              "role": "lead",
+              "seg": null,
+              "start_frame": 1,
+              "end_frame": 15
+            },
+            {
+              "gloss": "HELLO",
+              "duration": "100%",
+              "transition": 0.35,
+              "role": "sign",
+              "seg": 0,
+              "start_frame": 26,
+              "end_frame": 114
+            },
+            {
+              "gloss": "THANKS",
+              "duration": "100%",
+              "transition": 0.35,
+              "role": "sign",
+              "seg": 1,
+              "start_frame": 125,
+              "end_frame": 211
+            },
+            {
+              "gloss": "GOODBYE",
+              "duration": "100%",
+              "transition": 0.35,
+              "role": "sign",
+              "seg": 2,
+              "start_frame": 222,
+              "end_frame": 300
+            },
+            {
+              "gloss": "REST",
+              "duration": "100%",
+              "transition": 0.4,
+              "role": "tail",
+              "seg": null,
+              "start_frame": 312,
+              "end_frame": 326
+            }
+          ],
+          "fps": 30.0,
+          "frame_start": 1,
+          "frame_count": 326,
+          "seconds": 10.833
+        },
+        "warnings": [],
+        "content_id": "4e3c24ee522aa068d2eba76db47fb46f44ca56c187837bc4bba19022c7264403"
+      },
+      "error": null
+    },
+    "status": {
+      "success": true,
+      "data": {
+        "content_id": "4e3c24ee522aa068d2eba76db47fb46f44ca56c187837bc4bba19022c7264403",
+        "status": "ready",
+        "coverage": "full"
+      },
+      "error": null
+    }
+  },
+  "delivery": {
+    "request": {
+      "text": "点击提交按钮，系统会生成一份缺陷报告。",
+      "context": {
+        "source": "delivery"
+      }
+    },
+    "response": {
+      "success": true,
+      "data": {
+        "status": "ready",
+        "source": "delivery",
+        "original_text": "点击提交按钮，系统会生成一份缺陷报告。",
+        "coverage": "empty",
+        "subtitle": {
+          "enabled": true,
+          "segments": [
+            {
+              "seg": 0,
+              "start_frame": 24,
+              "end_frame": 59,
+              "role": "missing",
+              "gloss": "REST",
+              "text": "点击"
+            },
+            {
+              "seg": 1,
+              "start_frame": 68,
+              "end_frame": 103,
+              "role": "missing",
+              "gloss": "REST",
+              "text": "提交"
+            },
+            {
+              "seg": 2,
+              "start_frame": 112,
+              "end_frame": 147,
+              "role": "missing",
+              "gloss": "REST",
+              "text": "按钮，"
+            },
+            {
+              "seg": 3,
+              "start_frame": 156,
+              "end_frame": 245,
+              "role": "missing",
+              "gloss": "REST",
+              "text": "系统会生成一份缺陷报告。"
+            }
+          ]
+        },
+        "autoplay": false,
+        "player": {
+          "engine": "MMS-Player",
+          "avatar": "Gloria",
+          "asset_url": "/mms-out/93f520f9cb6e7b6adafa.preview.json",
+          "mms_url": "/mms-out/93f520f9cb6e7b6adafa.mms.csv",
+          "character_url": "/mms-character/gloria.glb",
+          "rows": [
+            {
+              "gloss": "REST",
+              "duration": "100%",
+              "transition": 0.0,
+              "role": "lead",
+              "seg": null,
+              "start_frame": 1,
+              "end_frame": 15
+            },
+            {
+              "gloss": "REST",
+              "duration": 1.2,
+              "transition": 0.3,
+              "role": "missing",
+              "seg": 0,
+              "reason": "not_in_vocab",
+              "start_frame": 24,
+              "end_frame": 59
+            },
+            {
+              "gloss": "REST",
+              "duration": 1.2,
+              "transition": 0.3,
+              "role": "missing",
+              "seg": 1,
+              "reason": "no_asset",
+              "start_frame": 68,
+              "end_frame": 103
+            },
+            {
+              "gloss": "REST",
+              "duration": 1.2,
+              "transition": 0.3,
+              "role": "missing",
+              "seg": 2,
+              "reason": "not_in_vocab",
+              "start_frame": 112,
+              "end_frame": 147
+            },
+            {
+              "gloss": "REST",
+              "duration": 3.0,
+              "transition": 0.3,
+              "role": "missing",
+              "seg": 3,
+              "reason": "not_in_vocab",
+              "start_frame": 156,
+              "end_frame": 245
+            },
+            {
+              "gloss": "REST",
+              "duration": "100%",
+              "transition": 0.4,
+              "role": "tail",
+              "seg": null,
+              "start_frame": 257,
+              "end_frame": 271
+            }
+          ],
+          "fps": 30.0,
+          "frame_start": 1,
+          "frame_count": 271,
+          "seconds": 9.0
+        },
+        "warnings": [
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 0,
+            "text": "点击",
+            "reason": "not_in_vocab"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 1,
+            "text": "提交",
+            "reason": "no_asset"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 2,
+            "text": "按钮，",
+            "reason": "not_in_vocab"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 3,
+            "text": "系统会生成一份缺陷报告。",
+            "reason": "not_in_vocab"
+          }
+        ],
+        "content_id": "c96a04df560bfc26d5a83f306b7bd9a0602b865d2657a8dac70329ac5127f74e"
+      },
+      "error": null
+    },
+    "status": {
+      "success": true,
+      "data": {
+        "content_id": "c96a04df560bfc26d5a83f306b7bd9a0602b865d2657a8dac70329ac5127f74e",
+        "status": "ready",
+        "coverage": "empty"
+      },
+      "error": null
+    }
+  },
+  "invalid": [
+    400,
+    {
+      "success": false,
+      "data": null,
+      "error": {
+        "code": "INVALID_TEXT",
+        "message": "text 需要 1 至 2000 个字符，不能全为空白"
+      }
+    }
+  ],
+  "unknown": [
+    404,
+    {
+      "success": false,
+      "data": null,
+      "error": {
+        "code": "CONTENT_NOT_FOUND",
+        "message": "找不到该内容或接口，请检查服务地址、内容 ID 和缓存目录"
+      }
+    }
+  ],
+  "legacy-text": [
+    200,
+    {
+      "ok": true,
+      "schema": "t2s/0.2",
+      "scene": "course",
+      "status": "full",
+      "coverage": 1.0,
+      "confidence": 1.0,
+      "degraded": false,
+      "counts": {
+        "sign": 1,
+        "subtitle": 0
+      },
+      "review_summary": {
+        "L0": 1,
+        "L1": 0,
+        "L2": 0,
+        "L3": 0
+      },
+      "nmm": [],
+      "segments": [
+        {
+          "text": "你好",
+          "mode": "sign",
+          "gloss": [
+            "HELLO"
+          ],
+          "asset": "/player/samples/C001.json",
+          "asset_type": "skeleton",
+          "duration": 2.35,
+          "degraded": false,
+          "reason": null,
+          "review_status": "L0"
+        }
+      ],
+      "elapsed_ms": 0.4
+    }
+  ],
+  "legacy-animation": [
+    200,
+    {
+      "ok": true,
+      "schema": "t2s/0.2",
+      "scene": "course",
+      "status": "full",
+      "coverage": 1.0,
+      "confidence": 1.0,
+      "degraded": false,
+      "counts": {
+        "sign": 1,
+        "subtitle": 0
+      },
+      "review_summary": {
+        "L0": 1,
+        "L1": 0,
+        "L2": 0,
+        "L3": 0
+      },
+      "nmm": [],
+      "segments": [
+        {
+          "text": "你好",
+          "mode": "sign",
+          "gloss": [
+            "HELLO"
+          ],
+          "asset": "/player/samples/C001.json",
+          "asset_type": "skeleton",
+          "duration": 2.35,
+          "degraded": false,
+          "reason": null,
+          "review_status": "L0"
+        }
+      ],
+      "elapsed_ms": 0.5,
+      "animation": {
+        "key": "b1f91b9528a1d77fee03",
+        "url": "/mms-out/b1f91b9528a1d77fee03.preview.json",
+        "mms_url": "/mms-out/b1f91b9528a1d77fee03.mms.csv",
+        "fps": 30.0,
+        "frame_start": 1,
+        "frame_count": 140,
+        "seconds": 4.633,
+        "rows": [
+          {
+            "gloss": "REST",
+            "duration": "100%",
+            "transition": 0.0,
+            "role": "lead",
+            "seg": null,
+            "start_frame": 1,
+            "end_frame": 15
+          },
+          {
+            "gloss": "HELLO",
+            "duration": "100%",
+            "transition": 0.35,
+            "role": "sign",
+            "seg": 0,
+            "start_frame": 26,
+            "end_frame": 114
+          },
+          {
+            "gloss": "REST",
+            "duration": "100%",
+            "transition": 0.4,
+            "role": "tail",
+            "seg": null,
+            "start_frame": 126,
+            "end_frame": 140
+          }
+        ],
+        "cached": false,
+        "render_ms": 1229.8,
+        "engine": "MMS-Player (DFKI, GPL-3.0) · Blender blender-4.2.23-windows-x64"
+      }
+    }
+  ],
+  "delivery_partial": {
+    "request": {
+      "text": "你好，请提交任务。",
+      "context": {
+        "source": "delivery",
+        "task_id": "demo-1"
+      }
+    },
+    "response": {
+      "success": true,
+      "data": {
+        "status": "ready",
+        "source": "delivery",
+        "original_text": "你好，请提交任务。",
+        "coverage": "partial",
+        "subtitle": {
+          "enabled": true,
+          "segments": [
+            {
+              "seg": 0,
+              "start_frame": 26,
+              "end_frame": 114,
+              "role": "sign",
+              "gloss": "HELLO",
+              "text": "你好"
+            },
+            {
+              "seg": 1,
+              "start_frame": 123,
+              "end_frame": 158,
+              "role": "missing",
+              "gloss": "REST",
+              "text": "请"
+            },
+            {
+              "seg": 2,
+              "start_frame": 167,
+              "end_frame": 202,
+              "role": "missing",
+              "gloss": "REST",
+              "text": "提交"
+            },
+            {
+              "seg": 3,
+              "start_frame": 211,
+              "end_frame": 246,
+              "role": "missing",
+              "gloss": "REST",
+              "text": "任务。"
+            }
+          ]
+        },
+        "autoplay": false,
+        "player": {
+          "engine": "MMS-Player",
+          "avatar": "Gloria",
+          "asset_url": "/mms-out/eddc96aa2372eef0eed1.preview.json",
+          "mms_url": "/mms-out/eddc96aa2372eef0eed1.mms.csv",
+          "character_url": "/mms-character/gloria.glb",
+          "rows": [
+            {
+              "gloss": "REST",
+              "duration": "100%",
+              "transition": 0.0,
+              "role": "lead",
+              "seg": null,
+              "start_frame": 1,
+              "end_frame": 15
+            },
+            {
+              "gloss": "HELLO",
+              "duration": "100%",
+              "transition": 0.35,
+              "role": "sign",
+              "seg": 0,
+              "start_frame": 26,
+              "end_frame": 114
+            },
+            {
+              "gloss": "REST",
+              "duration": 1.2,
+              "transition": 0.3,
+              "role": "missing",
+              "seg": 1,
+              "reason": "not_in_vocab",
+              "start_frame": 123,
+              "end_frame": 158
+            },
+            {
+              "gloss": "REST",
+              "duration": 1.2,
+              "transition": 0.3,
+              "role": "missing",
+              "seg": 2,
+              "reason": "no_asset",
+              "start_frame": 167,
+              "end_frame": 202
+            },
+            {
+              "gloss": "REST",
+              "duration": 1.2,
+              "transition": 0.3,
+              "role": "missing",
+              "seg": 3,
+              "reason": "no_asset",
+              "start_frame": 211,
+              "end_frame": 246
+            },
+            {
+              "gloss": "REST",
+              "duration": "100%",
+              "transition": 0.4,
+              "role": "tail",
+              "seg": null,
+              "start_frame": 258,
+              "end_frame": 272
+            }
+          ],
+          "fps": 30.0,
+          "frame_start": 1,
+          "frame_count": 272,
+          "seconds": 9.033
+        },
+        "warnings": [
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 1,
+            "text": "请",
+            "reason": "not_in_vocab"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 2,
+            "text": "提交",
+            "reason": "no_asset"
+          },
+          {
+            "code": "UNSUPPORTED_GLOSS",
+            "seg": 3,
+            "text": "任务。",
+            "reason": "no_asset"
+          }
+        ],
+        "content_id": "c31c098d35b5297a3911db83914012d4294f48614584f6d78479ac0b61d5fe52"
+      },
+      "error": null
+    },
+    "status": {
+      "success": true,
+      "data": {
+        "content_id": "c31c098d35b5297a3911db83914012d4294f48614584f6d78479ac0b61d5fe52",
+        "status": "ready",
+        "coverage": "partial"
+      },
+      "error": null
+    }
+  }
+}

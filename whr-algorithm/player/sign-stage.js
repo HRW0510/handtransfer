@@ -327,6 +327,8 @@ export class SignStage extends EventTarget {
 
   setSentences(list) {
     this.stop();
+    this.player.clearAnimation();
+    this.ui.caption.textContent = '';
     this.sentences = list.map((s) => (typeof s === 'string' ? s : s.text)).filter((s) => s && s.trim());
     this.index = -1;
     this.term = null;
@@ -376,7 +378,11 @@ export class SignStage extends EventTarget {
   }
 
   async _show(text, token, play, retry, label = '') {
-    if (this.player.state === 'playing' || this.player.state === 'paused') this.player.stop();
+    this.player.clearAnimation();
+    this.ui.caption.textContent = '';
+    this.resText = text;
+    this.res = { segments: [], animation: null };
+    this._renderSubtitle(null);
     this._banner('');
     if (this.available === false) {
       // 服务不可用：照样把这句文字显示在字幕里，不放动画
@@ -403,6 +409,7 @@ export class SignStage extends EventTarget {
     this.res = res;
     this.resText = text;
     if (!res.animation) {
+      this._cache.delete(this.opts.scene + '\u0000' + text);
       this._setState('error');
       const msg = (res.animation_error && res.animation_error.message) || '未知原因';
       this._status('数字人动画不可用：' + msg + '。请看字幕。', { kind: 'warn', action: { label: '重试', on: retry } });
@@ -414,6 +421,9 @@ export class SignStage extends EventTarget {
       await this.player.load(res.animation.url, res.animation.rows);
     } catch (e) {
       if (token !== this._token) return false;
+      this._cache.delete(this.opts.scene + '\u0000' + text);
+      this.res = { segments: [], animation: null };
+      this._renderSubtitle(null);
       this._setState('error');
       this._status(e.message.startsWith('动画加载失败') ? e.message : '动画加载失败：' + e.message, { kind: 'bad', action: { label: '重试', on: retry } });
       return false;
@@ -464,6 +474,7 @@ export class SignStage extends EventTarget {
   /** 停止：作废进行中的请求，动画回到开头。之后不会自动接下一句。 */
   stop() {
     this._token++;
+    if (this.state === 'synth') this.player.clearAnimation();
     if (this.player.anim) this.player.stop();
     if (this.state === 'synth') this._setState(this.player.anim ? 'stopped' : 'ready');
     if (this.state !== 'unavailable') this._status('');

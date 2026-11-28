@@ -83,6 +83,7 @@ export class MmsSignPlayer extends EventTarget {
     this.rowIndex = -1;
     this._last = 0;
     this._needsRender = true;
+    this._loadId = 0;
   }
 
   // ------------------------------------------------------------ 场景与角色
@@ -163,24 +164,37 @@ export class MmsSignPlayer extends EventTarget {
 
   // ------------------------------------------------------------ 动画
 
+  clearAnimation() {
+    this._loadId++;
+    this.anim = null;
+    this.rows = [];
+    this.rowIndex = -1;
+    this._setState('idle');
+    this._setTime(0);
+  }
+
   /** 加载一段合成好的动画。rows 是服务端返回的时间轴（每行带 start_frame / end_frame / seg / role）。 */
   async load(source, rows = []) {
+    const id = ++this._loadId;
     try {
-      await this._load(source, rows);
+      await this._load(source, rows, id);
     } catch (e) {
+      if (id !== this._loadId) return;
       this._emit('error', { stage: 'load', message: e.message, error: e });
       throw e;
     }
   }
 
-  async _load(source, rows) {
+  async _load(source, rows, id) {
     await this.init();
+    if (id !== this._loadId) return;
     let data = source;
     if (typeof source === 'string') {
       const r = await fetch(source, { cache: 'no-store' });
       if (!r.ok) throw new Error('动画加载失败 HTTP ' + r.status + '：' + source);
       data = await r.json();
     }
+    if (id !== this._loadId) return;
     const anim = prepare(data);
     if (this.state === 'playing' || this.state === 'paused') this._setState('stopped');   // 换数据前先停住旧动画
     this.anim = anim;
