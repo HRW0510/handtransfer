@@ -101,5 +101,9 @@ vendor/MMS-Player-main/
 # MMS-Player 词典与合成缓存（由 whr-algorithm/mms/kp2gloria.py 与服务端生成，可随时重建）
 whr-algorithm/mms/dictionary/
 whr-algorithm/mms/out/
+# 按轮次另建的词典/缓存（如 dictionary-v03、out-v03）与诊断草稿
+whr-algorithm/mms/dictionary-*/
+whr-algorithm/mms/out-*/
+.tmp_diag/
 # vendor/ 下的第三方源码与下载包都不入库（此前只忽略了解压目录，mms.tar.gz 仍会被 git add 带进来）
 vendor/
