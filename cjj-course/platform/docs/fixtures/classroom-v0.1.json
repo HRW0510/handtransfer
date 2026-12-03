@@ -1,0 +1,884 @@
+{
+  "contract_version": "0.1",
+  "fictional": true,
+  "scenario_isolation": "主线与sign_failure为独立回放分支；同seq不同事件不得合并。empty_terms为独立课堂。",
+  "entities": {
+    "users": [
+      {
+        "id": "teacher-demo",
+        "role": "teacher"
+      },
+      {
+        "id": "student-demo",
+        "role": "student"
+      },
+      {
+        "id": "student-other",
+        "role": "student"
+      },
+      {
+        "id": "teacher-other",
+        "role": "teacher"
+      },
+      {
+        "id": "student-peer",
+        "role": "student"
+      }
+    ],
+    "memberships": [
+      {
+        "course_id": "course-demo",
+        "user_id": "student-demo"
+      },
+      {
+        "course_id": "course-demo",
+        "user_id": "teacher-demo"
+      },
+      {
+        "course_id": "course-demo",
+        "user_id": "teacher-other"
+      },
+      {
+        "course_id": "course-demo",
+        "user_id": "student-peer"
+      }
+    ],
+    "courses": [
+      {
+        "id": "course-demo",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "owner_teacher_id": "teacher-demo",
+        "title": "演示测试课"
+      }
+    ],
+    "lessons": [
+      {
+        "id": "lesson-demo",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "course_id": "course-demo",
+        "title": "复现示例",
+        "planned_minutes": 45
+      }
+    ],
+    "ppt_pages": [
+      {
+        "id": "page-demo-1",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "lesson_id": "lesson-demo",
+        "deck_id": "deck-demo",
+        "deck_version": 1,
+        "page_number": 1,
+        "text": "复现步骤",
+        "source_file_id": "file-demo",
+        "regions": [
+          {
+            "id": "region-demo-1",
+            "kind": "body",
+            "text": "复现步骤",
+            "bbox": [
+              0.1,
+              0.1,
+              0.8,
+              0.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page-demo-2",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "lesson_id": "lesson-demo",
+        "deck_id": "deck-demo",
+        "deck_version": 1,
+        "page_number": 2,
+        "text": "示例操作",
+        "source_file_id": "file-demo",
+        "regions": [
+          {
+            "id": "region-demo-2",
+            "kind": "body",
+            "text": "示例操作",
+            "bbox": [
+              0.1,
+              0.1,
+              0.8,
+              0.2
+            ]
+          }
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "id": "term-demo",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "course_id": "course-demo",
+        "name": "复现步骤",
+        "english": "Repro Steps",
+        "code": "",
+        "aliases": [],
+        "explanation": "按顺序重复同一操作。",
+        "explanation_review": "confirmed",
+        "inclusion": "included",
+        "sign_resource": {
+          "status": "missing",
+          "resource_id": null,
+          "resource_version": null,
+          "review": "pending"
+        },
+        "sources": [
+          {
+            "ppt_page_id": "page-demo-1",
+            "deck_version": 1,
+            "region_id": "region-demo-1",
+            "quote": "复现步骤"
+          },
+          {
+            "ppt_page_id": "page-demo-2",
+            "deck_version": 1,
+            "region_id": "region-demo-2",
+            "quote": "示例操作"
+          }
+        ],
+        "created_by": "teacher-demo",
+        "reviewed_by": "teacher-demo",
+        "reviewed_at": "2026-11-04T00:00:00Z"
+      }
+    ],
+    "term_packs": [
+      {
+        "id": "pack-demo",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "classroom_id": "class-demo",
+        "lesson_id": "lesson-demo",
+        "frozen_at": "2026-11-04T00:00:00Z",
+        "entries": [
+          {
+            "term_id": "term-demo",
+            "term_version": 1,
+            "explanation": "按顺序重复同一操作。",
+            "explanation_review": "confirmed",
+            "sign_resource": {
+              "status": "missing",
+              "resource_id": null,
+              "resource_version": null,
+              "review": "pending"
+            },
+            "sources": [
+              {
+                "ppt_page_id": "page-demo-1",
+                "deck_version": 1,
+                "region_id": "region-demo-1",
+                "quote": "复现步骤"
+              },
+              {
+                "ppt_page_id": "page-demo-2",
+                "deck_version": 1,
+                "region_id": "region-demo-2",
+                "quote": "示例操作"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pack-empty",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "classroom_id": "class-empty",
+        "lesson_id": "lesson-demo",
+        "frozen_at": "2026-11-04T00:00:00Z",
+        "entries": []
+      }
+    ],
+    "quizzes": [
+      {
+        "id": "quiz-demo",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "lesson_id": "lesson-demo",
+        "title": "复现跟练",
+        "instruction": "按步骤操作",
+        "content": "观察示例表单",
+        "code": "submit()",
+        "steps": [
+          {
+            "id": "step-demo-1",
+            "text": "打开示例表单"
+          }
+        ],
+        "ppt_page_ids": [
+          "page-demo-2"
+        ]
+      }
+    ],
+    "publications": [
+      {
+        "id": "pub-demo-1",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "classroom_id": "class-demo",
+        "quiz_id": "quiz-demo",
+        "quiz_version": 1,
+        "content_snapshot": {
+          "id": "quiz-demo",
+          "version": 1,
+          "created_at": "2026-11-04T00:00:00Z",
+          "updated_at": "2026-11-04T00:00:00Z",
+          "lesson_id": "lesson-demo",
+          "title": "复现跟练",
+          "instruction": "按步骤操作",
+          "content": "观察示例表单",
+          "code": "submit()",
+          "steps": [
+            {
+              "id": "step-demo-1",
+              "text": "打开示例表单"
+            }
+          ],
+          "ppt_page_ids": [
+            "page-demo-2"
+          ]
+        },
+        "status": "closed",
+        "published_at": "2026-11-04T01:02:00Z",
+        "closed_at": "2026-11-04T01:03:00Z"
+      }
+    ],
+    "captions": [
+      {
+        "id": "caption-demo",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "classroom_id": "class-demo",
+        "ppt_page_id": "page-demo-2",
+        "text": "按复现步骤操作",
+        "text_version": 1,
+        "term_refs": [
+          {
+            "term_id": "term-demo",
+            "term_version": 1
+          }
+        ],
+        "sign": {
+          "status": "failed",
+          "source_text_version": 1,
+          "resource_id": null,
+          "resource_version": null,
+          "error_code": "PROVIDER_TIMEOUT"
+        }
+      }
+    ],
+    "feedback": [
+      {
+        "id": "feedback-demo",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T00:00:00Z",
+        "classroom_id": "class-demo",
+        "author_id": "student-demo",
+        "ppt_page_id": "page-demo-2",
+        "caption_id": "caption-demo",
+        "caption_text_version": 1,
+        "term_id": "term-demo",
+        "term_version": 1,
+        "type": "explanation_unclear",
+        "text": "第二步希望再解释一次。",
+        "status": "open",
+        "resolution": null,
+        "resolved_by": null
+      }
+    ],
+    "classrooms": [
+      {
+        "id": "class-demo",
+        "version": 0,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T01:00:00Z",
+        "lesson_id": "lesson-demo",
+        "teacher_id": "teacher-demo",
+        "status": "not_started",
+        "started_at": null,
+        "ended_at": null,
+        "current_ppt_page_id": "page-demo-1",
+        "term_pack_id": "pack-demo",
+        "active_quiz_id": null,
+        "active_quiz_version": null,
+        "active_publication_id": null,
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      },
+      {
+        "id": "class-empty",
+        "version": 1,
+        "created_at": "2026-11-04T00:00:00Z",
+        "updated_at": "2026-11-04T01:01:00Z",
+        "lesson_id": "lesson-demo",
+        "teacher_id": "teacher-demo",
+        "status": "live",
+        "started_at": "2026-11-04T01:00:00Z",
+        "ended_at": null,
+        "current_ppt_page_id": "page-demo-1",
+        "term_pack_id": "pack-empty",
+        "active_quiz_id": null,
+        "active_quiz_version": null,
+        "active_publication_id": null,
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "not_started",
+      "snapshot": {
+        "classroom_id": "class-demo",
+        "lesson_id": "lesson-demo",
+        "course_id": "course-demo",
+        "status": "not_started",
+        "version": 0,
+        "last_seq": 0,
+        "server_time": "2026-11-04T01:00:00Z",
+        "started_at": null,
+        "ended_at": null,
+        "current_ppt_page_id": "page-demo-1",
+        "term_pack_id": "pack-demo",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "unseen"
+          }
+        ],
+        "active_quiz_id": null,
+        "active_quiz_version": null,
+        "active_publication_id": null,
+        "active_quiz": null,
+        "captions": [],
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      },
+      "expected_page": "A",
+      "expected_behavior": "等待开课，不显示已连接授课"
+    },
+    {
+      "id": "live",
+      "snapshot": {
+        "classroom_id": "class-demo",
+        "lesson_id": "lesson-demo",
+        "course_id": "course-demo",
+        "status": "live",
+        "version": 2,
+        "last_seq": 2,
+        "server_time": "2026-11-04T01:02:00Z",
+        "started_at": "2026-11-04T01:00:00Z",
+        "ended_at": null,
+        "current_ppt_page_id": "page-demo-2",
+        "term_pack_id": "pack-demo",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ],
+        "active_quiz_id": null,
+        "active_quiz_version": null,
+        "active_publication_id": null,
+        "active_quiz": null,
+        "captions": [],
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      },
+      "expected_page": "A",
+      "expected_behavior": "A展示当前第2页"
+    },
+    {
+      "id": "active_quiz",
+      "snapshot": {
+        "classroom_id": "class-demo",
+        "lesson_id": "lesson-demo",
+        "course_id": "course-demo",
+        "status": "live",
+        "version": 3,
+        "last_seq": 3,
+        "server_time": "2026-11-04T01:03:00Z",
+        "started_at": "2026-11-04T01:00:00Z",
+        "ended_at": null,
+        "current_ppt_page_id": "page-demo-2",
+        "term_pack_id": "pack-demo",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ],
+        "active_quiz_id": "quiz-demo",
+        "active_quiz_version": 1,
+        "active_publication_id": "pub-demo-1",
+        "active_quiz": {
+          "id": "quiz-demo",
+          "version": 1,
+          "created_at": "2026-11-04T00:00:00Z",
+          "updated_at": "2026-11-04T00:00:00Z",
+          "lesson_id": "lesson-demo",
+          "title": "复现跟练",
+          "instruction": "按步骤操作",
+          "content": "观察示例表单",
+          "code": "submit()",
+          "steps": [
+            {
+              "id": "step-demo-1",
+              "text": "打开示例表单"
+            }
+          ],
+          "ppt_page_ids": [
+            "page-demo-2"
+          ]
+        },
+        "captions": [],
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      },
+      "expected_page": "B",
+      "expected_behavior": "B展示发布版本1，新加入同样进入B"
+    },
+    {
+      "id": "quiz_closed",
+      "snapshot": {
+        "classroom_id": "class-demo",
+        "lesson_id": "lesson-demo",
+        "course_id": "course-demo",
+        "status": "live",
+        "version": 4,
+        "last_seq": 4,
+        "server_time": "2026-11-04T01:04:00Z",
+        "started_at": "2026-11-04T01:00:00Z",
+        "ended_at": null,
+        "current_ppt_page_id": "page-demo-2",
+        "term_pack_id": "pack-demo",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ],
+        "active_quiz_id": null,
+        "active_quiz_version": null,
+        "active_publication_id": null,
+        "active_quiz": null,
+        "captions": [],
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      },
+      "expected_page": "A",
+      "expected_behavior": "结束小测返回A，不携带旧步骤为成绩"
+    },
+    {
+      "id": "ended",
+      "snapshot": {
+        "classroom_id": "class-demo",
+        "lesson_id": "lesson-demo",
+        "course_id": "course-demo",
+        "status": "ended",
+        "version": 5,
+        "last_seq": 5,
+        "server_time": "2026-11-04T01:05:00Z",
+        "started_at": "2026-11-04T01:00:00Z",
+        "ended_at": "2026-11-04T01:04:00Z",
+        "current_ppt_page_id": "page-demo-2",
+        "term_pack_id": "pack-demo",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "seen"
+          }
+        ],
+        "active_quiz_id": null,
+        "active_quiz_version": null,
+        "active_publication_id": null,
+        "active_quiz": null,
+        "captions": [],
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      },
+      "expected_page": "A",
+      "expected_behavior": "A显示已结束；新发布返回409"
+    },
+    {
+      "id": "sign_failed",
+      "snapshot": {
+        "classroom_id": "class-demo",
+        "lesson_id": "lesson-demo",
+        "course_id": "course-demo",
+        "status": "live",
+        "version": 4,
+        "last_seq": 4,
+        "server_time": "2026-11-04T01:04:00Z",
+        "started_at": "2026-11-04T01:00:00Z",
+        "ended_at": null,
+        "current_ppt_page_id": "page-demo-2",
+        "term_pack_id": "pack-demo",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ],
+        "active_quiz_id": null,
+        "active_quiz_version": null,
+        "active_publication_id": null,
+        "active_quiz": null,
+        "captions": [
+          {
+            "id": "caption-demo",
+            "version": 1,
+            "created_at": "2026-11-04T00:00:00Z",
+            "updated_at": "2026-11-04T00:00:00Z",
+            "classroom_id": "class-demo",
+            "ppt_page_id": "page-demo-2",
+            "text": "按复现步骤操作",
+            "text_version": 1,
+            "term_refs": [
+              {
+                "term_id": "term-demo",
+                "term_version": 1
+              }
+            ],
+            "sign": {
+              "status": "failed",
+              "source_text_version": 1,
+              "resource_id": null,
+              "resource_version": null,
+              "error_code": "PROVIDER_TIMEOUT"
+            }
+          }
+        ],
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      },
+      "expected_page": "A",
+      "expected_behavior": "独立故障分支：手语失败显示真实状态；PPT和字幕继续"
+    },
+    {
+      "id": "empty_terms",
+      "snapshot": {
+        "classroom_id": "class-empty",
+        "lesson_id": "lesson-demo",
+        "course_id": "course-demo",
+        "status": "live",
+        "version": 1,
+        "last_seq": 1,
+        "server_time": "2026-11-04T01:01:00Z",
+        "started_at": "2026-11-04T01:00:00Z",
+        "ended_at": null,
+        "current_ppt_page_id": "page-demo-1",
+        "term_pack_id": "pack-empty",
+        "term_usage": [],
+        "active_quiz_id": null,
+        "active_quiz_version": null,
+        "active_publication_id": null,
+        "active_quiz": null,
+        "captions": [],
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      },
+      "expected_page": "A",
+      "expected_behavior": "空术语列表不阻止上课"
+    },
+    {
+      "id": "reconnect",
+      "snapshot": {
+        "classroom_id": "class-demo",
+        "lesson_id": "lesson-demo",
+        "course_id": "course-demo",
+        "status": "live",
+        "version": 4,
+        "last_seq": 4,
+        "server_time": "2026-11-04T01:04:00Z",
+        "started_at": "2026-11-04T01:00:00Z",
+        "ended_at": null,
+        "current_ppt_page_id": "page-demo-2",
+        "term_pack_id": "pack-demo",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ],
+        "active_quiz_id": null,
+        "active_quiz_version": null,
+        "active_publication_id": null,
+        "active_quiz": null,
+        "captions": [],
+        "deck_id": "deck-demo",
+        "deck_version": 1
+      },
+      "expected_page": "A",
+      "expected_behavior": "本地曾为seq3的B；恢复快照seq4后回A，再订阅after_seq=4"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "evt-demo-1",
+      "classroom_id": "class-demo",
+      "seq": 1,
+      "version": 1,
+      "occurred_at": "2026-11-04T01:00:00Z",
+      "type": "classroom_started",
+      "payload": {
+        "status": "live",
+        "started_at": "2026-11-04T01:00:00Z",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-demo-2",
+      "classroom_id": "class-demo",
+      "seq": 2,
+      "version": 2,
+      "occurred_at": "2026-11-04T01:01:00Z",
+      "type": "page_changed",
+      "payload": {
+        "ppt_page_id": "page-demo-2",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-demo-3",
+      "classroom_id": "class-demo",
+      "seq": 3,
+      "version": 3,
+      "occurred_at": "2026-11-04T01:02:00Z",
+      "type": "quiz_published",
+      "payload": {
+        "publication_id": "pub-demo-1",
+        "quiz": {
+          "id": "quiz-demo",
+          "version": 1,
+          "created_at": "2026-11-04T00:00:00Z",
+          "updated_at": "2026-11-04T00:00:00Z",
+          "lesson_id": "lesson-demo",
+          "title": "复现跟练",
+          "instruction": "按步骤操作",
+          "content": "观察示例表单",
+          "code": "submit()",
+          "steps": [
+            {
+              "id": "step-demo-1",
+              "text": "打开示例表单"
+            }
+          ],
+          "ppt_page_ids": [
+            "page-demo-2"
+          ]
+        },
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-demo-4",
+      "classroom_id": "class-demo",
+      "seq": 4,
+      "version": 4,
+      "occurred_at": "2026-11-04T01:03:00Z",
+      "type": "quiz_closed",
+      "payload": {
+        "publication_id": "pub-demo-1",
+        "quiz_id": "quiz-demo",
+        "reason": "teacher_closed",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-demo-5",
+      "classroom_id": "class-demo",
+      "seq": 5,
+      "version": 5,
+      "occurred_at": "2026-11-04T01:04:00Z",
+      "type": "classroom_ended",
+      "payload": {
+        "status": "ended",
+        "ended_at": "2026-11-04T01:04:00Z",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "seen"
+          }
+        ]
+      }
+    }
+  ],
+  "sign_failure_events": [
+    {
+      "event_id": "evt-demo-1",
+      "classroom_id": "class-demo",
+      "seq": 1,
+      "version": 1,
+      "occurred_at": "2026-11-04T01:00:00Z",
+      "type": "classroom_started",
+      "payload": {
+        "status": "live",
+        "started_at": "2026-11-04T01:00:00Z",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-demo-2",
+      "classroom_id": "class-demo",
+      "seq": 2,
+      "version": 2,
+      "occurred_at": "2026-11-04T01:01:00Z",
+      "type": "page_changed",
+      "payload": {
+        "ppt_page_id": "page-demo-2",
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-caption-3",
+      "classroom_id": "class-demo",
+      "seq": 3,
+      "version": 3,
+      "occurred_at": "2026-11-04T01:02:00Z",
+      "type": "caption_appended",
+      "payload": {
+        "caption": {
+          "id": "caption-demo",
+          "version": 1,
+          "created_at": "2026-11-04T00:00:00Z",
+          "updated_at": "2026-11-04T00:00:00Z",
+          "classroom_id": "class-demo",
+          "ppt_page_id": "page-demo-2",
+          "text": "按复现步骤操作",
+          "text_version": 1,
+          "term_refs": [
+            {
+              "term_id": "term-demo",
+              "term_version": 1
+            }
+          ],
+          "sign": {
+            "status": "pending",
+            "source_text_version": 1,
+            "resource_id": null,
+            "resource_version": null,
+            "error_code": null
+          }
+        },
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-sign-4",
+      "classroom_id": "class-demo",
+      "seq": 4,
+      "version": 4,
+      "occurred_at": "2026-11-04T01:03:00Z",
+      "type": "sign_updated",
+      "payload": {
+        "caption_id": "caption-demo",
+        "text_version": 1,
+        "sign": {
+          "status": "failed",
+          "source_text_version": 1,
+          "resource_id": null,
+          "resource_version": null,
+          "error_code": "PROVIDER_TIMEOUT"
+        },
+        "term_usage": [
+          {
+            "term_id": "term-demo",
+            "state": "current"
+          }
+        ]
+      }
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "duplicate",
+      "initial_seq": 2,
+      "event_ids": [
+        "evt-demo-3",
+        "evt-demo-3",
+        "evt-demo-4"
+      ],
+      "expected_last_seq": 4,
+      "expected_page": "A",
+      "behavior": "重复3仅应用一次"
+    },
+    {
+      "id": "out_of_order",
+      "initial_seq": 2,
+      "event_ids": [
+        "evt-demo-4",
+        "evt-demo-3"
+      ],
+      "expected_last_seq": 4,
+      "expected_page": "A",
+      "behavior": "先缓存4并请求补偿，3到达后连续应用"
+    },
+    {
+      "id": "missing",
+      "initial_seq": 2,
+      "event_ids": [
+        "evt-demo-4"
+      ],
+      "recover_snapshot_scene": "quiz_closed",
+      "expected_last_seq": 4,
+      "expected_page": "A",
+      "behavior": "缺3时不直接应用4，拉快照恢复"
+    }
+  ],
+  "initialization": "Atomic creation with frozen deck and term pack at version=seq=0; no freeze event; start emits seq=1."
+}

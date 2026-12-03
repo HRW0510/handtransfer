@@ -61,6 +61,9 @@ whr-algorithm/speech/outputs/
 *.pem
 *.key
 
+# ---------- AI 协作：个人覆盖层（各人不同，不提交） ----------
+CLAUDE.local.md
+
 # ---------- 编辑器与系统 ----------
 .vscode/*
 !.vscode/extensions.json
